@@ -1,15 +1,3 @@
-// import { View, Text } from 'react-native'
-// import React from 'react'
-
-// const OnboardingMain = () => {
-//   return (
-//     <View>
-//       <Text>OnboardingMain</Text>
-//     </View>
-//   )
-// }
-
-// export default OnboardingMain
 
 
 
@@ -18,14 +6,14 @@
 
 
 
- 
 
 
 
 
-import { View, Text, ScrollView, StyleSheet, Dimensions } from "react-native";
-import React, { useState, useRef } from "react";
- 
+
+import { View, Text, ScrollView, StyleSheet, Dimensions, BackHandler, Alert } from "react-native";
+import React, { useState, useRef, useEffect } from "react";
+
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import LinearGradient from "react-native-linear-gradient";
 import { navigate } from "../../navigation/navigationService";
@@ -59,6 +47,42 @@ const OnboardingScreen = () => {
     }
   };
 
+
+  useEffect(() => {
+    const backAction = () => {
+      if (page > 0) {
+        // Agar page > 0 hai → previous page pe jao
+        const prevPage = page - 1;
+        scrollRef.current?.scrollTo({ x: prevPage * width, animated: true });
+        setPage(prevPage);
+        return true; // back action ko override kiya
+      }
+
+
+      else {
+        // First page → app exit confirm
+        Alert.alert("Hold on!", "Do you want to exit the app?", [
+          {
+            text: "Cancel",
+            onPress: () => null,
+            style: "cancel",
+          },
+          { text: "YES", onPress: () => BackHandler.exitApp() },
+        ]);
+        return true;
+      }
+    };
+
+    const backHandler = BackHandler.addEventListener(
+      "hardwareBackPress",
+      backAction
+    );
+
+    return () => backHandler.remove(); // cleanup
+  }, [page]);
+
+
+
   return (
     <SafeAreaProvider>
       {/* <LinearGradient
@@ -67,43 +91,43 @@ const OnboardingScreen = () => {
         end={{ x: 1, y: 1 }}
         style={{ flex: 1 }}
       > */}
-        <SafeAreaView style={{ flex: 1 }}>
-          {/* OUTER ScrollView → vertical scroll enable karega */}
+      <SafeAreaView style={{ flex: 1 }}>
+        {/* OUTER ScrollView → vertical scroll enable karega */}
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1 }}
+          showsVerticalScrollIndicator={false}
+        >
+
+          <Text style={[styles.skip]} // safe area ke niche 10 px
+
+            onPress={onFinish}>Skip</Text>
+
+          {/* INNER ScrollView → horizontal swipe pages */}
           <ScrollView
-            contentContainerStyle={{ flexGrow: 1 }}
-            showsVerticalScrollIndicator={false}
+            ref={scrollRef}   // 👈 ref attach kiya
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onScroll={handleScroll}
+            scrollEventThrottle={16}
           >
+            {/* Page 1 */}
+            <View style={styles.page}>
+              <Onboarding1 onNext={onNext} onFinish={onFinish} />
+            </View>
 
- <Text style={[styles.skip]} // safe area ke niche 10 px
+            {/* Page 2 */}
+            <View style={styles.page}>
+              <Onboarding2 onNext={onNext} onFinish={onFinish} />
+            </View>
 
-    onPress={onFinish}>Skip</Text>
-
-            {/* INNER ScrollView → horizontal swipe pages */}
-            <ScrollView
-              ref={scrollRef}   // 👈 ref attach kiya
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onScroll={handleScroll}
-              scrollEventThrottle={16}
-            >
-              {/* Page 1 */}
-              <View style={styles.page}>
-                <Onboarding1 onNext={onNext} onFinish={onFinish} />
-              </View>
-
-              {/* Page 2 */}
-              <View style={styles.page}>
-                <Onboarding2 onNext={onNext} onFinish={onFinish} />
-              </View>
-
-              {/* Page 3 */}
-              <View style={styles.page}>
-                <Onboarding3 onFinish={onFinish} />
-              </View>
-            </ScrollView>
+            {/* Page 3 */}
+            <View style={styles.page}>
+              <Onboarding3 onFinish={onFinish} />
+            </View>
           </ScrollView>
-        </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
       {/* </LinearGradient> */}
     </SafeAreaProvider>
   );
@@ -119,14 +143,14 @@ const styles = StyleSheet.create({
     padding: 10,
   },
 
-   skip: {
+  skip: {
 
-  fontSize: 16,
-  color: "#007BFF",
-  fontWeight: "600",
-  alignSelf:'flex-end',
-marginRight:10,
-marginTop:10,
+    fontSize: 16,
+    color: "#007BFF",
+    fontWeight: "600",
+    alignSelf: 'flex-end',
+    marginRight: 10,
+    marginTop: 10,
 
 
   },

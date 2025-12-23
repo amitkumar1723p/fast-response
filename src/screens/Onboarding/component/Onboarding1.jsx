@@ -12,12 +12,12 @@ const Onboarding1 = ({ onNext }) => {
 
 
 
-            <View className="flex-1 bg-white items-center px-6 pt-12 ">
+            <View className="flex-1 bg-white items-center px-6 pt-12 gap-">
 
                 {/* Title */}
                 <Text className="text-xl font-bold text-black mb-6 text-[20px]">
                     Lorem Ipsum
-                </Text>
+                </Text> 
 
                 {/* Illustration */}
                 <Image
