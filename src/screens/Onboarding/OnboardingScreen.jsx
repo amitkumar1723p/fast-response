@@ -12,9 +12,11 @@ const { width } = Dimensions.get("window");
 const OnboardingScreen = () => {
   const [page, setPage] = useState(0);
   const scrollRef = useRef(null); // 👈 Horizontal ScrollView ka ref
+  const [isActiveBtn, setisActiveBtn] = useState(true)
 
   // Navigate to login when finish
   const onFinish = () => {
+    setisActiveBtn(false)
     navigate("login");
   };
 
@@ -27,6 +29,7 @@ const OnboardingScreen = () => {
 
   // 👇 Next button press -> programmatically scroll karega
   const onNext = () => {
+    setisActiveBtn(true)
     if (page < 2) {
       const nextPage = page + 1;
       scrollRef.current?.scrollTo({ x: nextPage * width, animated: true });
@@ -113,17 +116,17 @@ const OnboardingScreen = () => {
 
 
 
-                <Onboarding1 onNext={onNext} onFinish={onFinish} />
+                <Onboarding1 onNext={onNext} onFinish={onFinish} isActiveBtn={isActiveBtn} />
               </View>
 
               {/* Page 2 */}
               <View style={styles.page}>
-                <Onboarding2 onNext={onNext} onFinish={onFinish} />
+                <Onboarding2 onNext={onNext} onFinish={onFinish} isActiveBtn={isActiveBtn} />
               </View>
 
               {/* Page 3 */}
               <View style={styles.page}>
-                <Onboarding3 onFinish={onFinish} />
+                <Onboarding3 onFinish={onFinish} isActiveBtn={isActiveBtn} />
               </View>
             </ScrollView>
 

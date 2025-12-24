@@ -22,13 +22,14 @@ import React from 'react'
 
 
 
-import { View, Text, Pressable, Image, Dimensions } from 'react-native'
+import { View, Text, Pressable, Image, Dimensions, TouchableOpacity } from 'react-native'
+import { navigate } from '../../../navigation/navigationService';
 
 
 
 
 
-const Onboarding3 = ({ onFinish }) => {
+const Onboarding3 = ({ onFinish, isActiveBtn }) => {
 
   const { width, height } = Dimensions.get("window");
   return (
@@ -42,7 +43,7 @@ const Onboarding3 = ({ onFinish }) => {
         source={require("../assets/onboarding-3.png")}
 
         resizeMode="contain"
-        style={{ width: width * 0.80, height: width * 0.80, borderColor: "red", borderWidth: "2" }}
+        style={{ width: width * 0.80, height: width * 0.80 }}
         className="mb-8"
       />
 
@@ -78,25 +79,32 @@ const Onboarding3 = ({ onFinish }) => {
 
       <View className="mt-auto w-full items-center mb-6" >
         {/* Next Button */}
-        <Pressable
+
+        <TouchableOpacity
+
           style={{ width: width * 0.9 }}
-          onPress={onFinish}
-          className={` bg-blue-600 py-4 rounded-full items-center mb-4`}
+          onPress={() => {
+            navigate('login')
+          }}
+          className={` border ${isActiveBtn ? "bg-blue-600 " : "border-blue-600 "} py-4 rounded-full items-center mb-4`}
         >
-          <Text className="text-white text-[16px] font-body">
+          <Text className={` ${isActiveBtn ? "text-white " : "text-blue-600"} text-[15px] font-body`}>
             Next
           </Text>
-        </Pressable>
+        </TouchableOpacity>
 
         {/* Skip */}
-        <Pressable
-          className="border border-blue-600  py-4 rounded-full items-center mb-4"
+        <TouchableOpacity
+          onPress={onFinish}
+          className={`border ${isActiveBtn ? "border-blue-600" : "bg-blue-600"} py-4 rounded-full items-center mb-4`}
           style={{ width: width * 0.9 }}
         >
-          <Text className="text-blue-600 text-[15px] font-body">
-            Skip
+          <Text className={`${isActiveBtn ? "text-blue-600" : "  text-white"} text-[15px] font-body`}
+
+          >
+            Skip{ }
           </Text>
-        </Pressable>
+        </TouchableOpacity>
       </View>
 
 
