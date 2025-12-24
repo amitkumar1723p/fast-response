@@ -4,7 +4,7 @@ import HomeScreen from '../screens/Home/HomeScreen';
 import LoginScreen from '../screens/Login/LoginScreen';
 import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
 import { navigationRef } from './navigationService';
-
+import AuthStack from './AuthStack'
 
 const Stack = createNativeStackNavigator();
 
@@ -15,8 +15,12 @@ export default function RootNavigator() {
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         <Stack.Screen name="welcome" component={OnboardingScreen} />
         <Stack.Screen name="home" component={HomeScreen} />
-        <Stack.Screen name="login" component={LoginScreen} />
+        <Stack.Screen name="Auth" component={AuthStack} />
       </Stack.Navigator>
+
+
+
+
 
 
     </NavigationContainer>
