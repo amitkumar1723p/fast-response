@@ -17,7 +17,19 @@ module.exports = {
   ],
   presets: [require("nativewind/preset")],
   theme: {
-    extend: {},
+    extend: {
+      fontFamily: {
+        /* 🔹 Body text → Inter 500 (Medium) */
+        body: ["Inter-Medium"],
+
+        /* 🔹 Headings / Buttons → Poppins 600 (SemiBold) */
+        heading: ["Poppins-SemiBold"],
+
+        /* (Optional – agar future me chahiye) */
+        interRegular: ["Inter-Regular"],
+        poppinsBold: ["Poppins-Bold"],
+      },
+    },
   },
   plugins: [],
 };
