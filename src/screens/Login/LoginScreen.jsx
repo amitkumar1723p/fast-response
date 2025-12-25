@@ -17,7 +17,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-
+import OutlineButton from '../../components/OutlineButton'
 const { width } = Dimensions.get("window");
 
 
@@ -25,7 +25,6 @@ const { width } = Dimensions.get("window");
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
-
 
 
 
@@ -94,26 +93,13 @@ const LoginScreen = ({ navigation }) => {
           </View>
         </ScrollView>
 
-        {/* Continue Button (Fixed bottom, keyboard safe) */}
-        <TouchableOpacity
+        {/* Continue1 Button (Fixed bottom, keyboard safe) */}
+
+        <OutlineButton
+          title="Continue"
           onPress={() => navigation.navigate("OtpVerify")}
-          className="border border-blue-600 rounded-full py-4 items-center mb-4"
-        >
-          <Text className="text-blue-600 text-[16px] font-poppinsBold">
-            Continue
-          </Text>
-        </TouchableOpacity>
-
-
-
-
-
-
-
-
-
-
-
+          className="mb-4"
+        />
 
 
 

@@ -121,6 +121,8 @@ import {
     ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import OutlineButton from "../../components/OutlineButton";
+import { navigate } from "../../navigation/navigationService";
 
 const { width } = Dimensions.get("window");
 
@@ -203,12 +205,19 @@ const OtpVerifyScreen = () => {
                     </View>
                 </ScrollView>
 
+
                 {/* Verify Button – fixed bottom like Login */}
-                <TouchableOpacity className="border border-blue-600 rounded-full py-4 items-center mb-4">
+                {/* <TouchableOpacity className="border border-blue-600 rounded-full py-4 items-center mb-4">
                     <Text className="text-blue-600 text-[16px] font-heading">
                         Verify
                     </Text>
-                </TouchableOpacity>
+                </TouchableOpacity> */}
+
+
+                <OutlineButton
+                    title="Verify"
+                // onPress={handleVerify}
+                />
             </SafeAreaView>
         </KeyboardAvoidingView>
     );
