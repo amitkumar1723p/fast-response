@@ -84,7 +84,7 @@ const Onboarding3 = ({ onFinish, isActiveBtn }) => {
 
           style={{ width: width * 0.9 }}
           onPress={() => {
-            navigate('login')
+            navigate('Location')
           }}
           className={` border ${isActiveBtn ? "bg-blue-600 " : "border-blue-600 "} py-4 rounded-full items-center mb-4`}
         >
