@@ -1,7 +1,7 @@
 
 
 
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -13,22 +13,31 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
-  TouchableOpacity,
-  StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import OutlineButton from '../../components/OutlineButton'
+import OutlineButton from '../../components/Buttons/OutlineButton'
 const { width } = Dimensions.get("window");
+import useHandleMutation from "../../hooks/useHandleMutation";
+import { useSendOtpMutation } from "../../redux/api/authApi";
 
-
-
-import Ionicons from 'react-native-vector-icons/Ionicons';
-import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
+import { navigate } from "../../navigation/navigationService";
+import { useSelector } from "react-redux";
+
 
 
 
 const LoginScreen = ({ navigation }) => {
+  const isSendOtpLoading = useSelector(
+    state => state?.alert?.loadingMap?.isSendOtpLoading
+  );
+
+  const [sendOtp] = useSendOtpMutation();
+  const handleMutation = useHandleMutation();
+  const [phone, setPhone] = useState('')
+
+
+
   return (
     <KeyboardAvoidingView
       className="flex-1 bg-white"
@@ -67,6 +76,7 @@ const LoginScreen = ({ navigation }) => {
               placeholderTextColor="#9CA3AF"
               keyboardType="number-pad"
               maxLength={10}
+              onChangeText={setPhone}
               className="flex-1 text-[16px] text-black font-body"
               returnKeyType="done"
             />
@@ -93,11 +103,34 @@ const LoginScreen = ({ navigation }) => {
           </View>
         </ScrollView>
 
-        {/* Continue1 Button (Fixed bottom, keyboard safe) */}
 
         <OutlineButton
+          disabled={!phone || phone.length !== 10 || isSendOtpLoading}
+          loading={isSendOtpLoading}
           title="Continue"
-          onPress={() => navigation.navigate("OtpVerify")}
+          onPress={
+            async () => {
+
+              let res = await handleMutation({
+                apiFunc: sendOtp,
+                params: { phone },
+                label: "isSendOtpLoading",
+              });
+              // navigate('CompleteProfile');
+
+
+              if (res?.success) {
+                navigate('OtpVerify', { phone: phone })
+              }
+
+
+
+
+
+
+
+            }}
+
           className="mb-4"
         />
 
