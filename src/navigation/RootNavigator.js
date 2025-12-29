@@ -6,10 +6,10 @@ import LocationScreen from '../screens/LocationScreen/LocationScreen'
 import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
 import { navigationRef } from './navigationService';
 import AuthStack from './AuthStack'
-import CompleteProfileScreen from '../screens/Login/CompleteProfileScreen';
+// import CompleteProfileScreen from '../screens/Login/CompleteProfileScreen';WS
 
-import CommonStack from './CommonStack';
-import AppStack from './AppStack';
+// import CommonStack from './CommonStack';
+// import AppStack from './AppStack';
 
 const Stack = createNativeStackNavigator();
 

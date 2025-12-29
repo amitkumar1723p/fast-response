@@ -129,7 +129,7 @@ const CompleteProfileScreen = ({ }) => {
                         });
 
                         if (res?.isProfileCompleted) {
-                            Alert.alert('store data  in mongo db')
+                            console.log("storedata in user ")
                             mmkvStorage.setItem("user", res.user);
                         }
 
