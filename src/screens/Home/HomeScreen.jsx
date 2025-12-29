@@ -1,14 +1,35 @@
-import { View, Text, Button } from 'react-native'
-import React from 'react'
+import { View, ScrollView } from 'react-native';
+import TopSearchBar from '../Home/Components/TopSearchBar';
+import CategorySection from '../Home/Components/CategorySection';
+import BannerSection from '../Home/Components/BannerSection';
+import MostBooked from '../Home/Components/MostBooked';
+import NewLaunch from '../Home/Components/NewLaunch';
 
 const HomeScreen = () => {
   return (
-    <View className="flex-1 items-center justify-center bg-red-500">
-      <Text className="text-white text-xl font-bold">
-         <Button  title='Press'/>
-      </Text>
-    </View>  
-  ) 
-}
+    <View className="bg-white min-h-[100vh] ">
+      <TopSearchBar />
 
-export default HomeScreen
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          paddingTop: 8,
+          paddingBottom: 40,
+        }}
+      >
+        <CategorySection />
+
+        <BannerSection />
+
+        <View className="py-[10px] mr-[24px]">
+          <MostBooked />
+        </View>
+
+        <NewLaunch />
+      </ScrollView>
+      
+    </View>
+  );
+};
+
+export default HomeScreen;

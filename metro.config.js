@@ -1,24 +1,18 @@
-// const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const { getDefaultConfig, mergeConfig } = require('@react-native/metro-config');
+const { withNativeWind } = require('nativewind/metro');
 
-// /**
-//  * Metro configuration
-//  * https://reactnative.dev/docs/metro
-//  *
-//  * @type {import('@react-native/metro-config').MetroConfig}
-//  */
-// const config = {};
+const defaultConfig = getDefaultConfig(__dirname);
 
-// module.exports = mergeConfig(getDefaultConfig(__dirname), config);
-
-
-
-
-const { getDefaultConfig, mergeConfig } = require("@react-native/metro-config");
-const { withNativeWind } = require("nativewind/metro");
-
-const config = mergeConfig(getDefaultConfig(__dirname), {});
-
-module.exports = withNativeWind(config, {
-  input: "./global.css",
+const config = mergeConfig(defaultConfig, {
+  transformer: {
+    babelTransformerPath: require.resolve('react-native-svg-transformer'),
+  },
+  resolver: {
+    assetExts: defaultConfig.resolver.assetExts.filter(ext => ext !== 'svg'),
+    sourceExts: [...defaultConfig.resolver.sourceExts, 'svg', 'css'],
+  },
 });
 
+module.exports = withNativeWind(config, {
+  input: './global.css',
+});
