@@ -5,8 +5,8 @@ import firebase from '@react-native-firebase/app';
 import RootNavigator from './src/navigation/RootNavigator';
 import HomeScreen from './src/screens/Home/HomeScreen';
 import { NavigationContainer } from '@react-navigation/native';
-import Footer from './src/Compoents/Footer/Footer';
-import Header from './src/Compoents/Header/Header';
+import Footer from './src/components/Footer/Footer';
+import Header from './src/components/Header/Header';
 
 export default function App() {
   return (

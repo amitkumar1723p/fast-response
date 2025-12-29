@@ -4,6 +4,7 @@ import CategorySection from '../Home/Components/CategorySection';
 import BannerSection from '../Home/Components/BannerSection';
 import MostBooked from '../Home/Components/MostBooked';
 import NewLaunch from '../Home/Components/NewLaunch';
+import Categories from '../Categories/Categories';
 
 const HomeScreen = () => {
   return (
@@ -26,6 +27,7 @@ const HomeScreen = () => {
         </View>
 
         <NewLaunch />
+        <Categories />
       </ScrollView>
       
     </View>
