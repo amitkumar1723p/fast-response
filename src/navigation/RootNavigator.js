@@ -10,8 +10,10 @@ import Tracking from '../screens/Tracking/Tracking';
 import Trending from '../screens/Trending/Trending';
 import Categories from '../screens/Categories/Categories';
 import AuthStack from './AuthStack';
-import Footer from '../Compoents/Footer/Footer';
-import Header from '../Compoents/Header/Header'
+import Footer from '../components/Footer/Footer';
+import Header from '../components/Header/Header'
+
+
 
 import {
   navigationRef,
@@ -19,6 +21,9 @@ import {
 } from './navigationService';
 
 const Stack = createNativeStackNavigator();
+
+
+
 
 export default function RootNavigator() {
   const [currentRoute, setCurrentRoute] = useState(null);
@@ -37,19 +42,24 @@ export default function RootNavigator() {
       }}
     >
       <>
-         {showFooter && <Header />}
+        {showFooter && <Header />}   {/*  // temp code  (change )  */}
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           <Stack.Screen name="welcome" component={OnboardingScreen} />
           <Stack.Screen name="home" component={HomeScreen} />
           <Stack.Screen name="Auth" component={AuthStack} />
+
+
+          {/* // new  */}
           <Stack.Screen name="Location" component={LocationScreen} />
           <Stack.Screen name="category" component={Categories} />
           <Stack.Screen name="tracking" component={Tracking} />
           <Stack.Screen name="trending" component={Trending} />
           <Stack.Screen name="more" component={More} />
+
+          <Stack.Screen name="more" component={More} />
         </Stack.Navigator>
 
-        {showFooter && <Footer />}
+        {showFooter && <Footer />}  {/*  // temp code  (change) */}
       </>
     </NavigationContainer>
   );

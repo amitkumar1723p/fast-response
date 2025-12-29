@@ -1,33 +1,7 @@
-// import { View, Text } from 'react-native'
-// import React from 'react'
-
-// const Onboarding3 = () => {
-//   return (
-//     <View>
-//       <Text>Onboarding3</Text>
-//     </View>
-//   )
-// }
-
-// export default Onboarding3
-
-
-
-
-
-
-
 
 import React from 'react'
-
-
-
-import { View, Text, Pressable, Image, Dimensions, TouchableOpacity } from 'react-native'
+import { View, Text, Image, Dimensions, TouchableOpacity } from 'react-native'
 import { navigate } from '../../../navigation/navigationService';
-
-
-
-
 
 const Onboarding3 = ({ onFinish, isActiveBtn }) => {
 
@@ -84,7 +58,6 @@ const Onboarding3 = ({ onFinish, isActiveBtn }) => {
 
           style={{ width: width * 0.9 }}
           onPress={() => {
-            navigate('Location')
             // navigate('login')
             navigate("Auth", {
               screen: "login",

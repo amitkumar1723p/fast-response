@@ -7,7 +7,7 @@ const Header = () => {
   return (
     <SafeAreaView className="bg-blue-600 h-[143px] px-[24px] rounded-bl-[16px] rounded-br-[16px]">
       <View className=" flex-row  justify-between rounded-b-[28px] bg-blue-600 mt-0">
-        
+
         <View className="flex-row  flex-1">
           <Icon name="location-outline" size={22} color="white" />
 

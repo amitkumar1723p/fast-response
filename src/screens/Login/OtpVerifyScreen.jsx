@@ -1,111 +1,3 @@
-// // import { View, Text } from 'react-native'
-// // import React from 'react'
-
-// // const OtpVerifyScreen = () => {
-// //     return (
-// //         <View>
-// //             <Text>OtpVerifyScreen kjsdfij</Text>
-// //         </View>
-// //     )
-// // }
-
-// // export default OtpVerifyScreen
-
-
-
-
-
-
-
-// import {
-//     View,
-//     Text,
-//     TextInput,
-//     TouchableOpacity,
-//     Image,
-//     Dimensions,
-// } from "react-native";
-// import React, { useRef, useState } from "react";
-
-// const { width } = Dimensions.get("window");
-
-// const OtpVerifyScreen = () => {
-//     const [otp, setOtp] = useState(["", "", "", "", "", ""]);
-//     const inputs = useRef([]);
-
-//     const handleChange = (text, index) => {
-//         if (text.length > 1) return;
-
-//         const newOtp = [...otp];
-//         newOtp[index] = text;
-//         setOtp(newOtp);
-
-//         if (text && index < 5) {
-//             inputs.current[index + 1].focus();
-//         }
-//     };
-
-//     return (
-//         <View className="flex-1 bg-white px-6 pt-10">
-//             {/* Title */}
-//             <Text className="text-2xl font-heading text-black mb-2">
-//                 Enter the OTP sent
-//             </Text>
-
-//             <Text className="text-base text-gray-600 mb-6">
-//                 to 989898XXXX
-//             </Text>
-
-//             {/* OTP Boxes */}
-//             <View className="flex-row justify-between mb-4">
-//                 {otp.map((value, index) => (
-//                     <TextInput
-//                         key={index}
-//                         ref={(ref) => (inputs.current[index] = ref)}
-//                         value={value}
-//                         onChangeText={(text) => handleChange(text, index)}
-//                         keyboardType="number-pad"
-//                         maxLength={1}
-//                         className="w-12 h-12 border border-gray-400 rounded-lg text-center text-lg text-black"
-//                     />
-//                 ))}
-//             </View>
-
-//             {/* Terms */}
-//             <Text className="text-xs text-gray-500 mb-6">
-//                 By clicking, I accept the{" "}
-//                 <Text className="text-blue-600 font-medium">
-//                     terms of service
-//                 </Text>{" "}
-//                 and{" "}
-//                 <Text className="text-blue-600 font-medium">
-//                     privacy policy
-//                 </Text>
-//             </Text>
-
-//             {/* Illustration */}
-//             <View className="items-center mb-10">
-//                 <Image
-//                     source={require("../Login/assets/otp-illustration.png")}
-
-
-//                     resizeMode="contain"
-//                     style={{ width: width * 0.8, height: width * 0.8 }}
-//                 />
-//             </View>
-
-//             {/* Verify Button */}
-//             <TouchableOpacity className="border border-blue-600 rounded-full py-4 items-center">
-//                 <Text className="text-blue-600 text-base font-semibold">
-//                     Verify
-//                 </Text>
-//             </TouchableOpacity>
-//         </View>
-//     );
-// };
-
-// export default OtpVerifyScreen;
-
 
 import React, { useRef, useState } from "react";
 import {
@@ -121,24 +13,81 @@ import {
     ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import OutlineButton from "../../components/Buttons/OutlineButton";
+import { navigate } from "../../navigation/navigationService";
+import { useSelector } from "react-redux";
+import useHandleMutation from "../../hooks/useHandleMutation";
+import { useVerifyOtpMutation } from "../../redux/api/authApi";
+import { storeToken } from "../../utils/keychainStorage";
 
 const { width } = Dimensions.get("window");
 
-const OtpVerifyScreen = () => {
-    const [otp, setOtp] = useState(["", "", "", "", "", ""]);
+const OtpVerifyScreen = ({ route }) => {
+    const OTP_LENGTH = 6;
+    const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
     const inputs = useRef([]);
+    const isVerifyOtpLoading = useSelector(
+        state => state?.alert?.loadingMap?.isVerifyOtpLoading
+    );
 
+    const { phone } = route.params;
+
+    const [verifyOtp] = useVerifyOtpMutation();
+    const handleMutation = useHandleMutation();
+    // 🔹 Handle typing + paste
     const handleChange = (text, index) => {
-        if (!/^\d?$/.test(text)) return;
+        // allow digits only
+        if (!/^\d*$/.test(text)) return;
 
         const newOtp = [...otp];
+
+        // 🔥 BACKSPACE CASE (Android friendly)
+        if (text === "") {
+            newOtp[index] = "";
+            setOtp(newOtp);
+
+            if (index > 0) {
+                inputs.current[index - 1]?.focus();
+            }
+            return;
+        }
+
+        // 🔥 PASTE CASE
+        if (text.length > 1) {
+            const digits = text.slice(0, OTP_LENGTH).split("");
+
+            digits.forEach((digit, i) => {
+                if (index + i < OTP_LENGTH) {
+                    newOtp[index + i] = digit;
+                }
+            });
+
+            setOtp(newOtp);
+            const nextIndex = Math.min(index + digits.length, OTP_LENGTH - 1);
+            inputs.current[nextIndex]?.focus();
+            return;
+        }
+
+        // 🔹 NORMAL TYPE
         newOtp[index] = text;
         setOtp(newOtp);
 
-        if (text && index < 5) {
+        if (index < OTP_LENGTH - 1) {
             inputs.current[index + 1]?.focus();
         }
     };
+
+    // 🔹 Handle BACKSPACE
+    const handleKeyPress = (e, index) => {
+        if (e.nativeEvent.key === "Backspace") {
+            if (otp[index] === "" && index > 0) {
+                inputs.current[index - 1]?.focus();
+            }
+        }
+    };
+
+    const isOtpComplete = otp.every(digit => digit !== "");
+
 
     return (
         <KeyboardAvoidingView
@@ -175,10 +124,10 @@ const OtpVerifyScreen = () => {
                                 ref={(ref) => (inputs.current[index] = ref)}
                                 value={value}
                                 onChangeText={(text) => handleChange(text, index)}
+                                onKeyPress={(e) => handleKeyPress(e, index)}
                                 keyboardType="number-pad"
-                                returnKeyType="done"
-                                maxLength={1}
-                                className="w-12 h-12 border border-gray-400 rounded-lg text-center text-[18px] text-black font-heading"
+                                maxLength={OTP_LENGTH} // 🔥 IMPORTANT for paste
+                                className="w-12 h-13 border border-gray-400 rounded-lg text-center text-[18px] text-black font-heading "
                             />
                         ))}
                     </View>
@@ -203,12 +152,46 @@ const OtpVerifyScreen = () => {
                     </View>
                 </ScrollView>
 
-                {/* Verify Button – fixed bottom like Login */}
-                <TouchableOpacity className="border border-blue-600 rounded-full py-4 items-center mb-4">
-                    <Text className="text-blue-600 text-[16px] font-heading">
-                        Verify
-                    </Text>
-                </TouchableOpacity>
+
+
+
+
+
+
+
+
+
+
+                <OutlineButton
+                    disabled={
+                        !phone ||
+                        phone.length !== 10 ||
+                        !isOtpComplete ||
+                        isVerifyOtpLoading
+                    }
+                    loading={isVerifyOtpLoading}
+                    title="Continue"
+                    onPress={async () => {
+                        let res = await handleMutation({
+                            apiFunc: verifyOtp,
+                            params: { phone, otp: otp.join("") }, // 🔥 IMPORTANT
+                            label: "isVerifyOtpLoading",
+                        });
+                        storeToken(res?.token)
+                        if (res?.isProfileCompleted == false) {
+                            navigate('CompleteProfile'); // ya next screen
+                        }
+
+
+                    }}
+                    className="mb-4"
+                />
+
+
+
+
+
+
             </SafeAreaView>
         </KeyboardAvoidingView>
     );
