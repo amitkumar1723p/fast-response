@@ -1,6 +1,6 @@
 
 
-// 📁 NavigationService.js
+//  NavigationService.js
 
 import {
   CommonActions,
@@ -146,4 +146,14 @@ async function waitUntilReady() {
     }, 100);
   });
   return isReady;
+}
+
+/**
+ * ✅ 9. getCurrentRouteName()
+ *
+ * 🔹 Use when: Current active screen ka name chahiye
+ * 🔹 Example: Footer / Header show-hide logic
+ */
+export function getCurrentRouteName() {
+  return navigationRef.getCurrentRoute()?.name ?? null;
 }

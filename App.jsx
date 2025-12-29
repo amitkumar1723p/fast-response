@@ -4,16 +4,27 @@ import { Provider } from 'react-redux';
 import { store } from './src/redux/store';
 import RootNavigator from './src/navigation/RootNavigator'
 import CustomToastStack from './src/components/Tost/CustomToastStack';
+import HomeScreen from './src/screens/Home/HomeScreen';
+import { NavigationContainer } from '@react-navigation/native';
+
+
 export default function App() {
-   return (
+  return (
 
-      <>
-         <Provider store={store}>
-            <RootNavigator />
-            <CustomToastStack />
-         </Provider>
-      </>
+    <>
+      <Provider store={store}>
 
-   );
+
+        <RootNavigator />
+        <CustomToastStack />
+        <Header />
+        <HomeScreen />
+        <Footer />
+
+      </Provider>
+    </>
+
+  );
 }
+
 

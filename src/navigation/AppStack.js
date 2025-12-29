@@ -6,11 +6,11 @@ const Stack = createNativeStackNavigator();
 
 export default function AppStack() {
 
-    // App Stack (Protected Stack) me wo screens aati hain jo sirf login hone ke baad hi access ho sakti hain, jaise Home, Profile, Location, Orders, Settings, Dashboard.
-    return (
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
-            <Stack.Screen name="home" component={HomeScreen} />
-            <Stack.Screen name="Profile" component={ProfileScreen} />
-        </Stack.Navigator>
-    );
+  // App Stack (Protected Stack) me wo screens aati hain jo sirf login hone ke baad hi access ho sakti hain, jaise Home, Profile, Location, Orders, Settings, Dashboard.
+  return (
+    <Stack.Navigator screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="home" component={HomeScreen} />
+      <Stack.Screen name="Profile" component={ProfileScreen} />
+    </Stack.Navigator>
+  );
 }

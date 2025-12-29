@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "198551389542",
+    "project_id": "fastresponce-e7c95",
+    "storage_bucket": "fastresponce-e7c95.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:198551389542:android:8551bbb25623fa965cb4a7",
+        "android_client_info": {
+          "package_name": "com.fastresponce"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCemU8-ToF9vIxkLsq9NHyxoeJbbwdxyMs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
