@@ -26,6 +26,7 @@ import { navigate } from "../../navigation/navigationService";
 import { useSelector } from "react-redux";
 
 import mmkvStorage from "../../utils/mmkvstorage";
+import { saveAuth } from "../../utils/authStorage";
 const { width } = Dimensions.get("window");
 
 
@@ -129,8 +130,8 @@ const CompleteProfileScreen = ({ }) => {
                         });
 
                         if (res?.isProfileCompleted) {
-                            console.log("storedata in user ")
-                            mmkvStorage.setItem("user", res.user);
+                            saveAuth({ user: res.user })
+
                         }
 
 

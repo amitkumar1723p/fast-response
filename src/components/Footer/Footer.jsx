@@ -17,7 +17,7 @@ function CustomTabBar({ state, descriptors, navigation }) {
   return (
     <View className="absolute bottom-0 left-0 right-0 bg-white h-[72px] rounded-t-3xl flex-row items-center justify-between px-3 shadow-lg">
       {state.routes.map((route, index) => {
-        const { options } = descriptors[route.key];
+
         const isFocused = state.index === index;
 
         if (route.name === "Tracking") {
@@ -34,9 +34,8 @@ function CustomTabBar({ state, descriptors, navigation }) {
                 color={isFocused ? "#2563EB" : "#6B7280"}
               />
               <Text
-                className={`text-xs mt-1 ${
-                  isFocused ? "text-blue-600" : "text-gray-500"
-                }`}
+                className={`text-xs mt-1 ${isFocused ? "text-blue-600" : "text-gray-500"
+                  }`}
               >
                 Tracking
               </Text>
@@ -64,9 +63,8 @@ function CustomTabBar({ state, descriptors, navigation }) {
               color={isFocused ? "#2563EB" : "#9CA3AF"}
             />
             <Text
-              className={`text-xs mt-1 ${
-                isFocused ? "text-blue-600" : "text-gray-400"
-              }`}
+              className={`text-xs mt-1 ${isFocused ? "text-blue-600" : "text-gray-400"
+                }`}
             >
               {route.name}
             </Text>

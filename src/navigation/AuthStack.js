@@ -1,33 +1,26 @@
-import React from "react";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import React from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import LoginScreen from "../screens/Login/LoginScreen";
-import OtpVerifyScreen from "../screens/Login/OtpVerifyScreen";
-import CompleteProfileScreen from "../screens/Login/CompleteProfileScreen";
-import OnboardingScreen from "../screens/Onboarding/OnboardingScreen";
+import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
+import LoginScreen from '../screens/Login/LoginScreen';
+import OtpVerifyScreen from '../screens/Login/OtpVerifyScreen';
+import CompleteProfileScreen from '../screens/Login/CompleteProfileScreen';
+
 const Stack = createNativeStackNavigator();
 
-const AuthStack = () => {
-
-  // Auth Stack me wo screens aati hain jo sirf tab dikhni chahiye jab user login nahi hota, jaise Onboarding, Login, Signup, OTP, Forgot Password, Complete Profile (first time).
+export default function AuthStack() {
   return (
-
-    <Stack.Navigator screenOptions={{
-
-
-      headerShown: false,
-
-
-      animation: "slide_from_right"
-
-    }}>
+    <Stack.Navigator
+      initialRouteName="welcome"
+      screenOptions={{
+        headerShown: false,
+        animation: 'slide_from_right',
+      }}
+    >
       <Stack.Screen name="welcome" component={OnboardingScreen} />
-      <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} />
       <Stack.Screen name="login" component={LoginScreen} />
       <Stack.Screen name="OtpVerify" component={OtpVerifyScreen} />
-
+      <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} />
     </Stack.Navigator>
   );
-};
-
-export default AuthStack;
+}

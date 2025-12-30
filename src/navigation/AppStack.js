@@ -1,16 +1,56 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import HomeScreen from '../screens/Home/HomeScreen';
-import ProfileScreen from '../screens/Profile/ProfileScreen';
+import React from "react";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+
+import MainTabs from "./MainTabs";
+import ProfileScreen from "../screens/Profile/ProfileScreen";
+import LocationScreen from "../screens/LocationScreen/LocationScreen";
+import Tracking from "../screens/Tracking/Tracking";
+import StackHeader from "../components/Header/StackHeader";
 
 const Stack = createNativeStackNavigator();
 
 export default function AppStack() {
-
-  // App Stack (Protected Stack) me wo screens aati hain jo sirf login hone ke baad hi access ho sakti hain, jaise Home, Profile, Location, Orders, Settings, Dashboard.
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="home" component={HomeScreen} />
-      <Stack.Screen name="Profile" component={ProfileScreen} />
+    <Stack.Navigator
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: "#2563EB",
+          height: 11,
+          borderBottomLeftRadius: 16,
+          borderBottomRightRadius: 16,
+        },
+        headerTitle: () => <StackHeader />,
+        headerTintColor: "#fff",
+        headerShadowVisible: false,
+
+      }}
+    >
+      {/* ✅ Bottom Tabs visible */}
+      <Stack.Screen
+        name="MainTabs"
+        component={MainTabs}
+        options={{ headerBackVisible: true }}
+      />
+
+      {/* ❌ Bottom Tabs hidden */}
+      <Stack.Screen
+        name="profile"
+        component={ProfileScreen}
+        options={{ headerBackVisible: false }}
+      />
+
+      <Stack.Screen
+        name="location"
+        component={LocationScreen}
+        options={{ headerTitle: "Location" }}
+      />
+
+      <Stack.Screen
+        name="tracking"
+        component={Tracking}
+        options={{ headerTitle: "Tracking" }}
+      />
+
     </Stack.Navigator>
   );
 }

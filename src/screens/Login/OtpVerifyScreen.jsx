@@ -19,6 +19,7 @@ import { useSelector } from "react-redux";
 import useHandleMutation from "../../hooks/useHandleMutation";
 import { useVerifyOtpMutation } from "../../redux/api/authApi";
 import { storeToken } from "../../utils/keychainStorage";
+import { saveAuth } from "../../utils/authStorage";
 
 const { width } = Dimensions.get("window");
 
@@ -178,9 +179,15 @@ const OtpVerifyScreen = ({ route }) => {
                             label: "isVerifyOtpLoading",
                         });
                         storeToken(res?.token)
+
+
                         if (res?.isProfileCompleted == false) {
                             navigate('CompleteProfile'); // ya next screen
                         }
+                        else {
+                            saveAuth({ user: res.user })
+                        }
+
 
 
                     }}

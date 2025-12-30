@@ -116,7 +116,6 @@ const LoginScreen = ({ navigation }) => {
                 params: { phone },
                 label: "isSendOtpLoading",
               });
-              // navigate('CompleteProfile');
 
 
               if (res?.success) {
