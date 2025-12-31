@@ -1,6 +1,37 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+        <!-- Internet access for API calls -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+<!--
+  ACCESS_FINE_LOCATION
+  Purpose:
+  - User ki exact GPS location ke liye
+  - High accuracy latitude / longitude deta hai
+  - Nearby services, live tracking, map features ke liye required
+-->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <!--
+  ACCESS_COARSE_LOCATION
+  Purpose:
+  - Approximate location ke liye (network / wifi based)
+  - Jab high accuracy required na ho
+  - Battery consumption kam karta hai
+-->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+<!--
+  ACCESS_BACKGROUND_LOCATION (Android 10+)
+  Purpose:
+  - App background me bhi location access kar sake
+  - Use cases:
+      • Live order tracking
+      • Technician / delivery tracking
+      • Location based notifications
+  - Mandatory hai agar app background me location use karti hai
+-->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
     <application
       android:name=".MainApplication"

@@ -9,6 +9,20 @@ import {
   TouchableOpacity,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+// import { getCurrentLocation } from "../../../utils/fetchlocation";
+
+// const handleChoose = async () => {
+//   try {
+//     const location = await getCurrentLocation();
+
+//     console.log("LAT 👉", location.coords.latitude);
+//     console.log("LNG 👉", location.coords.longitude);
+
+//     // 👉 API call / Redux / Navigation yahan karo
+//   } catch (error) {
+//     console.log("Location Error:", error.message);
+//   }
+// };
 
 const ChooseLocation = () => {
   const navigate = useNavigation('')
@@ -16,6 +30,7 @@ const ChooseLocation = () => {
   const handleChoose = () => {
 
   }
+
   return (
     <LinearGradient
       colors={["#A7C8FF", "#EEF5FF", "#FFFFFF"]}
@@ -31,7 +46,7 @@ const ChooseLocation = () => {
       />
 
 
-      <Text  className="mt-[57px] text-[18px] font-[500]">Choose Your Service Location</Text>
+      <Text className="mt-[57px] text-[18px] font-[500]">Choose Your Service Location</Text>
 
       <Text className="mt-[8px] text-[#475467] text-[14px] font-[500] text-center leading-[130%] mb-[109px] max-w-[98%] mx-auto">
         Verified technicians near you—track in real time and book now for fast,
@@ -40,12 +55,18 @@ const ChooseLocation = () => {
 
 
       <View style={styles.buttonWrapper}>
-        <TouchableOpacity activeOpacity={0.85}>
+        <TouchableOpacity activeOpacity={0.85} onPress={() => {
+
+        }}>
           <LinearGradient
             colors={["#4F8DFF", "#2F6FFF"]}
             style={styles.primaryButton}
           >
-            <Text style={styles.primaryText} >Current Location</Text>
+            <Text style={styles.primaryText} onPress={() => {
+              console.log("handleamit")
+
+              handleChoose()
+            }}>Current Location</Text>
           </LinearGradient>
         </TouchableOpacity>
 

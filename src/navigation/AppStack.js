@@ -42,7 +42,7 @@ export default function AppStack() {
       <Stack.Screen
         name="location"
         component={LocationScreen}
-        options={{ headerTitle: "Location" }}
+        options={{ headerBackVisible: false, headerShown: false }}
       />
 
       <Stack.Screen

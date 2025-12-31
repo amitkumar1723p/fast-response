@@ -25,9 +25,24 @@ export default function CustomDrawer(props) {
             {/* About */}
             <DrawerItem
                 icon="information-circle-outline"
+                label="Location"
+                onPress={() => {
+                    navigation.navigate("AppStack", {
+                        screen: "location",
+                    });
+                    navigation.closeDrawer();
+                }}
+            />
+
+
+            <DrawerItem
+                icon="information-circle-outline"
                 label="About"
                 onPress={() => navigation.navigate("about")}
             />
+
+
+
 
             {/* Divider */}
             <View style={{ height: 1, backgroundColor: "#E5E7EB", marginVertical: 12 }} />
