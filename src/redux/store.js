@@ -1,14 +1,15 @@
-
-
 // 📁 src/redux/store.js
 import { configureStore } from '@reduxjs/toolkit';
 import { baseApi } from './api/baseApi.js';
 import alertReducer from './slices/alertSlice.js';
+import techniciansReducer from './slices/techniciansSlice';
+
 // import authReducer from './slices/authSlice.js';
 
 export const store = configureStore({
   reducer: {
     // auth: alertReducer,
+    technicians: techniciansReducer,
     alert: alertReducer,
     [baseApi.reducerPath]: baseApi.reducer,
   },

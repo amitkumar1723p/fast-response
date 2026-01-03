@@ -58,8 +58,7 @@ const Card = ({ item, index, scrollX }) => {
         <View className="absolute  rounded-[12px]  bg-blue-500 opacity-20 blur-xl" />
 
         {/* Card */}
-        <View className="h-[280px] bg-white rounded-[12px] px-4 pt-6 pb-4 shadow-md shadow-blue-600">
-          {/* Product Image */}
+        <View className="h-[280px] bg-white rounded-[12px] px-[34px] pt-6 pb-4 shadow-md shadow-blue-600">
           <Image
             source={{ uri: item.image }}
             
@@ -97,8 +96,8 @@ export default function MostBookedSection() {
   const scrollX = useSharedValue(0);
 
   return (
-    <View className="mt-6 pl-[24px]">
-      <Text className="text-[18px] font-semibold text-gray-900 mb-4 px-4">
+    <View className="mt-6 ">
+      <Text className="text-[18px] font-semibold text-gray-900 mb-4 px-[24px]">
         Most Booked Services
       </Text>
 

@@ -50,10 +50,10 @@ const CategorySection = () => {
           <TouchableOpacity
             key={id}
             activeOpacity={0.85}
-            className=" max-w-[110px] w-full bg-[#EDEEF1] rounded-xl p-4 mb-4 shadow-sm items-center"
+            className=" max-w-[100px] w-full bg-[#EDEEF1] rounded-xl p-4 mb-4 shadow-sm items-center"
           >
-            <View className="w-[48px] h-[48px] rounded-full  items-center justify-center mb-3">
-              <Icon width={48} height={48} color="#2563EB" />
+            <View className="w-[45px] h-[45px] rounded-full  items-center justify-center mb-3">
+              <Icon width={45} height={45} color="#2563EB" />
             </View>
 
             <Text className="text-[12px] font-medium text-[#000000] text-center">

@@ -74,7 +74,7 @@ export default function NewLaunch() {
   const scrollX = useSharedValue(0);
 
   return (
-    <View className="mt-4 bg-[#EDEEF1] p-[24px]">
+    <View className="mt-4 bg-[#EDEEF1] py-[24px] overflow-hidden">
       <Text className="text-[16px] font-[700] text-gray-900 mb-[8px] px-4">
         New Launched Services
       </Text>
