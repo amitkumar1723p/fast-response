@@ -15,6 +15,8 @@ const LocationScreen = () => {
   }, []);
 
   return (
+    // <ChooseLocation />
+    // <LocationLoader />
     <ChooseLocation />
     // <View style={styles.container}>
     //   {showLoader ? <LocationLoader /> : <ChooseLocation />}

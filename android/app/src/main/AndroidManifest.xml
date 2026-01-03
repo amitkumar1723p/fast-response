@@ -33,6 +33,30 @@
 -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
+
+
+
+
+
+
+    <!--
+      POST_NOTIFICATIONS (Android 13+ / API 33+)
+      Purpose:
+      - User se notification show karne ki explicit permission
+      - Android 13 ke baad bina iske notification show nahi hoti
+      - Runtime par user se allow karwani padti hai
+    -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!--
+      WAKE_LOCK
+      Purpose:
+      - Device sleep mode me ho tab bhi notification deliver ho sake
+      - Background me notification reliable banata hai
+      - Firebase push ke liye recommended (optional but best practice)
+    -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <application
       android:name=".MainApplication"
       android:label="@string/app_name"

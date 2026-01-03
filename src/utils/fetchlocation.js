@@ -21,9 +21,9 @@ export const getCurrentLocation = async () => {
                 reject(error);
             },
             {
-                enableHighAccuracy: true,
-                timeout: 15000,
-                maximumAge: 10000,
+                enableHighAccuracy: false,
+                timeout: 30000,
+                maximumAge: 20000
             }
         );
     });

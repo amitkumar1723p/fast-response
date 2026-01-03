@@ -5,11 +5,12 @@ import { configureStore } from '@reduxjs/toolkit';
 import { baseApi } from './api/baseApi.js';
 import alertReducer from './slices/alertSlice.js';
 // import authReducer from './slices/authSlice.js';
-
+import locationReducer from "./slices/locationSlice.js";
 export const store = configureStore({
   reducer: {
     // auth: alertReducer,
     alert: alertReducer,
+    location: locationReducer, // 👈 ADD THIS
     [baseApi.reducerPath]: baseApi.reducer,
   },
   middleware: getDefaultMiddleware =>

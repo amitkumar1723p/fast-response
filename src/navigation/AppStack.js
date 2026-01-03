@@ -6,10 +6,18 @@ import ProfileScreen from "../screens/Profile/ProfileScreen";
 import LocationScreen from "../screens/LocationScreen/LocationScreen";
 import Tracking from "../screens/Tracking/Tracking";
 import StackHeader from "../components/Header/StackHeader";
+import { useSelector } from 'react-redux';
+
 
 const Stack = createNativeStackNavigator();
 
 export default function AppStack() {
+
+  const fetchCurrentLocation = useSelector(
+    state => state.location.userLocation
+  )
+
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -25,11 +33,22 @@ export default function AppStack() {
 
       }}
     >
+
+
+      {
+        !fetchCurrentLocation && <Stack.Screen
+          name="location"
+          component={LocationScreen}
+          options={{ headerBackVisible: false, headerShown: false }}
+        />
+      }
+
+
       {/* ✅ Bottom Tabs visible */}
       <Stack.Screen
         name="MainTabs"
         component={MainTabs}
-        options={{ headerBackVisible: true }}
+        options={{ headerBackVisible: false }}
       />
 
       {/* ❌ Bottom Tabs hidden */}
@@ -39,11 +58,7 @@ export default function AppStack() {
         options={{ headerBackVisible: false }}
       />
 
-      <Stack.Screen
-        name="location"
-        component={LocationScreen}
-        options={{ headerBackVisible: false, headerShown: false }}
-      />
+
 
       <Stack.Screen
         name="tracking"
