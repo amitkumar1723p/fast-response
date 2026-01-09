@@ -17,8 +17,9 @@ import DarkbgButton from '../../components/Buttons/DarkbgButtom';
 import { navigate } from '../../navigation/navigationService';
 import { useSelector } from 'react-redux';
 
-import mmkvStorage from '../../utils/mmkvstorage';
-const { width } = Dimensions.get('window');
+import mmkvStorage from "../../utils/mmkvstorage";
+import { saveAuth } from "../../utils/authStorage";
+const { width } = Dimensions.get("window");
 
 const CompleteProfileScreen = ({}) => {
   const [completeProfile] = useCompleteProfileMutation();
@@ -103,9 +104,90 @@ const CompleteProfileScreen = ({}) => {
         className="mb-4"
       />
 
-      {/* Footer */}
-    </ScrollView>
-  );
+            {/* Input Fields */}
+            <Input
+                label="FIRST NAME"
+                placeholder="Samantha"
+                value={userData?.firstName}
+                onChange={(text) =>
+                    setUserData({ ...userData, firstName: text })
+                }
+            />
+
+            <Input
+                label="LAST NAME"
+                placeholder="Parker"
+                value={userData?.lastName}
+                onChange={(text) =>
+                    setUserData({ ...userData, lastName: text })
+                }
+            />
+
+            <Input
+                label="EMAIL ID"
+                placeholder="samantha@mail.com"
+                value={userData?.email}
+                onChange={(text) =>
+                    setUserData({ ...userData, email: text })
+                }
+            />
+
+            <Input
+                label="PASSWORD"
+                placeholder="* * * *"
+                secure
+                value={userData?.password}
+                onChange={(text) =>
+                    setUserData({ ...userData, password: text })
+                }
+            />
+
+            <Input
+                label="ADDRESS"
+                placeholder="pyramid uebun, sec-70A, gurgaon"
+                value={userData?.address}
+                onChange={(text) =>
+                    setUserData({ ...userData, location: text })
+                }
+            />
+
+
+
+
+
+            <DarkbgButton
+                disabled={isCreateProfileLoading}
+                loading={isCreateProfileLoading}
+                title="Create Account"
+                onPress={
+                    async () => {
+
+
+                        let res = await handleMutation({
+                            apiFunc: completeProfile,
+                            params: userData,
+                            label: "isCreateProfileLoading",
+                        });
+
+                        if (res?.isProfileCompleted) {
+                            saveAuth({ user: res.user })
+
+                        }
+
+
+
+
+
+
+
+                    }}
+
+                className="mb-4"
+            />
+            {/* Footer */}
+
+        </ScrollView>
+    );
 };
 
 export default CompleteProfileScreen;

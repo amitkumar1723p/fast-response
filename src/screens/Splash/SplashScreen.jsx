@@ -1,37 +1,58 @@
-import React, { useEffect } from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { navigate, reset } from '../../navigation/navigationService';
+import React from 'react';
+import {
+    View,
+    Text,
+    StyleSheet,
+    ActivityIndicator,
+    Image
+} from 'react-native';
 
 const SplashScreen = () => {
-
-    useEffect(() => {
-        checkAuth();
-    }, []);
-
-    const checkAuth = async () => {
-        try {
-            const token = await AsyncStorage.getItem('token');
-
-            setTimeout(() => {
-                if (token) {
-                    reset('home');
-                } else {
-                    reset('welcome');
-                }
-            }, 1500); // thoda smooth feel ke liye
-        } catch (err) {
-            reset('welcome');
-        }
-    };
-
     return (
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <Text style={{ fontSize: 22, fontWeight: '600' }}>FastResponse</Text>
-            <ActivityIndicator size="large" style={{ marginTop: 20 }} />
+        <View style={styles.container}>
+
+            {/* Logo (optional) */}
+            {/*
+      <Image
+        source={require('../../assets/logo.png')}
+        style={styles.logo}
+      />
+      */}
+
+            <Text style={styles.title}>Fast Response</Text>
+
+            <ActivityIndicator size="large" color="#2563EB" />
+
+            <Text style={styles.subtitle}>Loading...</Text>
+
         </View>
     );
 };
 
 export default SplashScreen;
 
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#ffffff',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    logo: {
+        width: 120,
+        height: 120,
+        resizeMode: 'contain',
+        marginBottom: 20,
+    },
+    title: {
+        fontSize: 26,
+        fontWeight: '700',
+        color: '#111827',
+        marginBottom: 20,
+    },
+    subtitle: {
+        marginTop: 15,
+        fontSize: 14,
+        color: '#6B7280',
+    },
+});

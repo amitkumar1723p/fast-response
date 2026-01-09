@@ -6,6 +6,7 @@ import {
   CommonActions,
   createNavigationContainerRef,
   StackActions,
+  DrawerActions
 } from '@react-navigation/native';
 
 export const navigationRef = createNavigationContainerRef();
@@ -157,3 +158,5 @@ async function waitUntilReady() {
 export function getCurrentRouteName() {
   return navigationRef.getCurrentRoute()?.name ?? null;
 }
+
+

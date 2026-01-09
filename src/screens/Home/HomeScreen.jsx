@@ -24,7 +24,6 @@ const HomeScreen = () => {
     <View className="bg-[#F9FAFB] flex-1">
       <Header />
       <TopSearchBar />
-
       <FlatList
         data={SECTIONS}
         keyExtractor={(item) => item.id}

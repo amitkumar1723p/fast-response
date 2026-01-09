@@ -1,5 +1,5 @@
-import { useNavigation } from "@react-navigation/native";
-import React from "react";
+import { navigate, replace } from "../../../navigation/navigationService";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -7,15 +7,50 @@ import {
   Image,
   StatusBar,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import { getCurrentLocation } from "../../../services/locationService";
+import { getAddressFromCoords } from "../../../services/geocoding";
+import { useDispatch } from "react-redux";
+import { setUserLocation } from "../../../redux/slices/locationSlice";
 
 const ChooseLocation = () => {
-  const navigate = useNavigation('')
 
-  const handleChoose = () => {
+  const [loading, setLoading] = useState(false);
+  const dispatch = useDispatch();
+  const fetchLocation = async () => {
+    try {
+      setLoading(true);
 
-  }
+      // 📍 Get current coordinates
+      const location = await getCurrentLocation();
+      const latitude = location.latitude.toFixed(6);
+      const longitude = location.longitude.toFixed(6);
+
+      // 🏠 Get address from coords
+      const addressData = await getAddressFromCoords(latitude, longitude);
+
+
+      dispatch(
+        setUserLocation({
+          latitude,
+          longitude,
+          address: addressData.fullAddress,
+        })
+      );
+
+
+      replace('MainTabs')
+
+
+    } catch (error) {
+      console.log("Location error:", error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <LinearGradient
       colors={["#A7C8FF", "#EEF5FF", "#FFFFFF"]}
@@ -30,26 +65,41 @@ const ChooseLocation = () => {
         className="top-[92px] max-w-[327px] object-cover"
       />
 
-
-      <Text  className="mt-[57px] text-[18px] font-[500]">Choose Your Service Location</Text>
+      <Text className="mt-[57px] text-[18px] font-[500]">
+        Choose Your Service Location
+      </Text>
 
       <Text className="mt-[8px] text-[#475467] text-[14px] font-[500] text-center leading-[130%] mb-[109px] max-w-[98%] mx-auto">
         Verified technicians near you—track in real time and book now for fast,
         reliable service.
       </Text>
 
-
       <View style={styles.buttonWrapper}>
-        <TouchableOpacity activeOpacity={0.85}>
+        {/* PRIMARY BUTTON */}
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={fetchLocation}
+          disabled={loading}
+        >
           <LinearGradient
             colors={["#4F8DFF", "#2F6FFF"]}
-            style={styles.primaryButton}
+            style={[styles.primaryButton, loading && { opacity: 0.7 }]}
           >
-            <Text style={styles.primaryText} >Current Location</Text>
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.primaryText}>Current Location</Text>
+            )}
           </LinearGradient>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.secondaryButton} activeOpacity={0.85} onPress={handleChoose} className="cursor-pointer">
+        {/* SECONDARY BUTTON */}
+        <TouchableOpacity
+          style={styles.secondaryButton}
+          activeOpacity={0.85}
+          disabled={loading}
+          onPress={() => navigation.navigate("ManualLocation")}
+        >
           <Text style={styles.secondaryText}>My location manually</Text>
         </TouchableOpacity>
       </View>
@@ -58,6 +108,7 @@ const ChooseLocation = () => {
 };
 
 export default ChooseLocation;
+
 
 const styles = StyleSheet.create({
   container: {

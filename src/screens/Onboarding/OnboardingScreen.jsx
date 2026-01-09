@@ -17,10 +17,10 @@ const OnboardingScreen = () => {
   // Navigate to login when finish
   const onFinish = () => {
     setisActiveBtn(false)
-    // navigate("login");
-    navigate("Auth", {
-      screen: "login",
-    });
+    navigate("login");
+    // navigate("Auth", {
+    //   screen: "login",
+    // });
   };
 
   // Jab horizontal scroll hoga → page index calculate karke set kar dena

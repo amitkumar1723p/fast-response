@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Text, Image, ActivityIndicator } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -7,32 +7,11 @@ import Animated, {
   Extrapolate,
 } from 'react-native-reanimated';
 
-const DATA = [
-  {
-    id: '1',
-    title: 'PC repair',
-    image: 'https://images.pexels.com/photos/4792509/pexels-photo-4792509.jpeg',
-    rating: '4.6 (282k)',
-    price: '₹749',
-  },
-  {
-    id: '2',
-    title: 'PC repair',
-    image: 'https://images.pexels.com/photos/4792509/pexels-photo-4792509.jpeg',
-    rating: '4.6 (282k)',
-    price: '₹749',
-  },
-  {
-    id: '3',
-    title: 'PC repair',
-    image: 'https://images.pexels.com/photos/4792509/pexels-photo-4792509.jpeg',
-    rating: '4.6 (282k)',
-    price: '₹749',
-  },
-];
+import { useGetServicesWithFiltersQuery } from '../../../redux/api/serviceApi';
 
 const CARD_WIDTH = 160;
 
+/* ---------------- Card (NO UI CHANGE) ---------------- */
 const Card = ({ item, index, scrollX }) => {
   const rStyle = useAnimatedStyle(() => {
     const scale = interpolate(
@@ -51,7 +30,7 @@ const Card = ({ item, index, scrollX }) => {
     >
       <Image
         source={{ uri: item.image }}
-        className="w-[120px] h-[80px] rounded-[8px] my-[8px] "
+        className="w-[120px] h-[80px] rounded-[8px] my-[8px]"
         resizeMode="cover"
       />
 
@@ -70,8 +49,29 @@ const Card = ({ item, index, scrollX }) => {
   );
 };
 
+/* ---------------- Section ---------------- */
 export default function NewLaunch() {
   const scrollX = useSharedValue(0);
+
+  const {
+    data: services = [],
+    isLoading,
+    isError,
+  } = useGetServicesWithFiltersQuery({
+    isNewLaunched: true,
+  });
+
+  if (isLoading) {
+    return (
+      <View className="h-[160px] justify-center items-center">
+        <ActivityIndicator size="small" color="#4A63FF" />
+      </View>
+    );
+  }
+
+  if (isError || services.length === 0) {
+    return null;
+  }
 
   return (
     <View className="mt-4 bg-[#EDEEF1] py-[24px] overflow-hidden">
@@ -80,17 +80,26 @@ export default function NewLaunch() {
       </Text>
 
       <Animated.FlatList
-        data={DATA}
+        data={services}
         horizontal
         showsHorizontalScrollIndicator={false}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item._id}
         contentContainerStyle={{ paddingHorizontal: 16 }}
         scrollEventThrottle={16}
-        onScroll={e => {
+        onScroll={(e) => {
           scrollX.value = e.nativeEvent.contentOffset.x;
         }}
         renderItem={({ item, index }) => (
-          <Card item={item} index={index} scrollX={scrollX} />
+          <Card
+            item={{
+              title: item.title,
+              image: item.cardIcon,
+              rating: item.rating > 0 ? item.rating : 'New',
+              price: `₹${item.price}`,
+            }}
+            index={index}
+            scrollX={scrollX}
+          />
         )}
       />
     </View>

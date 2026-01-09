@@ -1,49 +1,58 @@
-import React, { useState } from 'react';
-import { View } from 'react-native';
+import React, { useEffect, useState } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import HomeScreen from '../screens/Home/HomeScreen';
-import LocationScreen from '../screens/LocationScreen/LocationScreen';
-import OnboardingScreen from '../screens/Onboarding/OnboardingScreen';
-import More from '../screens/More/More';
-import Tracking from '../screens/Tracking/Tracking';
-import Trending from '../screens/Trending/Trending';
-import Categories from '../screens/Categories/Categories';
 import AuthStack from './AuthStack';
-import Footer from '../components/Footer/Footer';
-import Header from '../screens/Home/Components/Header';
+import AppStack from './AppStack';
 
-import { navigationRef, getCurrentRouteName } from './navigationService';
+import SplashScreen from '../screens/Splash/SplashScreen';
+import AboutScreen from '../screens/About/About';
+import HelpScreen from '../screens/Help/Help';
 
-const Stack = createNativeStackNavigator();
+import { getAuth, onAuthChanged } from '../utils/authStorage';
+import { navigationRef } from './navigationService';
 
+const RootStack = createNativeStackNavigator();
+import DrawerNavigator from "./AppDrawer";
 export default function RootNavigator() {
-  const [currentRoute, setCurrentRoute] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [loggedIn, setLoggedIn] = useState(false);
 
-  const footerRoutes = ['home', 'dashboard', 'profile'];
-  const showFooter = footerRoutes.includes(currentRoute);
+  const checkAuth = async () => {
+    const { token, user } = await getAuth();
+    setLoggedIn(!!(token && user));
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    checkAuth();                 // app open pe
+    onAuthChanged(checkAuth);    // login / logout ke baad
+  }, []);
+
+
 
   return (
-    <NavigationContainer
-      ref={navigationRef}
-      onReady={() => setCurrentRoute(getCurrentRouteName())}
-      onStateChange={() => setCurrentRoute(getCurrentRouteName())}
-    >
-      <View style={{ flex: 1 }}>
-        {showFooter && <Header />}
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="welcome" component={OnboardingScreen} />
-          <Stack.Screen name="home" component={HomeScreen} />
-          <Stack.Screen name="Auth" component={AuthStack} />
-          <Stack.Screen name="Location" component={LocationScreen} />
-          <Stack.Screen name="category" component={Categories} />
-          <Stack.Screen name="tracking" component={Tracking} />
-          <Stack.Screen name="trending" component={Trending} />
-          <Stack.Screen name="more" component={More} />
-        </Stack.Navigator>
-        {showFooter && <Footer />}
-      </View>
+    <NavigationContainer ref={navigationRef}>
+      <RootStack.Navigator screenOptions={{ headerShown: false }}>
+
+        {/* 🔵 SPLASH */}
+        {loading && (
+          <RootStack.Screen name="Splash" component={SplashScreen} />
+        )}
+
+        {/*  AUTH / APP FLOW */}
+        {!loading && (
+          <RootStack.Screen
+            name="Main"
+            component={loggedIn ? DrawerNavigator : AuthStack}
+          />
+        )}
+
+        {/* 🌍 COMMON SCREENS (LOGIN HO YA NA HO) */}
+        <RootStack.Screen name="About" component={AboutScreen} />
+        <RootStack.Screen name="Help" component={HelpScreen} />
+
+      </RootStack.Navigator>
     </NavigationContainer>
   );
 }

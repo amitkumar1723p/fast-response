@@ -1,16 +1,49 @@
+import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import HomeScreen from '../screens/Home/HomeScreen';
+
+import MainTabs from './MainTabs';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
+import LocationScreen from '../screens/LocationScreen/LocationScreen';
+import Tracking from '../screens/Tracking/Tracking';
+// import StackHeader from "../components/Header/StackHeader";
+import { useSelector } from 'react-redux';
 
 const Stack = createNativeStackNavigator();
 
 export default function AppStack() {
+  const fetchCurrentLocation = useSelector(
+    state => state.location.userLocation,
+  );
 
-  // App Stack (Protected Stack) me wo screens aati hain jo sirf login hone ke baad hi access ho sakti hain, jaise Home, Profile, Location, Orders, Settings, Dashboard.
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="home" component={HomeScreen} />
-      <Stack.Screen name="Profile" component={ProfileScreen} />
+      {!fetchCurrentLocation && (
+        <Stack.Screen
+          name="location"
+          component={LocationScreen}
+          options={{ headerBackVisible: false, headerShown: false }}
+        />
+      )}
+
+      {/* ✅ Bottom Tabs visible */}
+      <Stack.Screen
+        name="MainTabs"
+        component={MainTabs}
+        options={{ headerBackVisible: false }}
+      />
+
+      {/* ❌ Bottom Tabs hidden */}
+      <Stack.Screen
+        name="profile"
+        component={ProfileScreen}
+        options={{ headerBackVisible: false }}
+      />
+
+      <Stack.Screen
+        name="tracking"
+        component={Tracking}
+        options={{ headerTitle: 'Tracking' }}
+      />
     </Stack.Navigator>
   );
 }

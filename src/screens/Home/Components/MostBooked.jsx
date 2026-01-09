@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image } from 'react-native';
+import { View, Text, Image, ActivityIndicator } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -7,33 +7,14 @@ import Animated, {
   Extrapolate,
 } from 'react-native-reanimated';
 
+import { useGetServicesWithFiltersQuery } from '../../../redux/api/serviceApi';
+
 const CARD_WIDTH = 148;
 const CARD_HEIGHT = 280;
 
-const DATA = [
-  {
-    id: '1',
-    title: 'Xiaomi Running Shoes for Men',
-    image: 'https://images.pexels.com/photos/4792509/pexels-photo-4792509.jpeg',
-    price: 'USD 60.00',
-    reviews: 38,
-  },
-  {
-    id: '2',
-    title: 'Xiaomi Running Shoes for Men',
-    image: 'https://images.pexels.com/photos/4792509/pexels-photo-4792509.jpeg',
-    price: 'USD 60.00',
-    reviews: 38,
-  },
-  {
-    id: '3',
-    title: 'Xiaomi Running Shoes for Men',
-    image: 'https://images.pexels.com/photos/4792509/pexels-photo-4792509.jpeg',
-    price: 'USD 60.00',
-    reviews: 38,
-  },
-];
-
+/* ---------------------------------- */
+/* Card Component (UNCHANGED UI) */
+/* ---------------------------------- */
 const Card = ({ item, index, scrollX }) => {
   const animatedStyle = useAnimatedStyle(() => {
     const scale = interpolate(
@@ -49,71 +30,99 @@ const Card = ({ item, index, scrollX }) => {
   });
 
   return (
-    <View>
-      <Animated.View
-        style={[animatedStyle, { width: CARD_WIDTH }]}
-        className=" mb-[20px] mt-[8px] mr-[16px]"
-      >
-        {/* Blue Glow */}
-        <View className="absolute  rounded-[12px]  bg-blue-500 opacity-20 blur-xl" />
+    <Animated.View
+      style={[animatedStyle, { width: CARD_WIDTH }]}
+      className="mb-[20px] mt-[8px] mr-[16px]"
+    >
+      {/* Blue Glow */}
+      <View className="absolute inset-0 rounded-[12px] bg-blue-500 opacity-20 blur-xl" />
 
-        {/* Card */}
-        <View className="h-[280px] bg-white rounded-[12px] px-[34px] pt-6 pb-4 shadow-md shadow-blue-600">
-          <Image
-            source={{ uri: item.image }}
-            
-            className="w-[118px] h-[118px] object-cover self-center mb-4"
-          />
+      {/* Card */}
+      <View className="h-[280px] bg-white rounded-[12px] px-[34px] pt-6 pb-4 shadow-md shadow-blue-600">
+        <Image
+          source={{ uri: item.image }}
+          className="w-[118px] h-[118px] object-cover self-center mb-4"
+        />
 
-          {/* Title */}
-          <Text
-            numberOfLines={2}
-            className="text-[13px] font-semibold text-[#40434D] leading-[22px]"
-          >
-            {item.title}
+        {/* Title */}
+        <Text
+          numberOfLines={2}
+          className="text-[13px] font-semibold text-[#40434D] leading-[22px]"
+        >
+          {item.title }
+        </Text>
+
+        {/* Price */}
+        <Text className="text-[13px] font-[700] text-[#4A63FF] mt-2">
+          ₹{item.price}
+        </Text>
+
+        {/* Rating */}
+        <View className="flex-row items-center mt-auto">
+          <Text className="text-[14px] text-orange-400">★★★★☆</Text>
+
+          <Text className="text-[13px] text-gray-400 ml-auto">
+            ({item.totalBookings || 0})
           </Text>
-
-          {/* Price */}
-          <Text className="text-[13px] font-[700] text-[#4A63FF] mt-2">
-            {item.price}
-          </Text>
-
-          {/* Rating */}
-          <View className="flex-row items-center mt-auto">
-            <Text className="text-[14px] text-orange-400">★★★★☆</Text>
-
-            <Text className="text-[13px] text-gray-400 ml-auto">
-              ({item.reviews})
-            </Text>
-          </View>
         </View>
-      </Animated.View>
-    </View>
+      </View>
+    </Animated.View>
   );
 };
 
+/* ---------------------------------- */
+/* Most Booked Section */
+/* ---------------------------------- */
 export default function MostBookedSection() {
   const scrollX = useSharedValue(0);
 
+  const {
+    data: services = [],
+    isLoading,
+    isError,
+  } = useGetServicesWithFiltersQuery({
+    isMostBooked: true,
+  });
+
+  if (isLoading) {
+    return (
+      <View className="h-[300px] justify-center items-center">
+        <ActivityIndicator size="large" color="#4A63FF" />
+      </View>
+    );
+  }
+
+  if (isError || services.length === 0) {
+    return null;
+  }
+
   return (
-    <View className="mt-6 ">
+    <View className="mt-6">
       <Text className="text-[18px] font-semibold text-gray-900 mb-4 px-[24px]">
         Most Booked Services
       </Text>
 
       <Animated.FlatList
-        data={DATA}
+        data={services}
         horizontal
-        loop
         showsHorizontalScrollIndicator={false}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item._id}
         contentContainerStyle={{ paddingHorizontal: 16 }}
         scrollEventThrottle={16}
-        onScroll={e => {
+        onScroll={(e) => {
           scrollX.value = e.nativeEvent.contentOffset.x;
         }}
         renderItem={({ item, index }) => (
-          <Card item={item} index={index} scrollX={scrollX} />
+          <Card
+            item={{
+              title: item.title,
+              image: item.cardIcon,
+              price: item.price,
+              totalBookings: item.totalBookings,
+            }}
+            index={index}
+            scrollX={scrollX}
+          />
         )}
       />
     </View>
