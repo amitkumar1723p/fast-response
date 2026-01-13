@@ -4,7 +4,7 @@ export const notificationApi = baseApi.injectEndpoints({
   endpoints: builder => ({
     saveFcmToken: builder.mutation({
       query: body => ({
-        url: '/api/user/fcm-token',
+        url: '/notification/save-fcm-token',
         method: 'POST',
         body,
       }),

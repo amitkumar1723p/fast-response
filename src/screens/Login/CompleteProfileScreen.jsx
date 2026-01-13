@@ -34,13 +34,11 @@ const { width } = Dimensions.get("window");
 const CompleteProfileScreen = ({ }) => {
 
     const [completeProfile] = useCompleteProfileMutation();
-    const handleMutation = useHandleMutation();
+      const { handleMutation, Loading } = useHandleMutation();
     const [userData, setUserData] = useState({})
 
 
-    const isCreateProfileLoading = useSelector(
-        state => state?.alert?.loadingMap?.isCreateProfileLoading
-    );
+     
     return (
 
 
@@ -116,8 +114,8 @@ const CompleteProfileScreen = ({ }) => {
 
 
             <DarkbgButton
-                disabled={isCreateProfileLoading}
-                loading={isCreateProfileLoading}
+                disabled={Loading}
+                loading={Loading}
                 title="Create Account"
                 onPress={
                     async () => {
@@ -126,7 +124,6 @@ const CompleteProfileScreen = ({ }) => {
                         let res = await handleMutation({
                             apiFunc: completeProfile,
                             params: userData,
-                            label: "isCreateProfileLoading",
                         });
 
                         if (res?.isProfileCompleted) {

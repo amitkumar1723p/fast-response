@@ -4,11 +4,9 @@ import { getToken } from '../../utils/keychainStorage';
 
 export const baseApi = createApi({
   reducerPath: 'api',
+  
   baseQuery: fetchBaseQuery({
-    // baseUrl: 'http://192.168.1.2:5000', // ✅ Replace this
-    baseUrl: 'https://fastresponse.onrender.com', // ✅ Replace this
-
-
+       baseUrl: 'https://3171ba58c32d.ngrok-free.app', // ✅ Replace this÷
     prepareHeaders: async headers => {
       const token = await getToken();
       if (token) headers.set('Authorization', `Bearer ${token}`);
@@ -16,6 +14,7 @@ export const baseApi = createApi({
 
       return headers;
     },
+    tagTypes: ['Category', 'Service'],
   }),
 
   endpoints: () => ({}),

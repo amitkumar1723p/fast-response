@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { View, Text, Image, Dimensions } from "react-native";
 import Carousel from "react-native-reanimated-carousel";
+import BannerImg from '../assets/Icon/BannerImg.svg'
+
 
 const { width } = Dimensions.get("window");
 
@@ -9,13 +11,13 @@ const BANNERS = [
     id: 1,
     title: "All type of service\nat affordable prices",
     subtitle: "Facial, Salon, Cleaning",
-    // image: require("../../../assets/images/worker.png"),
+    image: <BannerImg />,
   },
   {
     id: 2,
     title: "Book trusted\nprofessionals",
     subtitle: "AC, Plumbing, Electrical",
-    // image: require("../../../assets/images/worker2.png"),
+    image: <BannerImg  />,
   },
 ];
 
@@ -38,8 +40,8 @@ const BannerSection = () => {
             <View className="bg-blue-600 rounded-2xl h-[160px] flex-row overflow-hidden">
               
               {/* LEFT CONTENT */}
-              <View className="flex-1 px-4 justify-center">
-                <Text className="text-white text-lg font-bold leading-6">
+              <View className="flex-1 px-4 pr-[0] justify-center">
+                <Text className="text-white text-[14px] font-[600] font-bold leading-6">
                   {item.title}
                 </Text>
 
@@ -55,11 +57,12 @@ const BannerSection = () => {
               </View>
 
               {/* RIGHT IMAGE */}
-              <Image
-                source={item.image}
-                resizeMode="contain"
-                className="w-[120px] h-full"
-              />
+              <View className="w-[175px]  h-full">
+              {
+                item.image
+              }
+              </View>
+             
             </View>
           </View>
         )}

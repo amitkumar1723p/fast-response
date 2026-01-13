@@ -1,21 +1,40 @@
 {
   "project_info": {
-    "project_number": "198551389542",
-    "project_id": "fastresponce-e7c95",
-    "storage_bucket": "fastresponce-e7c95.firebasestorage.app"
+    "project_number": "296582699574",
+    "project_id": "fastresponse-a8fee",
+    "storage_bucket": "fastresponse-a8fee.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:198551389542:android:8551bbb25623fa965cb4a7",
+        "mobilesdk_app_id": "1:296582699574:android:91773ec31a02b9c1f79697",
         "android_client_info": {
-          "package_name": "com.fastresponce"
+          "package_name": "com.fastresponse"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyCemU8-ToF9vIxkLsq9NHyxoeJbbwdxyMs"
+          "current_key": "AIzaSyDfKdqwZ0jAiaJCzV2rVwE-RdOm6GchNJE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:296582699574:android:255659b1bb822bf8f79697",
+        "android_client_info": {
+          "package_name": "fast.response.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfKdqwZ0jAiaJCzV2rVwE-RdOm6GchNJE"
         }
       ],
       "services": {

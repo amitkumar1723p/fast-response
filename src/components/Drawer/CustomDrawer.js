@@ -2,6 +2,7 @@ import { useNavigation } from "@react-navigation/native";
 import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
+import { removeAuth } from "../../utils/authStorage";
 
 export default function CustomDrawer(props) {
 
@@ -53,8 +54,9 @@ export default function CustomDrawer(props) {
                 label="Logout"
                 color="#DC2626"
                 onPress={() => {
-                    // 🔥 logout logic
-                    console.log("Logout");
+                   removeAuth()
+                   navigation()
+                   
                 }}
             />
         </View>

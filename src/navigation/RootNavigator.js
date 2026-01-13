@@ -13,8 +13,17 @@ import { getAuth, onAuthChanged } from '../utils/authStorage';
 import { navigationRef } from './navigationService';
 
 const RootStack = createNativeStackNavigator();
+
+
 import DrawerNavigator from "./AppDrawer";
+import { useSaveFcmTokenMutation } from '../redux/api/notificationApi';
+import getFcmToken from '../services/fcm';
+
+import messaging from '@react-native-firebase/messaging';
+import { Alert } from 'react-native';
 export default function RootNavigator() {
+
+const [saveFcmToken] = useSaveFcmTokenMutation();
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);
 
@@ -31,6 +40,46 @@ export default function RootNavigator() {
 
 
 
+
+   // Notfication FireBase 
+
+
+ 
+
+useEffect(() => {
+  (async () => {
+    const token = await getFcmToken();
+
+    if (token) {
+      try {
+        const response = await saveFcmToken({ fcmToken:token }).unwrap();
+         console.log(response ,"response")
+        console.log('✅ FCM API SUCCESS:', response);
+          Alert.alert(token)
+      } catch (error) {
+        console.log('❌ FCM API ERROR:', error);
+      }
+    }
+  })();
+}, []);
+
+
+  // 🔹 Token refresh listener
+  useEffect(() => {
+     
+
+    const unsubscribe = messaging().onTokenRefresh(async newToken => {
+      saveFcmToken({ fcmToken: newToken });
+    });
+
+    return unsubscribe;
+  }, []);
+
+
+
+
+
+  
   return (
     <NavigationContainer ref={navigationRef}>
       <RootStack.Navigator screenOptions={{ headerShown: false }}>
@@ -40,7 +89,7 @@ export default function RootNavigator() {
           <RootStack.Screen name="Splash" component={SplashScreen} />
         )}
 
-        {/* 🔐 AUTH / APP FLOW */}
+        {/*  AUTH / APP FLOW */}
         {!loading && (
           <RootStack.Screen
             name="Main"

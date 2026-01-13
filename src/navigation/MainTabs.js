@@ -20,8 +20,8 @@ export default function MainTabs() {
             screenOptions={{ headerShown: false }}
             tabBar={(props) => <CustomTabBar {...props} />}
         >
-            <Tab.Screen name="HomeTab" component={HomeScreen} />
-            <Tab.Screen name="Categories" component={Categories} />
+            <Tab.Screen name="HomeTab" component={HomeScreen}   />
+            <Tab.Screen name="Categories" component={Categories}   />
             <Tab.Screen name="Tracking" component={Tracking} />
             <Tab.Screen name="Trending" component={Trending} />
             <Tab.Screen name="More" component={More} />

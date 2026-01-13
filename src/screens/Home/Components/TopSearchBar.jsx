@@ -1,24 +1,33 @@
 import React from "react";
-import { View, TextInput } from "react-native";
+import { View, TextInput, Pressable } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
+import { navigate } from "../../../navigation/navigationService";
 
 const TopSearchBar = () => {
-  return (
-    <View className="px-[24px] -mt-[24px] pb-[2px]">
-      <View className="flex-row items-center bg-white rounded-xl px-4 h-[52px] shadow-md ">
-        <Icon
-          name="search-outline"
-          size={22}
-          color="#9CA3AF"
-        />
+  const goToSearch = () => {
+    navigate("search-screen");
+  };
 
+  return (
+    <View className="px-6 -mt-6">
+      <Pressable
+        onPress={goToSearch}
+        className="flex-row items-center bg-white rounded-[14px] px-4 h-[48px]
+          border border-gray-200
+          shadow-black/10 shadow-md
+        "
+      >
+        <Icon name="search-outline" size={20} color="#9CA3AF" />
+
+        {/* 🔹 Fake Input */}
         <TextInput
+          pointerEvents="none"
+          editable={false}
           placeholder="Search for 'AC repair'"
           placeholderTextColor="#9CA3AF"
-          className="ml-3 flex-1 text-[15px] text-gray-800"
-          returnKeyType="search"
+          className="ml-3 flex-1 text-[14px] text-gray-800"
         />
-      </View>
+      </Pressable>
     </View>
   );
 };

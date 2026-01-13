@@ -21,6 +21,8 @@ export default function AuthStack() {
       <Stack.Screen name="login" component={LoginScreen} />
       <Stack.Screen name="OtpVerify" component={OtpVerifyScreen} />
       <Stack.Screen name="CompleteProfile" component={CompleteProfileScreen} />
+
+      
     </Stack.Navigator>
   );
 }

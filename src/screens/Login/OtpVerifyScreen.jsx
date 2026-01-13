@@ -27,14 +27,12 @@ const OtpVerifyScreen = ({ route }) => {
     const OTP_LENGTH = 6;
     const [otp, setOtp] = useState(Array(OTP_LENGTH).fill(""));
     const inputs = useRef([]);
-    const isVerifyOtpLoading = useSelector(
-        state => state?.alert?.loadingMap?.isVerifyOtpLoading
-    );
+    
 
     const { phone } = route.params;
 
     const [verifyOtp] = useVerifyOtpMutation();
-    const handleMutation = useHandleMutation();
+     const { handleMutation, Loading } = useHandleMutation();
     // 🔹 Handle typing + paste
     const handleChange = (text, index) => {
         // allow digits only
@@ -168,15 +166,14 @@ const OtpVerifyScreen = ({ route }) => {
                         !phone ||
                         phone.length !== 10 ||
                         !isOtpComplete ||
-                        isVerifyOtpLoading
+                        Loading
                     }
-                    loading={isVerifyOtpLoading}
+                    loading={Loading}
                     title="Continue"
                     onPress={async () => {
                         let res = await handleMutation({
                             apiFunc: verifyOtp,
                             params: { phone, otp: otp.join("") }, // 🔥 IMPORTANT
-                            label: "isVerifyOtpLoading",
                         });
                         storeToken(res?.token)
 

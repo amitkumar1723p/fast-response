@@ -1,25 +1,25 @@
-import React from "react";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import React from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import MainTabs from "./MainTabs";
-import ProfileScreen from "../screens/Profile/ProfileScreen";
-import LocationScreen from "../screens/LocationScreen/LocationScreen";
-import Tracking from "../screens/Tracking/Tracking";
-import StackHeader from "../components/Header/StackHeader";
+import MainTabs from './MainTabs';
+import ProfileScreen from '../screens/Profile/ProfileScreen';
+import LocationScreen from '../screens/LocationScreen/LocationScreen';
+import Tracking from '../screens/Tracking/Tracking';
+  import StackHeader from "../components/Header/StackHeader";
 import { useSelector } from 'react-redux';
-
-
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import SearchScreen from '../screens/Search/SearchScreen'
 const Stack = createNativeStackNavigator();
 
 export default function AppStack() {
-
   const fetchCurrentLocation = useSelector(
-    state => state.location.userLocation
-  )
-
+    state => state.location.userLocation,
+  );
 
   return (
-    <Stack.Navigator
+     
+
+  <Stack.Navigator
       screenOptions={{
         headerStyle: {
           backgroundColor: "#2563EB",
@@ -32,24 +32,32 @@ export default function AppStack() {
         headerShadowVisible: false,
 
       }}
-    >
+    > 
 
 
-      {
-        !fetchCurrentLocation && <Stack.Screen
+      {/* {!fetchCurrentLocation && (
+        <Stack.Screen
           name="location"
           component={LocationScreen}
           options={{ headerBackVisible: false, headerShown: false }}
         />
-      }
-
+      )} */}
 
       {/* ✅ Bottom Tabs visible */}
-      <Stack.Screen
-        name="MainTabs"
-        component={MainTabs}
-        options={{ headerBackVisible: false }}
-      />
+  <Stack.Screen
+  name="MainTabs"
+  component={MainTabs}
+  options={({ route }) => {
+    const routeName = getFocusedRouteNameFromRoute(route) ?? 'HomeTab';
+
+    const hideHeaderTabs = ['HomeTab', 'Categories'];
+
+    return {
+      headerShown: !hideHeaderTabs.includes(routeName),
+      headerBackVisible: false,
+    };
+  }}
+/>
 
       {/* ❌ Bottom Tabs hidden */}
       <Stack.Screen
@@ -58,14 +66,17 @@ export default function AppStack() {
         options={{ headerBackVisible: false }}
       />
 
-
-
       <Stack.Screen
         name="tracking"
         component={Tracking}
-        options={{ headerTitle: "Tracking" }}
+        options={{ headerTitle: 'Tracking' }}
       />
 
+       <Stack.Screen
+        name="search-screen"
+        component={SearchScreen}
+          options={{ headerBackVisible: false }}
+      />
     </Stack.Navigator>
   );
 }

@@ -28,12 +28,10 @@ import { useSelector } from "react-redux";
 
 
 const LoginScreen = ({ navigation }) => {
-  const isSendOtpLoading = useSelector(
-    state => state?.alert?.loadingMap?.isSendOtpLoading
-  );
+   
 
   const [sendOtp] = useSendOtpMutation();
-  const handleMutation = useHandleMutation();
+  const { handleMutation, Loading } = useHandleMutation();
   const [phone, setPhone] = useState('')
 
 
@@ -105,8 +103,8 @@ const LoginScreen = ({ navigation }) => {
 
 
         <OutlineButton
-          disabled={!phone || phone.length !== 10 || isSendOtpLoading}
-          loading={isSendOtpLoading}
+          disabled={!phone || phone.length !== 10 || Loading}
+          loading={Loading}
           title="Continue"
           onPress={
             async () => {
@@ -114,7 +112,6 @@ const LoginScreen = ({ navigation }) => {
               let res = await handleMutation({
                 apiFunc: sendOtp,
                 params: { phone },
-                label: "isSendOtpLoading",
               });
 
 
