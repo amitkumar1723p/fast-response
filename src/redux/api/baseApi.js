@@ -29,11 +29,12 @@ import { getToken } from '../../utils/keychainStorage';
 import { removeAuth } from '../../utils/authStorage';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: 'https://e00e2d791996.ngrok-free.app/',
+  baseUrl: 'https://fastresponse.onrender.com',
   prepareHeaders: async headers => {
     const token = await getToken();
     if (token) {
-      headers.set('Authorization', `Bearer ${token}`);
+      // headers.set('Authorization', `Bearer ${token}`);
+      headers.set('Authorization', `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5MzkyOGMyYzIxNjczYjVkZDFkODZjZCIsImVtYWlsIjoiY2h1Z2VuNzQzQGdtYWlsLmNvbSIsInJvbGUiOiJjbGllbnQiLCJpYXQiOjE3Njg1NDcwNTUsImV4cCI6MTc2OTE1MTg1NX0.7nj6Ptbk-z7IWBN0vv6kVw3F58gg8c3PPXGJf74josg`);
     }
     headers.set('x-client-type', 'mobile-app');
     return headers;

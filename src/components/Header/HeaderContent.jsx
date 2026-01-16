@@ -10,7 +10,7 @@ const HeaderContent = () => {
     state => state.location.userLocation
   );
 
-  console.log("LOCATION 👉", fetchCurrentLocation);
+ 
 
   return (
     <View

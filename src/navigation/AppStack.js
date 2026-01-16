@@ -9,6 +9,7 @@ import Tracking from '../screens/Tracking/Tracking';
 import { useSelector } from 'react-redux';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import SearchScreen from '../screens/Search/SearchScreen'
+import MyBookingsScreen from '../screens/MyBookings/MyBookingsScreen'
 const Stack = createNativeStackNavigator();
 
 export default function AppStack() {
@@ -65,7 +66,11 @@ export default function AppStack() {
         component={ProfileScreen}
         options={{ headerBackVisible: false    , headerShown:false}}
       />
-
+  <Stack.Screen
+        name="booking"
+        component={MyBookingsScreen}
+        options={{ headerBackVisible: false    , headerShown:false}}
+      />
       <Stack.Screen
         name="tracking"
         component={Tracking}

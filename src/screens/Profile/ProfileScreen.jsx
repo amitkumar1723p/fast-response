@@ -18,15 +18,15 @@ import { removeAuth } from "../../utils/authStorage";
 import CommonBottomSheet from '../../components/BottomSheet/CustomBottomSheet';
 import EditProfileSheet from './EditProfileBottomSheet';
 import { getUser, onAuthChanged } from "../../utils/authStorage";
+import { navigate } from "../../navigation/navigationService";
 // agar expo use nahi kar rahe ho to react-native-vector-icons use kar lena
-import useHandleMutation from "../../hooks/useHandleMutation";
+
 
 const { width } = Dimensions.get("window");
 
 
 
 const ProfileScreen = () => {
-    
     const editSheetRef = useRef(null);
     const bottomSheetRef = useRef(null);
     const sheetRef = useRef(null);
@@ -34,28 +34,18 @@ const ProfileScreen = () => {
 
     const [user, setUser] = useState(null);
 
-   useEffect(() => {
-  const rawUser = getUser();
+    useEffect(() => {
+        setUser(getUser()); // ✅ sirf mount pe
 
-  if (rawUser) {
-    const { _id, phone, ...safeUser } = rawUser; // ❌ remove these
-    setUser(safeUser); // ✅ sirf allowed fields
-  }
+        const cb = () => {
+            setUser(getUser()); // ✅ sirf jab auth change ho
+        };
 
-  const cb = () => {
-    const updatedUser = getUser();
-    if (updatedUser) {
-      const { _id, phone, ...safeUser } = updatedUser;
-      setUser(safeUser);
-    }
-  };
-
-  onAuthChanged(cb);
-}, []);
+        onAuthChanged(cb);
+    }, []);
+    console.log(getUser(), "getUser")
 
 
-
-  
 
     return (
 
@@ -101,9 +91,15 @@ const ProfileScreen = () => {
 
                                 {/* User Info */}
                                 <View>
-                                    <Text className="font-heading text-base text-gray-900">
-                                        {user?.firstName} {user?.lastName}
-                                    </Text>
+                                    <View style={{ maxWidth: '70%' }}>
+                                        <Text
+                                            className="font-heading text-base text-gray-900"
+                                            numberOfLines={1}
+                                            ellipsizeMode="tail"
+                                        >
+                                            {user?.firstName} {user?.lastName}
+                                        </Text>
+                                    </View>
                                     <Text className="font-body text-sm text-gray-500">
                                         {user?.email}
                                     </Text>
@@ -129,6 +125,9 @@ const ProfileScreen = () => {
                         <View className="flex-row mt-4">
                             {/* My Bookings */}
                             <TouchableOpacity
+                             onPress={()=>{
+                                navigate('booking')
+                             }}
                                 activeOpacity={0.8}
                                 className="flex-1 bg-white rounded-2xl py-5 px-4 mr-3"
                                 style={{
@@ -225,8 +224,8 @@ const ProfileScreen = () => {
                 <EditProfileSheet
                     user={user}
                     onSave={(updatedUser) => {
-                        console.log('UPDATED 👉', updatedUser);
-                        setUser(updatedUser);
+                        // console.log('UPDATED 👉', updatedUser);
+                        // setUser(updatedUser);
                         sheetRef.current?.close();
                     }}
                 />

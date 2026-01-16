@@ -1,68 +1,64 @@
-// 📁 src/redux/api/authApi.js
-import { baseApi } from './baseApi';
+  // 📁 src/redux/api/authApi.js
+  import { baseApi } from './baseApi';
 
-export const authApi = baseApi.injectEndpoints({
-  endpoints: builder => ({
-
-
-    sendOtp: builder.mutation({
-      query: body => ({
-        url: '/phone/sendotp',
-        method: 'POST',
-        body,
-      }),
-    }),
+  export const authApi = baseApi.injectEndpoints({
+    endpoints: builder => ({
 
 
-
-
-    verifyOtp: builder.mutation({
-      query: body => ({
-        url: '/phone/verifyotp',
-        method: 'POST',
-        body,
-      }),
-    }),
-
-
-
-    completeProfile: builder.mutation({
-      query: (body) => {
-        console.log(body, "profile completer")
-
-        return {
-          url: "/phone/setprofile",
-          method: "POST",
+      sendOtp: builder.mutation({
+        query: body => ({
+          url: '/phone/sendotp',
+          method: 'POST',
           body,
-        };
-      },
+        }),
+      }),
+
+
+
+
+      verifyOtp: builder.mutation({
+        query: body => ({
+          url: '/phone/verifyotp',
+          method: 'POST',
+          body,
+        }),
+      }),
+
+
+
+      completeProfile: builder.mutation({
+        query: (body) => {
+          console.log(body, "profile completer")
+
+          return {
+            url: "/phone/setprofile",
+            method: "POST",
+            body,
+          };
+        },
+      }),
+
+
+      editProfile: builder.mutation({
+    query: ({ userId, userData }) => ({
+      url: `/profile/update-client/${userId}`, // 👈 ID params me
+        method: 'PATCH',// ya PUT
+      body: userData, // 👈 payload
     }),
-
-
-    editProfile: builder.mutation({
-      query: ({userData ,userId}) => {
-        console.log(body, "profile completer")
-
-        return {
-          url: `/profile/update-client/${userId}`,
-          method: "POST",
-          body:userData,
-        };
-      },
-    }),
-
-
-
-
-
-
-
   }),
-});
-export const {
-  useSendOtpMutation,
-  useVerifyOtpMutation,
-  useCompleteProfileMutation ,
-  useEditProfileMutation
-  
-} = authApi;
+
+
+
+
+
+
+
+    }),
+  });
+  export const {
+    useSendOtpMutation,
+    useVerifyOtpMutation,
+    useCompleteProfileMutation,
+    useEditProfileMutation
+
+  } = authApi;

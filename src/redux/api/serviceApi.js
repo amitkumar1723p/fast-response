@@ -36,7 +36,7 @@ getHomeServices: builder.query({
     params,
   }),
   keepUnusedDataFor: 300,
-  refetchOnFocus: true,
+    refetchOnFocus: false,
 }),
 
 getServicesWithFilters: builder.query({
