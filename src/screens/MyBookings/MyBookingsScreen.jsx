@@ -259,7 +259,7 @@
 // export default MyBookingsScreen;
 
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, Dimensions, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
@@ -268,72 +268,74 @@ import { useMyBookingQuery } from '../../redux/api/bookingApi';
 import BookingCard from './components/BookingCard';
 import BookingSkeleton from './components/BookingSkeleton';
 import EmptyBookings from './components/EmptyBookings';
+import MyBookingsHeader from './components/MyBookingsHeader'
+import { goBack, navigate } from '../../navigation/navigationService';
 
 const MyBookingsScreen = () => {
-  // 🔹 Fetch bookings from RTK Query
   const { data, isLoading, isFetching, isError } = useMyBookingQuery();
-  const works = data?.works || [];
+  const works = data?.works ?? [];
 
-  // 🔹 Local state for skeleton visibility
-  const [showSkeleton, setShowSkeleton] = useState(true);
-  // 🔹 Track if initial load finished
+  /** 🔹 Track first API load */
   const [initialLoadDone, setInitialLoadDone] = useState(false);
+
+  /** 🔹 Fake skeleton for cache refetch */
+  const [showFakeSkeleton, setShowFakeSkeleton] = useState(false);
 
   /* ---------------- Skeleton Handling ---------------- */
   useEffect(() => {
-    // First API call → show skeleton until real data
-    if (isLoading && !initialLoadDone) {
-      setShowSkeleton(true);
+    // ✅ First time API hit → REAL skeleton
+    if (isLoading && !initialLoadDone) return;
+
+    // ✅ Cache data + background refetch → FAKE skeleton
+    if (!isLoading && isFetching && initialLoadDone) {
+      setShowFakeSkeleton(true);
+      const t = setTimeout(() => setShowFakeSkeleton(false), 600);
+      return () => clearTimeout(t);
     }
 
-    // Cache refetch → show short fake skeleton
-    if (!isLoading && isFetching) {
-      setShowSkeleton(true);
-      const timer = setTimeout(() => setShowSkeleton(false), 600); // fake delay
-      return () => clearTimeout(timer);
-    }
-
-    // Data loaded → hide skeleton
+    // ✅ Data fully loaded
     if (!isLoading && !isFetching) {
-      setShowSkeleton(false);
-      setInitialLoadDone(true); // mark first load complete
+      setInitialLoadDone(true);
+      setShowFakeSkeleton(false);
     }
   }, [isLoading, isFetching]);
 
   /* ---------------- Responsive Columns ---------------- */
   const width = Dimensions.get('window').width;
-  const numColumns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
+  const numColumns = useMemo(() => {
+    if (width >= 900) return 3;
+    if (width >= 600) return 2;
+    return 1;
+  }, [width]);
 
-  /* ---------------- Error State ---------------- */
+
+    const onClose =  ()=>{
+      goBack()
+    }
+  /* ---------------- Error ---------------- */
   if (isError) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-100">
-        <StatusBar backgroundColor="red" barStyle="light-content" />
-        <View className="flex-1 items-center justify-center">
-          <Text className="text-red-500 font-body text-lg">
-            Something went wrong
-          </Text>
-        </View>
+      <SafeAreaView className="flex-1 items-center justify-center bg-gray-100">
+        <Text className="text-red-500 text-lg font-heading">
+          Something went wrong
+        </Text>
       </SafeAreaView>
     );
   }
 
-  /* ---------------- Skeleton State ---------------- */
-  if (showSkeleton) {
+  /* ---------------- REAL Skeleton ---------------- */
+  if (isLoading && !initialLoadDone) {
     return (
       <SafeAreaView className="flex-1 bg-gray-100">
-        <StatusBar backgroundColor="red" barStyle="light-content" />
         <BookingSkeleton columns={numColumns} />
       </SafeAreaView>
     );
   }
 
   /* ---------------- Empty State ---------------- */
-  // Only show empty if initial load finished & data is empty
   if (initialLoadDone && works.length === 0) {
     return (
       <SafeAreaView className="flex-1 bg-gray-100">
-        <StatusBar backgroundColor="red" barStyle="light-content" />
         <EmptyBookings />
       </SafeAreaView>
     );
@@ -342,19 +344,23 @@ const MyBookingsScreen = () => {
   /* ---------------- Main UI ---------------- */
   return (
     <>
-      {/* 🔵 Status Bar */}
-      <StatusBar backgroundColor="red" barStyle="light-content" />
+      <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
 
-      {/* 🔵 Top safe area (for iOS status bar background) */}
+      {/* Top safe area */}
       <SafeAreaView edges={['top']} className="bg-[#2563EB]" />
 
-      {/* 🟢 Main content area */}
-      <SafeAreaView edges={['left', 'right', 'bottom']} className="flex-1 bg-gray-100 px-4 pt-4">
+      <SafeAreaView
+        edges={['left', 'right', 'bottom']}
+        className="flex-1 bg-white px-4 pt-4"
+      >
+        {/* 🔹 Fake Skeleton overlay */}
+        {showFakeSkeleton && <BookingSkeleton columns={numColumns} />}
+          <MyBookingsHeader onClose = {onClose}/>
         <FlashList
           data={works}
-          key={numColumns} // Important to re-layout on column change
+          key={numColumns}
           numColumns={numColumns}
-          estimatedItemSize={210} // 🔑 Very important for FlashList performance
+          estimatedItemSize={210}
           renderItem={({ item }) => <BookingCard item={item} />}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
