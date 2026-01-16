@@ -39,6 +39,17 @@ export const authApi = baseApi.injectEndpoints({
     }),
 
 
+    editProfile: builder.mutation({
+      query: ({userData ,userId}) => {
+        console.log(body, "profile completer")
+
+        return {
+          url: `/profile/update-client/${userId}`,
+          method: "POST",
+          body:userData,
+        };
+      },
+    }),
 
 
 
@@ -51,5 +62,7 @@ export const authApi = baseApi.injectEndpoints({
 export const {
   useSendOtpMutation,
   useVerifyOtpMutation,
-  useCompleteProfileMutation
+  useCompleteProfileMutation ,
+  useEditProfileMutation
+  
 } = authApi;

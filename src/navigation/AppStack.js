@@ -63,7 +63,7 @@ export default function AppStack() {
       <Stack.Screen
         name="profile"
         component={ProfileScreen}
-        options={{ headerBackVisible: false }}
+        options={{ headerBackVisible: false    , headerShown:false}}
       />
 
       <Stack.Screen

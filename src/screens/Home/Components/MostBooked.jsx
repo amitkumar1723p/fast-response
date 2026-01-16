@@ -7,7 +7,7 @@ import Animated, {
   Extrapolate,
 } from 'react-native-reanimated';
 
-import { useGetServicesWithFiltersQuery } from '../../../redux/api/serviceApi';
+import { useGetHomeServicesQuery } from '../../../redux/api/serviceApi';
 
 const CARD_WIDTH = 148;
 const CARD_HEIGHT = 280;
@@ -77,13 +77,14 @@ export default function MostBookedSection() {
   const scrollX = useSharedValue(0);
 
   const {
-    data: services = [],
+  data: { services = [] } = {},
     isLoading,
     isError,
-  } = useGetServicesWithFiltersQuery({
+  } = useGetHomeServicesQuery({
     isMostBooked: true,
   });
 
+      console.log(services ,"dataservices")
   if (isLoading) {
     return (
       <View className="h-[300px] justify-center items-center">

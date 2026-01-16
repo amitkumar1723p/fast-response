@@ -1,16 +1,8 @@
-
-
-
-
-
-
-  
-
-
 import { View, Text, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useSelector } from "react-redux";
 import { useNavigation } from "@react-navigation/native";
+import { navigate } from "../../navigation/navigationService";
 
 const HeaderContent = () => {
   const navigation = useNavigation();
@@ -57,7 +49,13 @@ const HeaderContent = () => {
           <Icon name="notifications-outline" size={22} color="white" />
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => navigation.toggleDrawer()}>
+        <TouchableOpacity 
+        // onPress={() => navigation.toggleDrawer()}
+
+          onPress={()=>{
+            navigate("profile")
+          }}
+        >
           <Icon name="person-circle-outline" size={28} color="white" />
         </TouchableOpacity>
       </View>

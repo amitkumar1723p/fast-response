@@ -224,6 +224,7 @@ import Icon from "react-native-vector-icons/Ionicons";
 const THEME_COLOR = "#2563EB";
 
 const RecentSearches = ({ data, onPress, onClear, query }) => {
+  console.log(data ,"data")
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const slideAnim = useRef(new Animated.Value(10)).current;
 
@@ -234,7 +235,7 @@ const RecentSearches = ({ data, onPress, onClear, query }) => {
 
   useEffect(() => {
     if (!data.length) return;
-
+   console.log(data ,"data")
     const prevData = prevDataRef.current;
     const isSame =
       prevData.length === data.length &&
@@ -262,7 +263,7 @@ const RecentSearches = ({ data, onPress, onClear, query }) => {
   }, [data]);
 
   if (!data.length) return null;
-
+    
   return (
     <Animated.View
       style={{

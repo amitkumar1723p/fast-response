@@ -11,7 +11,7 @@ import {
 import SubServiceHeader from "./SubServiceHeader";
 const THEME_COLOR = "#2563EB";
 
-const SubServiceChips = ({ title, data, onSelect }) => {
+const SubServiceChips = ({ title, data, onSelect ,onPress }) => {
   const [selected, setSelected] = useState(null);
 
   // 🔥 service change animation
@@ -57,8 +57,10 @@ const SubServiceChips = ({ title, data, onSelect }) => {
 
     setSelected(item);
     onSelect?.(item);
+     onPress(title)
   };
-
+ 
+    
   return (
     <Animated.View
       style={{

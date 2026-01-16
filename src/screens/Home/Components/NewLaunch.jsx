@@ -7,7 +7,7 @@ import Animated, {
   Extrapolate,
 } from 'react-native-reanimated';
 
-import { useGetServicesWithFiltersQuery } from '../../../redux/api/serviceApi';
+import { useGetHomeServicesQuery } from '../../../redux/api/serviceApi';
 
 const CARD_WIDTH = 160;
 
@@ -54,10 +54,10 @@ export default function NewLaunch() {
   const scrollX = useSharedValue(0);
 
   const {
-    data: services = [],
+   data: { services = [] } = {},
     isLoading,
     isError,
-  } = useGetServicesWithFiltersQuery({
+  } = useGetHomeServicesQuery({
     isNewLaunched: true,
   });
 

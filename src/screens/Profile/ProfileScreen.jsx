@@ -1,12 +1,260 @@
-import { View, Text } from 'react-native'
-import React from 'react'
+import React, { useEffect, useState, useRef, useCallback } from "react";
+import {
+    View,
+    Text,
+
+    ScrollView,
+    TouchableOpacity,
+    Image,
+    Dimensions,
+    Button,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Ionicons from "react-native-vector-icons/Ionicons";
+import Feather from "react-native-vector-icons/Feather";
+import Octicons from "react-native-vector-icons/Octicons";
+import { StatusBar } from "react-native";
+import { removeAuth } from "../../utils/authStorage";
+import CommonBottomSheet from '../../components/BottomSheet/CustomBottomSheet';
+import EditProfileSheet from './EditProfileBottomSheet';
+import { getUser, onAuthChanged } from "../../utils/authStorage";
+// agar expo use nahi kar rahe ho to react-native-vector-icons use kar lena
+import useHandleMutation from "../../hooks/useHandleMutation";
+
+const { width } = Dimensions.get("window");
+
+
 
 const ProfileScreen = () => {
-    return (
-        <View>
-            <Text>ProfileScreen</Text>
-        </View>
-    )
-}
+    
+    const editSheetRef = useRef(null);
+    const bottomSheetRef = useRef(null);
+    const sheetRef = useRef(null);
+    const [open, setOpen] = React.useState(false);
 
-export default ProfileScreen
+    const [user, setUser] = useState(null);
+
+   useEffect(() => {
+  const rawUser = getUser();
+
+  if (rawUser) {
+    const { _id, phone, ...safeUser } = rawUser; // ❌ remove these
+    setUser(safeUser); // ✅ sirf allowed fields
+  }
+
+  const cb = () => {
+    const updatedUser = getUser();
+    if (updatedUser) {
+      const { _id, phone, ...safeUser } = updatedUser;
+      setUser(safeUser);
+    }
+  };
+
+  onAuthChanged(cb);
+}, []);
+
+
+
+  
+
+    return (
+
+        <>
+            <StatusBar
+                backgroundColor="red"
+                barStyle="light-content"
+            />
+
+
+            {/* 🔵 TOP SAFE AREA (Status bar background for iOS) */}
+            <SafeAreaView edges={["top"]} className="bg-[#2563EB]" />
+            {/* 🟢 MAIN SCREEN */}
+            <SafeAreaView edges={["left", "right", "bottom"]} className="flex-1 bg-gray-100">
+                {/* 
+        ScrollView use kiya:
+        - Small phones
+        - Tablet split screen
+        - iPad multitasking
+      */}
+                <ScrollView
+                    contentContainerStyle={{
+                        alignItems: "center",
+                        paddingBottom: 40,
+                    }}
+                >
+                    {/* 
+          Main container
+          max-w-xl => Tablet pe center aligned card jaisa lage
+        */}
+                    <View className="w-full max-w-xl px-4 pt-4">
+                        {/* ================= Profile Card ================= */}
+                        <View className="bg-white rounded-2xl p-4 flex-row items-center justify-between shadow-sm">
+                            {/* Left side: Avatar + info */}
+                            <View className="flex-row items-center space-x-3">
+                                {/* Avatar */}
+                                <View className="w-14 h-14 rounded-full bg-blue-600 items-center justify-center mr-4">
+                                    <Text className="text-white font-heading text-lg">
+                                        {`${user?.firstName?.trim()?.[0] ?? ''}${user?.lastName?.trim()?.[0] ?? ''}`.toUpperCase()}
+                                    </Text>
+
+                                </View>
+
+                                {/* User Info */}
+                                <View>
+                                    <Text className="font-heading text-base text-gray-900">
+                                        {user?.firstName} {user?.lastName}
+                                    </Text>
+                                    <Text className="font-body text-sm text-gray-500">
+                                        {user?.email}
+                                    </Text>
+                                    <Text className="font-body text-sm text-gray-500">
+                                        {user?.phone}
+                                    </Text>
+                                </View>
+                            </View>
+
+                            {/* Edit Button */}
+                            <TouchableOpacity
+                                // onPress={() => editSheetRef.current?.open(user)}
+                                onPress={() => sheetRef.current?.open()}
+                            >
+                                <Text className="text-blue-600 font-heading text-[14px]">
+                                    Edit
+                                </Text>
+                            </TouchableOpacity>
+
+                        </View>
+
+                        {/* ================= Quick Actions ================= */}
+                        <View className="flex-row mt-4">
+                            {/* My Bookings */}
+                            <TouchableOpacity
+                                activeOpacity={0.8}
+                                className="flex-1 bg-white rounded-2xl py-5 px-4 mr-3"
+                                style={{
+                                    elevation: 4,
+                                    shadowColor: "#000",
+                                    shadowOffset: { width: 0, height: 2 },
+                                    shadowOpacity: 0.15,
+                                    shadowRadius: 6,
+                                }}
+                            >
+                                <View className="flex-row items-center justify-center">
+                                    <Feather name="calendar" size={22} color="#2563EB" />
+                                    <Text className="ml-2 font-body text-sm text-black">
+                                        My Bookings
+                                    </Text>
+                                </View>
+                            </TouchableOpacity>
+
+                            {/* Need Help */}
+                            <TouchableOpacity
+                                activeOpacity={0.8}
+                                className="flex-1 bg-white rounded-2xl py-5 px-4 ml-3"
+                                style={{
+                                    elevation: 4,
+                                    shadowColor: "#000",
+                                    shadowOffset: { width: 0, height: 2 },
+                                    shadowOpacity: 0.15,
+                                    shadowRadius: 6,
+                                }}
+                            >
+                                <View className="flex-row items-center justify-center">
+                                    <Octicons name="question" size={22} color="#2563EB" />
+                                    <Text className="ml-2 font-body text-sm text-gray-800">
+                                        Need Help
+                                    </Text>
+                                </View>
+                            </TouchableOpacity>
+                        </View>
+
+
+
+                        {/* ================= Options List ================= */}
+                        <View className="bg-white rounded-2xl mt-4 shadow-sm">
+                            <ProfileItem
+                                icon="gift-outline"
+                                label="Refer & Earn"
+                            />
+                            <ProfileItem
+                                icon="document-text-outline"
+                                label="Terms & Conditions"
+                            />
+                            <ProfileItem
+                                icon="shield-checkmark-outline"
+                                label="Privacy Policy"
+                            />
+                            <ProfileItem
+                                icon="information-circle-outline"
+                                label="About Us"
+                            />
+                            <ProfileItem
+                                icon="notifications-outline"
+                                label="Notifications"
+                                showArrow
+                            />
+                        </View>
+
+                        {/* ================= Logout ================= */}
+                        <TouchableOpacity className="bg-white rounded-2xl mt-4 p-4 flex-row items-center shadow-sm" onPress={
+
+                            async () => {
+
+                                await removeAuth();
+
+                            }}>
+                            <Ionicons name="log-out-outline" size={20} color="red" />
+                            <Text className="ml-3 text-red-600 font-heading text-sm">
+                                Logout
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </ScrollView>
+
+
+
+            </SafeAreaView>
+
+
+            <CommonBottomSheet
+                ref={sheetRef}
+                snapPoints={['60%', '70%']} // 👈 2 levels
+                defaultIndex={1}
+
+            >
+                <EditProfileSheet
+                    user={user}
+                    onSave={(updatedUser) => {
+                        console.log('UPDATED 👉', updatedUser);
+                        setUser(updatedUser);
+                        sheetRef.current?.close();
+                    }}
+                />
+            </CommonBottomSheet>
+        </>
+
+    );
+};
+
+/* =====================================================
+   Reusable Row Item Component
+   ===================================================== */
+const ProfileItem = ({ icon, label, showArrow }) => {
+    return (
+        <TouchableOpacity className="flex-row items-center justify-between px-4 py-4 border-b border-gray-100">
+            <View className="flex-row items-center">
+                <Ionicons name={icon} size={20} color="#374151" />
+                <Text className="ml-3 font-body text-gray-800 text-sm">
+                    {label}
+                </Text>
+            </View>
+
+            {/* Right Arrow (optional) */}
+            {showArrow && (
+                <Feather name="chevron-right" size={18} color="#9ca3af" />
+            )}
+        </TouchableOpacity>
+    );
+};
+
+export default ProfileScreen;

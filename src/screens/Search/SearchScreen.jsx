@@ -15,13 +15,18 @@ import { searchFailed, searchStarted, searchSuccess } from "../../redux/slices/s
     
     const RECENT_SEARCH_KEY = "recent_searches";
 
-    const TRENDING = [
-    "Electrician",
-    "Plumber",
-    "AC Service",
-    "Bathroom Cleaning",
-    "Sofa Cleaning",
-    ];
+  
+ const TRENDING = [
+  "Electrical",
+  "Plumbing",
+  "Carpentry",
+  "Automobile",
+  "Security",
+  "HVAC",
+  "Fabrication",
+  "Interior",
+  "Construction",
+];
 
     const SearchScreen = ({ navigation }) => {
         const dispatch = useDispatch();
@@ -69,7 +74,7 @@ import { searchFailed, searchStarted, searchSuccess } from "../../redux/slices/s
         }
     };
 
-    const handleSearch = (text) => {
+    const handleSearchBar = (text) => {
         setQuery(text);
 
         if (debounceTimer.current) clearTimeout(debounceTimer.current);
@@ -81,51 +86,11 @@ import { searchFailed, searchStarted, searchSuccess } from "../../redux/slices/s
 
 
  
-
- 
  
 
-// const handleSearchs = (text, specialization = null) => {
-//   if (!text) return;
-
-//   saveRecentSearch(text);
-
-//   const params = {
-//     category: text,
-//     ...(specialization && { specialization }),
-//   };
-
-//   // 🔹 1. tell redux "search started"
-//   dispatch(
-//     searchStarted({
-//       category: text,
-//       specialization,
-//       query: text,
-//     })
-//   );
-
-//   // 🔹 2. navigate immediately (NO WAIT)
-//   // navigation.navigate("Categories");
-
-// navigation.navigate('MainTabs', {
-//   screen: 'Categories',
-// });
-
-//   // 🔹 3. background API call
-//   triggerSearch(params)
-//     .unwrap()
-//     .then((res) => {
-//       dispatch(searchSuccess(res));
-//     })
-//     .catch(() => {
-//       dispatch(searchFailed());
-//     });
-// };
-
-    
 const [triggerSearch] = useLazyGetServicesWithFiltersQuery();
 
-const handleSearchs = (text, specialization = null) => {
+const handleSearch = (text, specialization = null) => {
   if (!text) return;
 
   const params = {
@@ -145,6 +110,7 @@ const handleSearchs = (text, specialization = null) => {
   // 🔹 2. navigate immediately (UX fast)
   navigation.navigate("MainTabs", {
     screen: "Categories",
+    fromSearch: true, // <-- important flag
   });
 
   // 🔹 3. background API call (RTK cache)
@@ -165,7 +131,32 @@ const handleSearchs = (text, specialization = null) => {
 {/* ------SearchButton----- start */}
 
 
-  <TouchableOpacity
+  {/* <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={()=>{
+        handleSearchs("Carpentry")
+      }}
+       
+      className={`
+        mt-4
+        h-[52px]
+        rounded-2xl
+        items-center
+        justify-center
+        bg-blue-600
+      `}
+    >
+      <Text
+        className={`
+          text-base
+          font-heading
+          text-white
+        `}
+      >
+        Carpentry
+      </Text>
+    </TouchableOpacity>
+      <TouchableOpacity
       activeOpacity={0.7}
       onPress={()=>{
         handleSearchs("Electrical")
@@ -187,20 +178,20 @@ const handleSearchs = (text, specialization = null) => {
           text-white
         `}
       >
-        Search
+       Electrical
       </Text>
-    </TouchableOpacity>
+    </TouchableOpacity> */}
 {/* ------SearchButton----- end */}
 
            
-            <SearchBar value={query} onChange={handleSearch} />
+            <SearchBar value={query} onChange={handleSearchBar} />
 
-            <SubServiceChips title={activeTitle} data={subServices} />
+            <SubServiceChips title={activeTitle} data={subServices} onPress={handleSearch} />
 
             <RecentSearches
             query={query}
             data={recent}
-            onPress={handleSearch}
+            onPress={handleSearchBar}
             onClear={() => {
                 setRecent([]);
                 mmkvStorage.removeItem(RECENT_SEARCH_KEY);

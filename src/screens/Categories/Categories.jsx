@@ -1,81 +1,191 @@
-  import React, { useMemo, useState, useCallback } from 'react';
-  import { View, Text, FlatList, ActivityIndicator } from 'react-native';
+import React, { useMemo, useState, useCallback, useEffect } from 'react';
+import { View, Text, FlatList } from 'react-native';
 
-  import { useGetCategoriesQuery } from '../../redux/api/categoryApi';
-  import { useGetServicesWithFiltersQuery } from '../../redux/api/serviceApi';
+import { useGetCategoriesQuery } from '../../redux/api/categoryApi';
+import { useGetServicesWithFiltersQuery } from '../../redux/api/serviceApi';
 
-  import CategoryHeader from './components/CategoryHeader';
-  import CategoryItem from './components/CategoryItem';
-  import ServiceCard from './components/ServiceCard';
+import CategoryHeader from './components/CategoryHeader';
+import CategoryItem from './components/CategoryItem';
+import ServiceCard from './components/ServiceCard';
+import ServiceSkeleton from './components/ServiceSkeleton';
+import { useSelector } from "react-redux";
+import { useWindowDimensions } from "react-native";
+import CheckStore from '../../components/CheckStore';
+import { useRoute } from '@react-navigation/native';
+import OfflineBanner from '../../components/Offline/OfflineBanner';
+import OfflineEmptyState from '../../components/Offline/OfflineEmptyState';
+import { useNetworkStatus } from '../../hooks/useNetworkStatus'
+const CATEGORY_ITEM_HEIGHT = 64;
 
-  const CATEGORY_ITEM_HEIGHT = 64;
+const CategoriesScreen = () => {
 
-  const CategoriesScreen = () => {
-    const [activeCategory, setActiveCategory] = useState('all');
+  
+    const route = useRoute();
+  const { category: navCategory, fromSearch } = route.params || {};
+  const { category } = useSelector((state) => state.search);
+  const [activeCategory, setActiveCategory] = useState(category || "all");
+
+
+  // dimension api  -------start 
+
+  const { width } = useWindowDimensions();
+
+  const numColumns = useMemo(() => {
+    if (width >= 900) return 4;   // large tablet
+    if (width >= 700) return 3;   // small tablet
+    return 2;                     // mobile
+  }, [width]);
+
+
+
+  // dimension api  ------- end
+  /* ---------------- categories ---------------- */
+  const { data: categoriesData = [] } = useGetCategoriesQuery();
+
+
+  useEffect(() => {
+    if (category) {
+      setActiveCategory(category);
+    }
+  }, [category]);
+
+  const allCategories = useMemo(
+    () => [{ category: 'all' }, ...categoriesData],
+    [categoriesData]
+  );
+
+
+  /* ---------------- services (RTK CACHE) ---------------- */
+  const {
+    data: servicesData = [],
+    isLoading,
+    isFetching, // 👈 background refetch
+  } = useGetServicesWithFiltersQuery(
+    activeCategory === 'all' ? {} : { category: activeCategory },
+    {
+      // 👇 keep old data while new loads
+      //  refetchOnMountOrArgChange: true ,
+      refetchOnMountOrArgChange: false,
+    }
+  );
+  console.log(isLoading ,"isLoading")
+    
  
 
+  /* ---------------- Skeleton list ---------------- */
+  const renderSkeletons = () => (
+    <FlatList
+      data={[1, 2, 3, 4, 5, 6]}
+      keyExtractor={(i) => i.toString()}
+      numColumns={2}
+      columnWrapperStyle={{
+        justifyContent: 'space-between',
+        marginBottom: 14,
+      }}
+      renderItem={() => <ServiceSkeleton />}
+      showsVerticalScrollIndicator={false}
+    />
+  );
+const showSkeleton = isLoading && !servicesData?.services?.length;
+const isDataFromCache = !!servicesData?.services && !isFetching && !isLoading;
+const [skeletonLoading, setSkeletonLoading] = useState(false);
+const onCategoryPress = useCallback((category) => {
+  if (category === activeCategory) return;
 
-    const { data: categoriesData = [], isLoading: categoriesLoading } =
-      useGetCategoriesQuery();
+  // decide skeleton type
+  if (servicesData?.services) {
+    // cache exists → short fake skeleton
+    setSkeletonLoading('fake');
+  } else {
+    // no cache → real skeleton
+    setSkeletonLoading('real');
+  }
 
-    const allCategories = useMemo(
-      () => [{ category: 'all' }, ...categoriesData],
-      [categoriesData]
-    );
+  setActiveCategory(category);
+}, [activeCategory, servicesData]);
 
-    const { data: servicesData = [], isLoading: servicesLoading } =
-      useGetServicesWithFiltersQuery(
-        activeCategory === 'all' ? {} : { category: activeCategory }
-      );
+useEffect(() => {
+  if (skeletonLoading) {
+    let timer;
 
-    const onCategoryPress = useCallback((category) => {
-      setActiveCategory(category);
-    }, []);
-
-    if (categoriesLoading || servicesLoading) {
-      return (
-        <View className="flex-1 justify-center items-center bg-white">
-          <ActivityIndicator size="large" color="#2563EB" />
-        </View>
-      );
+    if (skeletonLoading === 'fake') {
+      // short fake skeleton
+      timer = setTimeout(() => setSkeletonLoading(false), 300);
+    } else if (skeletonLoading === 'real') {
+      // real skeleton until API loads
+      if (!isLoading && !isFetching) setSkeletonLoading(false);
     }
 
-    return (
-      <View className="flex-1 bg-gray-100">
-        {/* 🔹 Top Search Header */}
-        <CategoryHeader />
+    return () => clearTimeout(timer);
+  }
+}, [skeletonLoading, isLoading, isFetching]);
 
-        <View className="flex-row flex-1">
-          {/* 🔹 LEFT CATEGORY LIST */}
-          <View className="w-[26%] bg-gray-50 border-r border-gray-200">
-            <FlatList
-              data={allCategories}
-              keyExtractor={(item) => item.category}
-              renderItem={({ item }) => (
-                <CategoryItem
-                  item={item}
-                  activeCategory={activeCategory}
-                  onPress={onCategoryPress}
-                />
-              )}
-              getItemLayout={(_, index) => ({
-                length: CATEGORY_ITEM_HEIGHT,
-                offset: CATEGORY_ITEM_HEIGHT * index,
-                index,
-              })}
-              initialNumToRender={10}
-              maxToRenderPerBatch={10}
-              windowSize={5}
-              showsVerticalScrollIndicator={false}
-            />
-          </View>
+useEffect(() => {
+  if (fromSearch) {
+    // user came from Search → fake skeleton if cache exists
+    setSkeletonLoading('fake');
+  } else {
+    // normal load / first mount → real skeleton
+    setSkeletonLoading('real');
+  }
+}, [fromSearch]);
 
-          {/* 🔹 RIGHT SERVICES GRID */}
-          <View className="w-[74%] px-3 pt-3">
+// ----------Skeleton end   ------------
+const isOnline = useNetworkStatus();
+// cached data present?
+const hasCachedData = !!servicesData?.services?.length;
+    console.log( isOnline , "isOnline")
+  return (
+    <View className="flex-1 bg-gray-100">
+{/* 🔥 OFFLINE BANNER */}
+     
+  <OfflineBanner visible={!isOnline && hasCachedData} />
+
+      {/* 🔹 Header */}
+      <CategoryHeader />
+
+      <View className="flex-row flex-1">
+        {/* 🔹 LEFT CATEGORY LIST */}
+        <View className="w-[26%] bg-gray-50 border-r border-gray-200">
+          <FlatList
+            data={allCategories}
+            keyExtractor={(item, index) =>
+              item.category ? item.category : `cat-${index}`
+            }
+            renderItem={({ item }) => (
+              <CategoryItem
+                item={item}
+                activeCategory={activeCategory}
+                onPress={onCategoryPress}
+              />
+            )}
+            getItemLayout={(_, index) => ({
+              length: CATEGORY_ITEM_HEIGHT,
+              offset: CATEGORY_ITEM_HEIGHT * index,
+              index,
+            })}
+            showsVerticalScrollIndicator={false}
+          />
+        </View>
+
+        {/* 🔹 RIGHT SERVICES GRID */}
+        <View className="w-[74%] px-3 pt-3">
+          {/* 🔥 Skeleton condition */}
+            {/* ❌ Offline + no cache */}
+
+      {!isOnline && !hasCachedData ? (
+    <OfflineEmptyState />
+  ) : skeletonLoading === 'real' || skeletonLoading === 'fake' ? (
+    renderSkeletons()
+  ) : (
             <FlatList
-              data={servicesData}
-              keyExtractor={(item) => item._id}
-              numColumns={2}
+              data={servicesData?.services ||[]}
+              key={numColumns} // 👈 VERY IMPORTANT (layout reset)
+              numColumns={numColumns}
+              keyExtractor={(item, index) =>
+                item._id ? item._id.toString() : `service-${index}`
+              }
+
               columnWrapperStyle={{
                 justifyContent: 'space-between',
                 marginBottom: 14,
@@ -92,17 +202,12 @@
                 </Text>
               }
             />
-          </View>
+          )}
         </View>
       </View>
-    );
-  };
+       <CheckStore />
+    </View>
+  );
+};
 
-  export default CategoriesScreen;
-
-
-
-
-
-
- 
+export default CategoriesScreen;
