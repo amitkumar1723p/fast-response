@@ -55,6 +55,10 @@ const CommonBottomSheet = forwardRef(
         enablePanDownToClose={enablePanDownToClose}
         onChange={onChange}
         backdropComponent={renderBackdrop}  // 👈 IMPORTANT
+  // 🔥 KEYBOARD HANDLING (MOST IMPORTANT)
+  keyboardBehavior="interactive"
+  keyboardBlurBehavior="restore"
+  // android_keyboardInputMode="adjustResize"
       >
         <BottomSheetView style={{ flex: 1 }}>
           {children}

@@ -258,9 +258,8 @@
 
 // export default MyBookingsScreen;
 
-
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, Dimensions, StatusBar } from 'react-native';
+import { View, Text, Dimensions, StatusBar, StyleSheet, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { FlashList } from '@shopify/flash-list';
 
@@ -268,8 +267,8 @@ import { useMyBookingQuery } from '../../redux/api/bookingApi';
 import BookingCard from './components/BookingCard';
 import BookingSkeleton from './components/BookingSkeleton';
 import EmptyBookings from './components/EmptyBookings';
-import MyBookingsHeader from './components/MyBookingsHeader'
-import { goBack, navigate } from '../../navigation/navigationService';
+import MyBookingsHeader from './components/MyBookingsHeader';
+import { goBack } from '../../navigation/navigationService';
 
 const MyBookingsScreen = () => {
   const { data, isLoading, isFetching, isError } = useMyBookingQuery();
@@ -279,12 +278,29 @@ const MyBookingsScreen = () => {
   const [initialLoadDone, setInitialLoadDone] = useState(false);
 
   /** 🔹 Fake skeleton for cache refetch */
-  const [showFakeSkeleton, setShowFakeSkeleton] = useState(false);
+  const [showFakeSkeleton, setShowFakeSkeleton] = useState(true); // 👈 IMPORTANT
 
   /* ---------------- Skeleton Handling ---------------- */
   useEffect(() => {
-    // ✅ First time API hit → REAL skeleton
-    if (isLoading && !initialLoadDone) return;
+    const hasCache = works.length > 0;
+
+    // ✅ FIRST SCREEN PAINT (cache bhi ho tab bhi)
+    if (!initialLoadDone) {
+      // cache se data aaya → fake skeleton minimum time
+      if (hasCache) {
+        setShowFakeSkeleton(true);
+        const t = setTimeout(() => {
+          setShowFakeSkeleton(false);
+          setInitialLoadDone(true);
+        }, 350); // 👈 minimum visible fake skeleton
+        return () => clearTimeout(t);
+      }
+
+      // cold start → real skeleton
+      if (isLoading) {
+        return;
+      }
+    }
 
     // ✅ Cache data + background refetch → FAKE skeleton
     if (!isLoading && isFetching && initialLoadDone) {
@@ -298,7 +314,7 @@ const MyBookingsScreen = () => {
       setInitialLoadDone(true);
       setShowFakeSkeleton(false);
     }
-  }, [isLoading, isFetching]);
+  }, [isLoading, isFetching, works.length]);
 
   /* ---------------- Responsive Columns ---------------- */
   const width = Dimensions.get('window').width;
@@ -308,10 +324,23 @@ const MyBookingsScreen = () => {
     return 1;
   }, [width]);
 
+  const onClose = () => {
+    goBack();
+  };
+ const [listReady, setListReady] = useState(false);
+const listOpacity = useState(new Animated.Value(0))[0];
 
-    const onClose =  ()=>{
-      goBack()
-    }
+useEffect(() => {
+  if (!showFakeSkeleton && initialLoadDone && listReady) {
+    listOpacity.setValue(0);
+    Animated.timing(listOpacity, {
+      toValue: 1,
+      duration: 300, // thoda slow = premium feel
+      useNativeDriver: true,
+    }).start();
+  }
+}, [showFakeSkeleton, initialLoadDone, listReady]);
+
   /* ---------------- Error ---------------- */
   if (isError) {
     return (
@@ -354,18 +383,40 @@ const MyBookingsScreen = () => {
         className="flex-1 bg-white px-4 pt-4"
       >
         {/* 🔹 Fake Skeleton overlay */}
-        {showFakeSkeleton && <BookingSkeleton columns={numColumns} />}
-          <MyBookingsHeader onClose = {onClose}/>
+ {showFakeSkeleton && (
+  <View
+    style={[
+      StyleSheet.absoluteFill,
+      { zIndex: 10 },
+    ]}
+    pointerEvents="none"
+  >
+    <BookingSkeleton columns={numColumns} />
+  </View>
+)}
+
+        <MyBookingsHeader onClose={onClose} />
+<Animated.View
+  style={{ flex: 1, opacity: listOpacity }}
+  onLayout={() => setListReady(true)}
+>
+
+
+
         <FlashList
-          data={works}
+          data={works || []}
           key={numColumns}
           numColumns={numColumns}
           estimatedItemSize={210}
-          renderItem={({ item }) => <BookingCard item={item} />}
+          renderItem={({ item }) => <BookingCard item={item} numColumns ={numColumns} />}
           keyExtractor={(item) => item.id}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 20 }}
+          contentContainerStyle={{ 
+            paddingBottom: 20 ,
+             
+          }}
         />
+        </Animated.View>
       </SafeAreaView>
     </>
   );

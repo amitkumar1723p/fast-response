@@ -1,47 +1,107 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { formatBookingDate, getStatusStyle } from '../components/utils/bookingHelpers';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { getStatusStyle } from '../utils/bookingHelpers';
 
-const BookingCard = ({ item }) => {
-  const statusStyle = getStatusStyle(item.status);
-
+const BookingCard = ({ item  ,numColumns}) => {
+  const status = getStatusStyle(item.status);
+  const firstLetter = item.serviceType?.charAt(0) ?? 'F';
+  console.log()
   return (
-    <View className="bg-white rounded-2xl p-4 mb-4 w-full md:w-[48%] lg:w-[32%] shadow-sm">
-      {/* Header */}
-      <View className="flex-row items-center justify-between mb-2">
-        <Text className="font-heading text-base">
-          {item.token}
-        </Text>
 
-        <View className={`px-3 py-1 rounded-full ${statusStyle.bg}`}>
-          <Text className={`text-xs ${statusStyle.text}`}>
-            {statusStyle.label}
+    
+    // <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
+    <View
+  className="bg-white rounded-2xl p-4 mb-4 "
+  style={{
+     width: numColumns > 1 ? '98%' : '100%', // 👈 COLUMN GAP SAFE
+    borderWidth: 1,
+    borderColor: '#E5E7EB', // light gray border (same as image)
+    // shadowColor: '#000',    // iOS shadow
+    // shadowOffset: { width: 0, height: 2 },
+    // shadowOpacity: 0.09,
+    // shadowRadius: 6,
+    // elevation: 1,           // Android shadow
+  }}
+>
+      
+      {/* 🔹 Top Row */}
+      <View className="flex-row justify-between items-start">
+        <View className="flex-row items-center gap-3">
+          
+          {/* Blue Icon Box */}
+          <View className="h-10 w-10 rounded-xl bg-blue-600 items-center justify-center">
+            <Text className="text-white font-heading text-lg">
+              {firstLetter}
+            </Text>
+          </View>
+
+          {/* Token + Service */}
+          <View>
+            <Text className="font-heading text-sm">
+              {item.token}
+            </Text>
+            <Text className="text-xs text-gray-500">
+              {item.serviceType}
+            </Text>
+          </View>
+        </View>
+
+        {/* 3 dots */}
+        <Ionicons
+          name="ellipsis-vertical"
+          size={18}
+          color="#9CA3AF"
+        />
+      </View>
+
+      {/* 🔹 Status */}
+      <View className={`self-start mt-3 px-3 py-1 rounded-full ${status.bg}`}>
+        <Text className={`text-xs ${status.text}`}>
+          {status.label}
+        </Text>
+      </View>
+
+      {/* 🔹 Date & Time */}
+      <View className="flex-row items-center gap-4 mt-3">
+        <View className="flex-row items-center gap-1">
+          <Ionicons name="calendar-outline" size={14} color="#9CA3AF" />
+          <Text className="text-xs text-gray-500">
+            12/5/2025
+          </Text>
+        </View>
+
+        <View className="flex-row items-center gap-1">
+          <Ionicons name="time-outline" size={14} color="#9CA3AF" />
+          <Text className="text-xs text-gray-500">
+            9:22 PM
           </Text>
         </View>
       </View>
 
-      {/* Service */}
-      <Text className="font-body text-gray-600 mb-1">
-        {item.serviceType}
-      </Text>
+      {/* 🔹 Progress */}
+      <View className="mt-3">
+        <View className="flex-row justify-between mb-1">
+          <Text className="text-xs text-gray-400">
+            12 hours elapsed
+          </Text>
+          <Text className="text-xs font-heading">
+            {status.progress}
+          </Text>
+        </View>
 
-      {/* Date */}
-      <Text className="text-xs text-gray-400 mb-3">
-        {formatBookingDate(item.createdAt)}
-      </Text>
-
-      {/* Progress */}
-      <View className="h-2 bg-gray-200 rounded-full overflow-hidden mb-3">
-        <View
-          className="h-full bg-blue-600"
-          style={{ width: statusStyle.progress }}
-        />
+        <View className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+          <View
+            className="h-full bg-blue-600"
+            style={{ width: status.progress }}
+          />
+        </View>
       </View>
 
-      {/* CTA */}
-      <TouchableOpacity className="bg-blue-600 py-3 rounded-xl">
-        <Text className="text-white text-center font-heading">
-          Explore Service →
+      {/* 🔹 CTA */}
+      <TouchableOpacity className="bg-blue-600 py-3 rounded-xl mt-4">
+        <Text className="text-white font-heading text-center">
+          Explore Service  →
         </Text>
       </TouchableOpacity>
     </View>

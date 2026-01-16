@@ -2,7 +2,7 @@ import React from 'react';
 import { View, FlatList } from 'react-native';
 
 const SkeletonCard = () => (
-  <View className="bg-white rounded-2xl p-4 mb-4 w-full shadow-sm">
+  <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm w-full">
     <View className="h-4 bg-gray-200 rounded w-2/3 mb-3" />
     <View className="h-3 bg-gray-200 rounded w-1/3 mb-2" />
     <View className="h-3 bg-gray-200 rounded w-1/2 mb-4" />
@@ -13,9 +13,9 @@ const SkeletonCard = () => (
 
 const BookingSkeleton = ({ columns }) => {
   return (
-    <View className="flex-1 bg-gray-50 px-4 pt-4">
+    <View className="px-4 pt-4">
       <FlatList
-        data={Array.from({ length: 6 })}
+        data={[1, 2, 3, 4, 5, 6]}
         key={columns}
         numColumns={columns}
         renderItem={() => <SkeletonCard />}
@@ -23,6 +23,7 @@ const BookingSkeleton = ({ columns }) => {
         columnWrapperStyle={
           columns > 1 && { justifyContent: 'space-between' }
         }
+         showsVerticalScrollIndicator={false}  // 👈 ADD THIS
       />
     </View>
   );

@@ -1,88 +1,5 @@
-    // import React, { memo, useState, useCallback, useEffect } from 'react';
-    // import {
-    //   View,
-    //   Text,
-    //   TextInput,
-    //   TouchableOpacity,
-    // } from 'react-native';
 
-    // const EditProfileSheet = ({ user, onSave }) => {
-    //   const [form, setForm] = useState(user);
 
-    //   // user change ho to sync
-    //   useEffect(() => {
-    //     setForm(user);
-    //   }, [user]);
-
-    //   const onChange = useCallback((key, value) => {
-    //     setForm((prev) => ({ ...prev, [key]: value }));
-    //   }, []);
-
-    //   const handleSave = useCallback(() => {
-
-    //        console.log(form ,"from")
-    //   console.log("amitkumar")
-          
-    //     // onSave(form);
-    //   }, [form, onSave]);
-
-    //   if (!form) return null;
-
-    //   return (
-    //     <View className="flex-1 px-4">
-    //       {/* HEADER */}
-    //       <Text className="text-lg font-heading text-gray-900 mb-4">
-    //         Edit Profile
-    //       </Text>
-
-    //       {/* FIRST NAME */}
-    //       <Text className="text-xs text-gray-500 mb-1">First Name</Text>
-    //       <TextInput
-    //         value={form.firstName}
-    //         onChangeText={(v) => onChange('firstName', v)}
-    //         className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
-    //       />
-
-    //       {/* LAST NAME */}
-    //       <Text className="text-xs text-gray-500 mb-1">Last Name</Text>
-    //       <TextInput
-    //         value={form.lastName}
-    //         onChangeText={(v) => onChange('lastName', v)}
-    //         className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
-    //       />
-
-    //       {/* EMAIL */}
-    //       <Text className="text-xs text-gray-500 mb-1">Email</Text>
-    //       <TextInput
-    //         value={form.email}
-    //         keyboardType="email-address"
-    //         onChangeText={(v) => onChange('email', v)}
-    //         className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
-    //       />
-
-    //         {/* LAST NAME */}
-    //       <Text className="text-xs text-gray-500 mb-1">Last Name</Text>
-    //       <TextInput
-    //         value={form.location}
-    //         onChangeText={(v) => onChange('location', v)}
-    //         className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
-    //       />
-
-    //       {/* SAVE BUTTON */}
-    //       <TouchableOpacity
-    //         onPress={handleSave}
-    //         className="bg-blue-600 py-4 rounded-xl"
-    //         activeOpacity={0.9}
-    //       >
-    //         <Text className="text-white text-center font-heading text-base">
-    //           Save Changes
-    //         </Text>
-    //       </TouchableOpacity>
-    //     </View>
-    //   );
-    // };
-
-    // export default memo(EditProfileSheet);
 
 
     import React, { memo, useState, useCallback, useEffect } from 'react';
@@ -93,12 +10,18 @@
       TouchableOpacity,
       ActivityIndicator,
       Alert,
+      KeyboardAvoidingView,
+      ScrollView,
     } from 'react-native';
 
     import { useEditProfileMutation } from '../../redux/api/authApi';
     import useHandleMutation from '../../hooks/useHandleMutation';
 import { saveAuth } from '../../utils/authStorage';
-
+import {
+  BottomSheetScrollView,
+  BottomSheetTextInput,
+} from '@gorhom/bottom-sheet';
+import { SafeAreaView } from 'react-native-safe-area-context';
     const EditProfileSheet = ({ user, onSave }) => {
       const [form, setForm] = useState(user);
 
@@ -162,65 +85,81 @@ if (response?.success && response?.user) {
 
       if (!form) return null;
 
-      return (
-        <View className="flex-1 px-4">
-          {/* HEADER */}
-          <Text className="text-lg font-heading text-gray-900 mb-4">
-            Edit Profile
-          </Text>
+      
 
-          {/* FIRST NAME */}
-          <Text className="text-xs text-gray-500 mb-1">First Name</Text>
-          <TextInput
-            value={form.firstName}
-            onChangeText={(v) => onChange('firstName', v)}
-            className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
-          />
 
-          {/* LAST NAME */}
-          <Text className="text-xs text-gray-500 mb-1">Last Name</Text>
-          <TextInput
-            value={form.lastName}
-            onChangeText={(v) => onChange('lastName', v)}
-            className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
-          />
+ 
+return (
+  <SafeAreaView edges={['top']} style={{ flex: 1 }}>
+    <BottomSheetScrollView
+      keyboardShouldPersistTaps="handled"
+      contentContainerStyle={{ paddingBottom: 40 }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View className="flex-1 px-4">
+        {/* HEADER */}
+        <Text className="text-lg font-heading text-gray-900 mb-4">
+          Edit Profile
+        </Text>
 
-          {/* EMAIL */}
-          <Text className="text-xs text-gray-500 mb-1">Email</Text>
-          <TextInput
-            value={form.email}
-            keyboardType="email-address"
-            onChangeText={(v) => onChange('email', v)}
-            className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
-          />
+        {/* FIRST NAME */}
+        <Text className="text-xs text-gray-500 mb-1">First Name</Text>
+        <BottomSheetTextInput
+          value={form.firstName}
+          onChangeText={(v) => onChange('firstName', v)}
+          className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
+        />
 
-          {/* LOCATION */}
-          <Text className="text-xs text-gray-500 mb-1">Location</Text>
-          <TextInput
-            value={form.location}
-            onChangeText={(v) => onChange('location', v)}
-            className="border border-gray-300 rounded-xl px-4 py-3 mb-4 bg-white"
-          />
-    {console.log(Loading ,"Loading")}
-          {/* SAVE BUTTON */}
-          <TouchableOpacity
-            disabled={Loading} // 🔒 disable during API
-            onPress={handleSave}
-            activeOpacity={0.9}
-            className={`py-4 rounded-xl ${
-              Loading ? 'bg-blue-300' : 'bg-blue-600'
-            }`}
-          >
-            {Loading ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text className="text-white text-center font-heading text-base">
-                Save Changes
-              </Text>
-            )}
-          </TouchableOpacity>
-        </View>
-      );
+        {/* LAST NAME */}
+        <Text className="text-xs text-gray-500 mb-1">Last Name</Text>
+        <BottomSheetTextInput
+          value={form.lastName}
+          onChangeText={(v) => onChange('lastName', v)}
+          className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
+        />
+
+        {/* EMAIL */}
+        <Text className="text-xs text-gray-500 mb-1">Email</Text>
+        <BottomSheetTextInput
+          value={form.email}
+          keyboardType="email-address"
+          onChangeText={(v) => onChange('email', v)}
+          className="border border-gray-300 rounded-xl px-4 py-3 mb-3 bg-white"
+        />
+
+        {/* LOCATION */}
+        <Text className="text-xs text-gray-500 mb-1">Location</Text>
+        <BottomSheetTextInput
+          value={form.location}
+          onChangeText={(v) => onChange('location', v)}
+          className="border border-gray-300 rounded-xl px-4 py-3 mb-4 bg-white"
+        />
+
+        {/* SAVE BUTTON */}
+        <TouchableOpacity
+          disabled={Loading}
+          onPress={handleSave}
+          activeOpacity={0.9}
+          className={`py-4 rounded-xl ${
+            Loading ? 'bg-blue-300' : 'bg-blue-600'
+          }`}
+        >
+          {Loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text className="text-white text-center font-heading text-base">
+              Save Changes
+            </Text>
+          )}
+        </TouchableOpacity>
+      </View>
+    </BottomSheetScrollView>
+    </SafeAreaView>
+  );
+       
     };
 
     export default memo(EditProfileSheet);
+
+
+ 

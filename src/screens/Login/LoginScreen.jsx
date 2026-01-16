@@ -116,7 +116,7 @@ const LoginScreen = ({ navigation }) => {
 
 
               if (res?.success) {
-                navigate('OtpVerify', { phone: phone })
+                navigate('OtpVerify', { phone: phone  ,otp:res?.otp})
               }
 
 
