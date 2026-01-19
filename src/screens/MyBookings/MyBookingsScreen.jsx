@@ -177,7 +177,7 @@
 //   useEffect(() => {
 //     // Show skeleton on initial load or cache refetch
 //     if (isLoading || isFetching )  {
-           
+
 //       setShowSkeleton(true);
 
 //       // Fake delay for smooth UX
@@ -327,19 +327,19 @@ const MyBookingsScreen = () => {
   const onClose = () => {
     goBack();
   };
- const [listReady, setListReady] = useState(false);
-const listOpacity = useState(new Animated.Value(0))[0];
+  const [listReady, setListReady] = useState(false);
+  const listOpacity = useState(new Animated.Value(0))[0];
 
-useEffect(() => {
-  if (!showFakeSkeleton && initialLoadDone && listReady) {
-    listOpacity.setValue(0);
-    Animated.timing(listOpacity, {
-      toValue: 1,
-      duration: 300, // thoda slow = premium feel
-      useNativeDriver: true,
-    }).start();
-  }
-}, [showFakeSkeleton, initialLoadDone, listReady]);
+  useEffect(() => {
+    if (!showFakeSkeleton && initialLoadDone && listReady) {
+      listOpacity.setValue(0);
+      Animated.timing(listOpacity, {
+        toValue: 1,
+        duration: 300, // thoda slow = premium feel
+        useNativeDriver: true,
+      }).start();
+    }
+  }, [showFakeSkeleton, initialLoadDone, listReady]);
 
   /* ---------------- Error ---------------- */
   if (isError) {
@@ -383,39 +383,39 @@ useEffect(() => {
         className="flex-1 bg-white px-4 pt-4"
       >
         {/* 🔹 Fake Skeleton overlay */}
- {showFakeSkeleton && (
-  <View
-    style={[
-      StyleSheet.absoluteFill,
-      { zIndex: 10 },
-    ]}
-    pointerEvents="none"
-  >
-    <BookingSkeleton columns={numColumns} />
-  </View>
-)}
+        {showFakeSkeleton && (
+          <View
+            style={[
+              StyleSheet.absoluteFill,
+              { zIndex: 10 },
+            ]}
+            pointerEvents="none"
+          >
+            <BookingSkeleton columns={numColumns} />
+          </View>
+        )}
 
         <MyBookingsHeader onClose={onClose} />
-<Animated.View
-  style={{ flex: 1, opacity: listOpacity }}
-  onLayout={() => setListReady(true)}
->
+        <Animated.View
+          style={{ flex: 1, opacity: listOpacity }}
+          onLayout={() => setListReady(true)}
+        >
 
 
 
-        <FlashList
-          data={works || []}
-          key={numColumns}
-          numColumns={numColumns}
-          estimatedItemSize={210}
-          renderItem={({ item }) => <BookingCard item={item} numColumns ={numColumns} />}
-          keyExtractor={(item) => item.id}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ 
-            paddingBottom: 20 ,
-             
-          }}
-        />
+          <FlashList
+            data={works || []}
+            key={numColumns}
+            numColumns={numColumns}
+            estimatedItemSize={210}
+            renderItem={({ item }) => <BookingCard item={item} numColumns={numColumns} />}
+            keyExtractor={(item) => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingBottom: 20,
+
+            }}
+          />
         </Animated.View>
       </SafeAreaView>
     </>

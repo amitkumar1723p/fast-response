@@ -2,14 +2,17 @@ import React from "react";
 import { View, TextInput, Pressable } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { navigate } from "../../../navigation/navigationService";
+import { useRoute } from "@react-navigation/native";
 
 const TopSearchBar = () => {
   const goToSearch = () => {
     navigate("search-screen");
   };
-
+  const route = useRoute(); // 👈 yahan se screen milegi
+  const screenName = route.name;
+    console.log(screenName ,"screenName")
   return (
-    <View className="px-6 -mt-6">
+    <View className={`px-6  ${screenName=="HomeTab" ? "-mt-6":""}`}>
       <Pressable
         onPress={goToSearch}
         className="flex-row items-center bg-white rounded-[14px] px-4 h-[48px]

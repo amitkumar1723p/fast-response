@@ -1,5 +1,5 @@
 import './global.css';
-import { View, Text, Alert } from 'react-native';
+import { View, Text, Alert, StatusBar } from 'react-native';
 import { Provider } from 'react-redux';
 import { store } from './src/redux/store';
 import RootNavigator from './src/navigation/RootNavigator';
@@ -22,7 +22,7 @@ export default function App() {
   
   return (
     <>
-      
+            
         <RootNavigator />
         <CustomToastStack />
       

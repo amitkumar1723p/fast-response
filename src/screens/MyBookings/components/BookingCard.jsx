@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { getStatusStyle } from '../utils/bookingHelpers';
+import { navigate } from '../../../navigation/navigationService';
 
 const BookingCard = ({ item  ,numColumns}) => {
   const status = getStatusStyle(item.status);
@@ -99,7 +100,9 @@ const BookingCard = ({ item  ,numColumns}) => {
       </View>
 
       {/* 🔹 CTA */}
-      <TouchableOpacity className="bg-blue-600 py-3 rounded-xl mt-4">
+      <TouchableOpacity className="bg-blue-600 py-3 rounded-xl mt-4" onPress={()=>{
+        navigate('booking-details')
+      }}>
         <Text className="text-white font-heading text-center">
           Explore Service  →
         </Text>

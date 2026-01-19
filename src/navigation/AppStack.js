@@ -1,87 +1,94 @@
-import React from 'react';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+  import React from 'react';
+  import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import MainTabs from './MainTabs';
-import ProfileScreen from '../screens/Profile/ProfileScreen';
-import LocationScreen from '../screens/LocationScreen/LocationScreen';
-import Tracking from '../screens/Tracking/Tracking';
-  import StackHeader from "../components/Header/StackHeader";
-import { useSelector } from 'react-redux';
-import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
-import SearchScreen from '../screens/Search/SearchScreen'
-import MyBookingsScreen from '../screens/MyBookings/MyBookingsScreen'
-const Stack = createNativeStackNavigator();
+  import MainTabs from './MainTabs';
+  import ProfileScreen from '../screens/Profile/ProfileScreen';
+  import LocationScreen from '../screens/LocationScreen/LocationScreen';
+  import Tracking from '../screens/Tracking/Tracking';
+    import StackHeader from "../components/Header/StackHeader";
+  import { useSelector } from 'react-redux';
+  import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+  import SearchScreen from '../screens/Search/SearchScreen'
+  import MyBookingsScreen from '../screens/MyBookings/MyBookingsScreen'
+  import BookingDetailsScreen from '../screens/BookingDetails/BookingDetailsScreen'
+  const Stack = createNativeStackNavigator();
 
-export default function AppStack() {
-  const fetchCurrentLocation = useSelector(
-    state => state.location.userLocation,
-  );
+  export default function AppStack() {
+    const fetchCurrentLocation = useSelector(
+      state => state.location.userLocation,
+    );
 
-  return (
-     
+    return (
+      
 
-  <Stack.Navigator
-      screenOptions={{
-        headerStyle: {
-          backgroundColor: "#2563EB",
-          height: 11,
-          borderBottomLeftRadius: 16,
-          borderBottomRightRadius: 16,
-        },
-        headerTitle: () => <StackHeader />,
-        headerTintColor: "#fff",
-        headerShadowVisible: false,
+    <Stack.Navigator
+        screenOptions={{
+          headerStyle: {
+            backgroundColor: "#2563EB",
+            height: 11,
+            borderBottomLeftRadius: 16,
+            borderBottomRightRadius: 16,
+          },
+          headerTitle: () => <StackHeader />,
+          headerTintColor: "#fff",
+          headerShadowVisible: false,
 
-      }}
-    > 
+        }}
+      > 
 
 
-      {/* {!fetchCurrentLocation && (
+        {!fetchCurrentLocation && (
+          <Stack.Screen
+            name="location"
+            component={LocationScreen}
+            options={{ headerBackVisible: false, headerShown: false }}
+          />
+        )}
+
+        {/* ✅ Bottom Tabs visible */}
+    <Stack.Screen
+    name="MainTabs"
+    component={MainTabs}
+    options={({ route }) => {
+      const routeName = getFocusedRouteNameFromRoute(route) ?? 'HomeTab';
+
+      const hideHeaderTabs = ['HomeTab', 'Categories'];
+
+      return {
+        headerShown: !hideHeaderTabs.includes(routeName),
+        headerBackVisible: false,
+      };
+    }}
+  />
+
+        {/* ❌ Bottom Tabs hidden */}
         <Stack.Screen
-          name="location"
-          component={LocationScreen}
-          options={{ headerBackVisible: false, headerShown: false }}
+          name="profile"
+          component={ProfileScreen}
+          options={{ headerBackVisible: false    , headerShown:false}}
         />
-      )} */}
+    <Stack.Screen
+          name="booking"
+          component={MyBookingsScreen}
+          options={{ headerBackVisible: false    , headerShown:false}}
+        />
 
-      {/* ✅ Bottom Tabs visible */}
-  <Stack.Screen
-  name="MainTabs"
-  component={MainTabs}
-  options={({ route }) => {
-    const routeName = getFocusedRouteNameFromRoute(route) ?? 'HomeTab';
+         <Stack.Screen
+          name="booking-details"
+          component={BookingDetailsScreen}
+          options={{ headerBackVisible: false    , headerShown:false}}
+        />
+        <Stack.Screen
+          name="tracking"
+          component={Tracking}
+          options={{ headerTitle: 'Tracking' }}
+        />
 
-    const hideHeaderTabs = ['HomeTab', 'Categories'];
-
-    return {
-      headerShown: !hideHeaderTabs.includes(routeName),
-      headerBackVisible: false,
-    };
-  }}
-/>
-
-      {/* ❌ Bottom Tabs hidden */}
-      <Stack.Screen
-        name="profile"
-        component={ProfileScreen}
-        options={{ headerBackVisible: false    , headerShown:false}}
-      />
-  <Stack.Screen
-        name="booking"
-        component={MyBookingsScreen}
-        options={{ headerBackVisible: false    , headerShown:false}}
-      />
-      <Stack.Screen
-        name="tracking"
-        component={Tracking}
-        options={{ headerTitle: 'Tracking' }}
-      />
-
-       <Stack.Screen
-        name="search-screen"
-        component={SearchScreen}
-          options={{ headerBackVisible: false }}
-      />
-    </Stack.Navigator>
-  );
-}
+        <Stack.Screen
+          name="search-screen"
+          component={SearchScreen}
+            options={{ headerBackVisible: false }}
+        />
+      </Stack.Navigator>
+    );
+  }

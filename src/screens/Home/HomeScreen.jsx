@@ -5,7 +5,7 @@ import BannerSection from '../Home/Components/BannerSection';
 import MostBooked from '../Home/Components/MostBooked';
 import NewLaunch from '../Home/Components/NewLaunch';
 import CategoriesList from '../Home/Components/CategoriesList';
- import NearbyTechnicains from '../Home/Components/NearbyTechnicains';
+//  import NearbyTechnicains from '../Home/Components/NearbyTechnicains';
 import MileSton from '../Home/Components/MilestoneSection';
 import Header from '../Home/Components/Header';
 
@@ -18,7 +18,7 @@ const SECTIONS = [
   { id: 'mostBooked', component: <MostBooked /> },
     { id: 'newLaunch', component: <NewLaunch /> },  
   { id: 'categories', component: <CategoriesList /> },
-   { id: 'nearby', component: <NearbyTechnicains /> },
+  //  { id: 'nearby', component: <NearbyTechnicains /> },
     { id: 'milestone', component: <MileSton /> }
 ];
   

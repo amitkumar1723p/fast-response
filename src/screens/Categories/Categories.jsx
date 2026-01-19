@@ -15,10 +15,11 @@ import { useRoute } from '@react-navigation/native';
 import OfflineBanner from '../../components/Offline/OfflineBanner';
 import OfflineEmptyState from '../../components/Offline/OfflineEmptyState';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus'
+import { useNavigation } from '@react-navigation/native';
 const CATEGORY_ITEM_HEIGHT = 64;
 
 const CategoriesScreen = () => {
-
+const navigation = useNavigation();
   
     const route = useRoute();
   const { category: navCategory, fromSearch } = route.params || {};
@@ -144,7 +145,7 @@ const hasCachedData = !!servicesData?.services?.length;
       {/* 🔹 Header */}
       <CategoryHeader />
 
-      <View className="flex-row flex-1">
+      <View className="flex-row flex-1 pt-4">
         {/* 🔹 LEFT CATEGORY LIST */}
         <View className="w-[26%] bg-gray-50 border-r border-gray-200">
           <FlatList
@@ -153,7 +154,7 @@ const hasCachedData = !!servicesData?.services?.length;
               item.category ? item.category : `cat-${index}`
             }
             renderItem={({ item }) => (
-              <CategoryItem
+              <CategoryItem 
                 item={item}
                 activeCategory={activeCategory}
                 onPress={onCategoryPress}
@@ -169,7 +170,7 @@ const hasCachedData = !!servicesData?.services?.length;
         </View>
 
         {/* 🔹 RIGHT SERVICES GRID */}
-        <View className="w-[74%] px-3 pt-3">
+        <View className="w-[74%] px-3 ">
           {/* 🔥 Skeleton condition */}
             {/* ❌ Offline + no cache */}
 
@@ -190,7 +191,7 @@ const hasCachedData = !!servicesData?.services?.length;
                 justifyContent: 'space-between',
                 marginBottom: 14,
               }}
-              renderItem={({ item }) => <ServiceCard item={item} />}
+             renderItem={({ item }) => <ServiceCard item={item} />}
               initialNumToRender={6}
               maxToRenderPerBatch={6}
               windowSize={7}

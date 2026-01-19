@@ -86,18 +86,47 @@
         };
 
         const isOtpComplete = otp.every(digit => digit !== "");
+        
 
-        useEffect(() => {
+const submitOtp = async () => {
+    if (!phone || otp.join("").length !== OTP_LENGTH) return;
+
+    let res = await handleMutation({
+        apiFunc: verifyOtp,
+        params: { phone, otp: otp.join("") },
+    });
+
+    if (!res) return;
+
+    storeToken(res?.token);
+
+    if (res?.isProfileCompleted === false) {
+        navigate("CompleteProfile");
+    } else {
+        saveAuth({ user: res.user });
+    }
+};
+
+useEffect(() => {
+    if (isOtpComplete) {
+        submitOtp(); // 🔥 AUTO LOGIN
+    }
+}, [isOtpComplete]);
+       //   fill otp for testing purpose  --start
+ useEffect(() => {
+    console.log(FakeOtp, "FakeOtp");
+
     if (FakeOtp && FakeOtp.length === OTP_LENGTH) {
         const digits = FakeOtp.split("");
         setOtp(digits);
 
-        // 🔥 last box focus (natural feel)
         setTimeout(() => {
             inputs.current[OTP_LENGTH - 1]?.focus();
         }, 100);
     }
 }, [FakeOtp]);
+ 
+ //   fill otp for testing purpose  --end
 
 
         return (
@@ -182,24 +211,25 @@
                         }
                         loading={Loading}
                         title="Continue"
-                        onPress={async () => {
-                            let res = await handleMutation({
-                                apiFunc: verifyOtp,
-                                params: { phone, otp: otp.join("") }, // 🔥 IMPORTANT
-                            });
-                            storeToken(res?.token)
+                          onPress={submitOtp}
+                            // onPress={async () => {
+                            //     let res = await handleMutation({
+                            //         apiFunc: verifyOtp,
+                            //         params: { phone, otp: otp.join("") }, // 🔥 IMPORTANT
+                            //     });
+                            //     storeToken(res?.token)
 
 
-                            if (res?.isProfileCompleted == false) {
-                                navigate('CompleteProfile'); // ya next screen
-                            }
-                            else {
-                                saveAuth({ user: res.user })
-                            }
+                            //     if (res?.isProfileCompleted == false) {
+                            //         navigate('CompleteProfile'); // ya next screen
+                            //     }
+                            //     else {
+                            //         saveAuth({ user: res.user })
+                            //     }
 
 
 
-                        }}
+                            // }}
                         className="mb-4"
                     />
 
