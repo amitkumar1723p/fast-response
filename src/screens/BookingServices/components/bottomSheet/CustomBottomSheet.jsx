@@ -7,6 +7,8 @@ import {
   ScrollView,
   TouchableWithoutFeedback,
   Dimensions,
+  BackHandler,
+  Alert,
 } from "react-native";
 import { useRef, useEffect } from "react";
 import ProfessionalSheetCard from "./ProfessionalSheetCard";
@@ -37,60 +39,88 @@ export default function CustomBottomSheet({ visible, onClose }) {
       onClose();
     });
   };
+ 
 
   // 🔥 PAN GESTURE
-  const panResponder = useRef(
-    PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => g.dy > 5,
-      onPanResponderMove: (_, g) => {
-        if (g.dy > 0) translateY.setValue(g.dy);
-      },
-      onPanResponderRelease: (_, g) => {
-        if (g.dy > 120) {
-          closeSheet();
-        } else {
-          Animated.spring(translateY, {
-            toValue: 0,
-            useNativeDriver: true,
-          }).start();
-        }
-      },
-    })
-  ).current;
+const panResponder = useRef(
+  PanResponder.create({
+    // 🔥 ONLY HEADER SHOULD RESPOND
+    onStartShouldSetPanResponder: () => true,
+
+    onMoveShouldSetPanResponder: (_, g) => {
+      return g.dy > 10; // 👈 only downward swipe
+    },
+
+    onPanResponderMove: (_, g) => {
+      if (g.dy > 0) {
+        translateY.setValue(g.dy);
+      }
+    },
+
+    onPanResponderRelease: (_, g) => {
+      if (g.dy > 60) {
+        closeSheet()
+        // 🔥 JUST LOG — DO NOT CLOSE
+        console.log("⬇️ Header down swipe detected", g.dy);
+      
+      } else {
+        Animated.spring(translateY, {
+          toValue: 0,
+          useNativeDriver: true,
+        }).start();
+      }
+    },
+  })
+).current;
+
+
 
   if (!visible) return null;
 
+
+
   return (
-    <Modal transparent visible animationType="none">
+   <Modal
+  transparent
+  visible={visible}
+  animationType="none"
+  onRequestClose={closeSheet} // 👈 THIS IS THE KEY
+>
       <View className="flex-1 justify-end">
-        
-        {/* 🔥 BACKGROUND TAP CLOSE */}
+
+        {/* BACKGROUND TAP CLOSE */}
         <TouchableWithoutFeedback onPress={closeSheet}>
           <View className="absolute inset-0 bg-black/40" />
         </TouchableWithoutFeedback>
 
         <Animated.View
-          {...panResponder.panHandlers}
+       
           style={{
             transform: [{ translateY }],
             height: SHEET_HEIGHT,
           }}
           className="bg-white rounded-t-3xl"
         >
-          {/* HANDLE */}
-          <View className="items-center py-2">
+
+
+    <View  {...panResponder.panHandlers}> 
+        <View className="items-center py-2"   >
             <View className="w-12 h-1 bg-gray-300 rounded-full" />
           </View>
 
           <Text className="font-heading px-4 mb-2">
             Best professional for your slot
           </Text>
+    </View>
+          {/* HANDLE */}
+        
 
           <ScrollView
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 20 }}
+            yboardShouldPersistTaps="handled"
           >
-            {[1, 2, 3, 4, 5, 6 ,7,8,9,19,33,3,33,3,3,].map((_, i) => (
+            {[1, 2, 3, 4, 5, 6 ,1, 2, 3, 4, 5, 6  ].map((_, i) => (
               <ProfessionalSheetCard key={i} />
             ))}
           </ScrollView>

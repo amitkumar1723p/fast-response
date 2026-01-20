@@ -24,9 +24,9 @@ const ServiceCard = ({ item }) => {
         <Text className="text-[13px] text-gray-700 mb-3">
           ₹{item.price}
         </Text>
-
+            { console.log(item ,'item')}
         <TouchableOpacity className="bg-blue-600 py-2 rounded-full" onPress={()=>{
-          navigate('book-now')
+          navigate('book-now',{ServiceDetails :item})
         }}>
           <Text className="text-white text-center font-semibold" >
             Book Now

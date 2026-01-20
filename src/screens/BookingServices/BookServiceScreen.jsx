@@ -10,10 +10,18 @@ import AddressBar from "./components/AddressBar.jsx";
 import PrimaryButton from "./components/PrimaryButton.jsx";
 import CustomBottomSheet from "./components/bottomSheet/CustomBottomSheet.jsx";
 import { SafeAreaView } from "react-native-safe-area-context";
-
-export default function BookServiceScreen() {
+ import ShowTechnision from './components/ShowTechnision.jsx'
+import { goBack, navigate } from "../../navigation/navigationService.js";
+import useHandleMutation from "../../hooks/useHandleMutation.js";
+import { useBookNowMutation } from "../../redux/api/Booking.js";
+export default function BookServiceScreen({navigation ,route}) {
   const [sheetVisible, setSheetVisible] = useState(false);
-
+  const { handleMutation, Loading } = useHandleMutation();
+    const [bookNow] = useBookNowMutation();
+        const [BookingData ,setBookingData] =useState(false)
+          const { ServiceDetails } = route.params;
+           console.log(ServiceDetails ,"ServiceDetails")
+        
   return (
 
      <> 
@@ -24,7 +32,9 @@ export default function BookServiceScreen() {
      
      
      <SafeAreaView className="flex-1 bg-white" edges={['left', 'right', 'bottom']}>
-      <BookingHeader title="Book Service" step="Step 1 of 2" />
+      <BookingHeader title="Book Service" step="Step 1 of 2" onPress={()=>{
+      navigation.goBack()
+      }} />
       <BookingTabs active="schedule" />
 
       <ScrollView className="px-4" showsVerticalScrollIndicator={false}>
@@ -33,18 +43,19 @@ export default function BookServiceScreen() {
         <TimeSelector />
 
         <View className="mt-4">
-         <ProfessionalInlineCard
-  highlight
-  buttonText="Done"
-  onPress={() => setSheetVisible(true)}
-/>
+          
+          <ShowTechnision
+            onPress={() => setSheetVisible(true)}
+          />
           {/* <ProfessionalInlineCard /> */}
-          {/* <ProfessionalInlineCard /> */}
+         
         </View>
       </ScrollView>
 
       <AddressBar />
-      <PrimaryButton title="Continue" />
+      <PrimaryButton title="Continue"  onPress={()=>{
+         navigate('confirm-booking');
+      }}/>
 
       {/* Custom Bottom Sheet */}
       <CustomBottomSheet
