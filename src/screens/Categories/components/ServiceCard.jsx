@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { navigate } from '../../../navigation/navigationService';
 
 const ServiceCard = ({ item }) => {
   return (
@@ -24,8 +25,10 @@ const ServiceCard = ({ item }) => {
           ₹{item.price}
         </Text>
 
-        <TouchableOpacity className="bg-blue-600 py-2 rounded-full">
-          <Text className="text-white text-center font-semibold">
+        <TouchableOpacity className="bg-blue-600 py-2 rounded-full" onPress={()=>{
+          navigate('book-now')
+        }}>
+          <Text className="text-white text-center font-semibold" >
             Book Now
           </Text>
         </TouchableOpacity>

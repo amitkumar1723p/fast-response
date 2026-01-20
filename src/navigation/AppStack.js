@@ -10,7 +10,9 @@
   import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
   import SearchScreen from '../screens/Search/SearchScreen'
   import MyBookingsScreen from '../screens/MyBookings/MyBookingsScreen'
-  import BookingDetailsScreen from '../screens/BookingDetails/BookingDetailsScreen'
+  import TrackingScreen from '../screens/BookingDetails/TrackingScreen'
+
+   import BookServiceScreen from '../screens/BookingServices/BookServiceScreen';
   const Stack = createNativeStackNavigator();
 
   export default function AppStack() {
@@ -75,7 +77,7 @@
 
          <Stack.Screen
           name="booking-details"
-          component={BookingDetailsScreen}
+          component={TrackingScreen}
           options={{ headerBackVisible: false    , headerShown:false}}
         />
         <Stack.Screen
@@ -89,6 +91,15 @@
           component={SearchScreen}
             options={{ headerBackVisible: false }}
         />
+
+         <Stack.Screen
+          name="book-now"
+          component={BookServiceScreen}
+            options={{ headerBackVisible: false  , headerShown:false}}
+        />
+
+
+
       </Stack.Navigator>
     );
   }
