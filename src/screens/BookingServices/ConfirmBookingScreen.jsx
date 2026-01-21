@@ -14,18 +14,19 @@ import TotalPaymentCard from './components/TotalPaymentCard'
 import { useConfrimBookingMutation, useGetMatchTechniciansMutation } from '../../redux/api/Booking';
 import useHandleMutation from '../../hooks/useHandleMutation';
 export default function ConfirmBookingScreen({ navigation, route }) {
-
+        console.log(route ,"routes")
     const ServiceDetails = route?.params?.ServiceDetails || {};
     const technician = route?.params?.technician || {};
     const date = route?.params?.date || null;
     const time = route?.params?.time || null;
     const [description, setDescription] = React.useState('');
 
-
+    console.log(technician ,"technician")
+   
 //   const [bookNow, { isLoading }] = useBookNowMutation();
 const { handleMutation, Loading } = useHandleMutation();
   const [confrimBooking] = useConfrimBookingMutation();
-
+      
  const handleConfirmBooking = async () => {
     const payload = {
       workId: ServiceDetails?._id,                 // ✅ REQUIRED
@@ -45,9 +46,9 @@ const { handleMutation, Loading } = useHandleMutation();
       // TODO (future):
       // addressId / location string
     }; 
-       console.log(payload ,"payload")
+        
 
-    console.log('📦 Confirm Booking Payload:', payload);
+    
 
     const res = await handleMutation({
       apiFunc: confrimBooking,
@@ -73,31 +74,15 @@ const { handleMutation, Loading } = useHandleMutation();
                     navigation.goBack()
                 }} />
                 <BookingTabs active="confirm" />
-
+ 
                 <ScrollView className="px-4 mt-4">
                     {/* Summary Card */}
-                    <BookingSummeryCard />
+                    <BookingSummeryCard    ServiceDetails={ServiceDetails}
+  technician={technician}
+  date={date}
+  time={time}/>
 
-                    {/* Add Extra */}
-                    {/* <TouchableOpacity className="border border-gray-200 rounded-xl p-4 mt-4">
-            <Text className="font-heading">+ Add Extra services</Text>
-          </TouchableOpacity> */}
-
-                    {/* Notes */}
-                    {/* <View className="border border-gray-200 rounded-xl p-4 mt-4">
-            <Text className="font-heading mb-2">Notes for technician</Text>
-            <Text className="text-gray-400">
-              Fan making noise near regulator
-            </Text>
-          </View> */}
-
-                    {/* Total */}
-                    {/* <View className="flex-row justify-between items-center mt-4">
-            <Text className="font-heading text-lg">Total: ₹317</Text>
-            <Text className="text-green-600 text-xs">
-              ✔ No hidden charges
-            </Text>
-          </View> */}
+            
 
                     <NotesForTechnician
                         value={description}
