@@ -3,9 +3,8 @@
 
   export const authApi = baseApi.injectEndpoints({
     endpoints: builder => ({
-
-
-      bookNow: builder.mutation({
+ 
+      getMatchTechnicians: builder.mutation({
         query: body => ({
           url: '/api/work/create',
           method: 'POST',
@@ -13,11 +12,21 @@
         }),
       }),
 
+       confrimBooking: builder.mutation({
+        query: body => ({
+          url: 'api/work/book-technician',
+          method: 'POST',
+          body,
+        }),
+      }),
+  // api/work/book-technician 
 
     }),
   });
   export const {
-    useBookNowMutation,
+   
+    useGetMatchTechniciansMutation ,
+    useConfrimBookingMutation
    
 
   } = authApi;

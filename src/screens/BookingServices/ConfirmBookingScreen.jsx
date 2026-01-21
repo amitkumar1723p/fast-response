@@ -11,7 +11,57 @@ import BookingSummeryCard from './components/BookingSummeryCard'
 import { goBack } from '../../navigation/navigationService';
 import NotesForTechnician from './components/NotesForTechnician'
 import TotalPaymentCard from './components/TotalPaymentCard'
-export default function ConfirmBookingScreen({ navigation }) {
+import { useConfrimBookingMutation, useGetMatchTechniciansMutation } from '../../redux/api/Booking';
+import useHandleMutation from '../../hooks/useHandleMutation';
+export default function ConfirmBookingScreen({ navigation, route }) {
+
+    const ServiceDetails = route?.params?.ServiceDetails || {};
+    const technician = route?.params?.technician || {};
+    const date = route?.params?.date || null;
+    const time = route?.params?.time || null;
+    const [description, setDescription] = React.useState('');
+
+
+//   const [bookNow, { isLoading }] = useBookNowMutation();
+const { handleMutation, Loading } = useHandleMutation();
+  const [confrimBooking] = useConfrimBookingMutation();
+
+ const handleConfirmBooking = async () => {
+    const payload = {
+      workId: ServiceDetails?._id,                 // ✅ REQUIRED
+      technicianId: technician?._id,               // ✅ REQUIRED
+
+      lat: technician?.coordinates?.lat ?? 28.61,  // TODO: replace with user live location
+      lng: technician?.coordinates?.lng ?? 77.20,  // TODO: replace with user live location
+
+      date,                                        // "20-01-2026"
+      time,                                        // "08:00 AM"
+
+      serviceType: ServiceDetails?.serviceType,    // e.g. Solar
+      serviceCharge: ServiceDetails?.price ?? 0,   // number
+
+      description,                                 // Notes for technician
+
+      // TODO (future):
+      // addressId / location string
+    }; 
+       console.log(payload ,"payload")
+
+    console.log('📦 Confirm Booking Payload:', payload);
+
+    const res = await handleMutation({
+      apiFunc: confrimBooking,
+      params: payload,
+    });
+
+    if (res?.booking?._id) {
+      // ✅ SUCCESS FLOW
+      navigation.replace('booking-details', {
+        bookingId: res.booking._id,
+      });
+    }
+  };
+
     return (
         <>
             <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
@@ -49,12 +99,20 @@ export default function ConfirmBookingScreen({ navigation }) {
             </Text>
           </View> */}
 
-                    <NotesForTechnician />
+                    <NotesForTechnician
+                        value={description}
+                        onChangeText={setDescription}
+                    />
+
                     <TotalPaymentCard />
                 </ScrollView>
 
                 <AddressBar />
-                <PrimaryButton title="Confirm & Book" />
+                 <PrimaryButton
+        title={Loading ? 'Booking...' : 'Confirm & Book'}
+        onPress={handleConfirmBooking}
+        disabled={Loading}
+      />
             </SafeAreaView>
         </>
     );

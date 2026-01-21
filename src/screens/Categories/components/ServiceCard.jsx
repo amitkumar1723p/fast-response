@@ -3,7 +3,9 @@ import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { navigate } from '../../../navigation/navigationService';
 
 const ServiceCard = ({ item }) => {
+   console.log(item ,"item")
   return (
+     
     <View className="bg-white rounded-2xl w-[48%] shadow-sm overflow-hidden">
       {/* Image */}
       <Image
@@ -24,9 +26,20 @@ const ServiceCard = ({ item }) => {
         <Text className="text-[13px] text-gray-700 mb-3">
           ₹{item.price}
         </Text>
-            { console.log(item ,'item')}
-        <TouchableOpacity className="bg-blue-600 py-2 rounded-full" onPress={()=>{
-          navigate('book-now',{ServiceDetails :item})
+        {console.log(item, 'item')}
+         
+        <TouchableOpacity className="bg-blue-600 py-2 rounded-full" onPress={() => {
+          navigate('book-now', {
+            ServiceDetails: {
+              _id: item._id,
+              title: item.title,
+              price: item.price,
+              serviceType: item.serviceType,
+              specialization: item.specialization,
+            cardIcon : item.cardIcon
+
+            }
+          });
         }}>
           <Text className="text-white text-center font-semibold" >
             Book Now

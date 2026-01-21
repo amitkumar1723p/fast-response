@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 
-export default function NotesForTechnician() {
+export default function NotesForTechnician({ value, onChangeText }) {
   return (
     <View className="border border-gray-200 rounded-xl p-4 mt-4 bg-white">
       <Text className="font-heading mb-2">Notes for technician</Text>
@@ -10,6 +10,8 @@ export default function NotesForTechnician() {
       {/* ✅ TEXTAREA */}
       <TextInput
         multiline
+        value={value}
+        onChangeText={onChangeText}
         scrollEnabled
         numberOfLines={4}
         placeholder="Fan making noise near regulator"

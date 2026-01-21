@@ -1,8 +1,15 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useSelector } from 'react-redux';
 
 const AddressBar = () => {
+  const fetchCurrentLocation = useSelector(
+    state => state.location.userLocation
+  );
+  console.log
+
+
   return (
     <View className="flex-row items-center justify-between px-4 py-3 border-t border-gray-200 bg-white">
       <View className="flex-row items-start flex-1">
@@ -21,7 +28,7 @@ const AddressBar = () => {
             numberOfLines={2}
             className="text-sm font-body text-gray-800"
           >
-            Work - 244-B, Tower B2, Floor 2, Spaze iTech Park
+            {fetchCurrentLocation?.address || "Location not selected"}
           </Text>
         </View>
       </View>

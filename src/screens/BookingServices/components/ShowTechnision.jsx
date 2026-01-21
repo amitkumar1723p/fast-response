@@ -3,7 +3,7 @@ import Ionicons from "react-native-vector-icons/Ionicons";
  
 
 
-export default function ShowTechnision({ onPress }) {
+export default function ShowTechnision({ onPress ,loadingTechs }) {
   return (
     <TouchableOpacity
       activeOpacity={0.8}
