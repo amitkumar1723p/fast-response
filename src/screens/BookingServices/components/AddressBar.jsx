@@ -51,9 +51,10 @@ const AddressBar = () => {
       </View>
 
       <CustomBottomSheet
+      sheetBg ="bg-[#F4F7FB]"
         ref={sheetRef}
         showHeader={false}
-         heightPercent={0.6}
+         heightPercent={0.75}
         visible={sheetVisible}
         onClose={() => setSheetVisible(false)}
       >

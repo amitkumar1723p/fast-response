@@ -17,6 +17,7 @@ import {
   useEffect,
   forwardRef,
   useImperativeHandle,
+  useState,
 } from "react";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
@@ -30,19 +31,54 @@ const CustomBottomSheet = forwardRef(
       sheetheading,
       showHeader = true,       // ✅ NEW (default ON)
       heightPercent = 0.7,     // ✅ NEW (default SAME AS OLD)
+       sheetBg ='bg-white'
     },
     ref
   ) => {
-    const SHEET_HEIGHT = SCREEN_HEIGHT * heightPercent;
+
+    const MAX_HEIGHT = SCREEN_HEIGHT * heightPercent;
+    // const SHEET_HEIGHT = SCREEN_HEIGHT * heightPercent;
+const [keyboardHeight, setKeyboardHeight] = useState(0);
+const SHEET_HEIGHT =
+  keyboardHeight > 0
+    ? MAX_HEIGHT - keyboardHeight + 20
+    : MAX_HEIGHT;
+
+    
     const translateY = useRef(new Animated.Value(SHEET_HEIGHT)).current;
+
+
+
+
+
+useEffect(() => {
+  const showSub = Keyboard.addListener("keyboardDidShow", e => {
+    setKeyboardHeight(e.endCoordinates.height);
+  });
+
+  const hideSub = Keyboard.addListener("keyboardDidHide", () => {
+    setKeyboardHeight(0);
+  });
+
+  return () => {
+    showSub.remove();
+    hideSub.remove();
+  };
+}, []);
+
+
+
+
 
     // 🔥 OPEN
     useEffect(() => {
       if (visible) {
-        Animated.spring(translateY, {
-          toValue: 0,
-          useNativeDriver: true,
-        }).start();
+      Animated.timing(translateY, {
+  toValue: 0,
+  duration: 300,
+  easing: Easing.out(Easing.cubic),
+  useNativeDriver: true,
+}).start();
       }
     }, [visible]);
 
@@ -83,6 +119,19 @@ const CustomBottomSheet = forwardRef(
       })
     ).current;
 
+useEffect(() => {
+  if (!visible) {
+    translateY.setValue(SHEET_HEIGHT);
+    return;
+  }
+
+  Animated.timing(translateY, {
+    toValue: 0,
+    duration: 250,
+    easing: Easing.out(Easing.cubic),
+    useNativeDriver: true,
+  }).start();
+}, [visible, SHEET_HEIGHT]);
     return (
       <Modal
         transparent
@@ -105,12 +154,13 @@ const CustomBottomSheet = forwardRef(
             behavior={Platform.OS === "ios" ? "padding" : "height"}
           >
 
+
             <Animated.View
               style={{
                 height: SHEET_HEIGHT,
                 transform: [{ translateY }],
               }}
-              className="bg-white rounded-t-3xl"
+              className= {`rounded-t-3xl  ${sheetBg}`}
             >
               {/* 🔥 HEADER (OPTIONAL) */}
               {showHeader && (
@@ -131,7 +181,8 @@ const CustomBottomSheet = forwardRef(
               <ScrollView
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingBottom: 20 }}
+                contentContainerStyle={{ paddingBottom:  20,
+ }}
               >
                 {children}
               </ScrollView>

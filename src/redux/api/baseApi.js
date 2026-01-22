@@ -6,7 +6,7 @@ import { removeAuth } from '../../utils/authStorage';
 
 const baseQuery = fetchBaseQuery({
   // baseUrl: 'https://fastresponse.onrender.com',
-  baseUrl: 'https://9c225b341ab9.ngrok-free.app',
+  baseUrl: 'https://9fffb4480daa.ngrok-free.app+',
   prepareHeaders: async headers => {
     const token = await getToken();
     if (token) {

@@ -14,20 +14,17 @@ import TotalPaymentCard from './components/TotalPaymentCard'
 import { useConfrimBookingMutation, useGetMatchTechniciansMutation } from '../../redux/api/Booking';
 import useHandleMutation from '../../hooks/useHandleMutation';
 export default function ConfirmBookingScreen({ navigation, route }) {
-        console.log(route ,"routes")
-    const ServiceDetails = route?.params?.ServiceDetails || {};
-    const technician = route?.params?.technician || {};
-    const date = route?.params?.date || null;
-    const time = route?.params?.time || null;
-    const [description, setDescription] = React.useState('');
-
-    console.log(technician ,"technician")
-   
-//   const [bookNow, { isLoading }] = useBookNowMutation();
-const { handleMutation, Loading } = useHandleMutation();
+  console.log(route, "routes")
+  const ServiceDetails = route?.params?.ServiceDetails || {};
+  const technician = route?.params?.technician || {};
+  const date = route?.params?.date || null;
+  const time = route?.params?.time || null;
+  const [description, setDescription] = React.useState('');
+  //   const [bookNow, { isLoading }] = useBookNowMutation();
+  const { handleMutation, Loading } = useHandleMutation();
   const [confrimBooking] = useConfrimBookingMutation();
-      
- const handleConfirmBooking = async () => {
+
+  const handleConfirmBooking = async () => {
     const payload = {
       workId: ServiceDetails?._id,                 // ✅ REQUIRED
       technicianId: technician?._id,               // ✅ REQUIRED
@@ -45,10 +42,10 @@ const { handleMutation, Loading } = useHandleMutation();
 
       // TODO (future):
       // addressId / location string
-    }; 
-        
+    };
 
-    
+
+
 
     const res = await handleMutation({
       apiFunc: confrimBooking,
@@ -63,42 +60,42 @@ const { handleMutation, Loading } = useHandleMutation();
     }
   };
 
-    return (
-        <>
-            <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
-            <SafeAreaView edges={['top']} className="bg-[#2563EB]" />
+  return (
+    <>
+      <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
+      <SafeAreaView edges={['top']} className="bg-[#2563EB]" />
 
-            <SafeAreaView className="flex-1 bg-white" edges={['left', 'right', 'bottom']} >
+      <SafeAreaView className="flex-1 bg-white" edges={['left', 'right', 'bottom']} >
 
-                <BookingHeader title="Confirm Booking" step="Step 2 of 2" onPress={() => {
-                    navigation.goBack()
-                }} />
-                <BookingTabs active="confirm" />
- 
-                <ScrollView className="px-4 mt-4">
-                    {/* Summary Card */}
-                    <BookingSummeryCard    ServiceDetails={ServiceDetails}
-  technician={technician}
-  date={date}
-  time={time}/>
+        <BookingHeader title="Confirm Booking" step="Step 2 of 2" onPress={() => {
+          navigation.goBack()
+        }} />
+        <BookingTabs active="confirm" />
 
-            
+        <ScrollView className="px-4 mt-4">
+          {/* Summary Card */}
+          <BookingSummeryCard ServiceDetails={ServiceDetails}
+            technician={technician}
+            date={date}
+            time={time} />
 
-                    <NotesForTechnician
-                        value={description}
-                        onChangeText={setDescription}
-                    />
 
-                    <TotalPaymentCard />
-                </ScrollView>
 
-                <AddressBar />
-                 <PrimaryButton
-        title={Loading ? 'Booking...' : 'Confirm & Book'}
-        onPress={handleConfirmBooking}
-        disabled={Loading}
-      />
-            </SafeAreaView>
-        </>
-    );
+          <NotesForTechnician
+            value={description}
+            onChangeText={setDescription}
+          />
+
+          <TotalPaymentCard />
+        </ScrollView>
+
+        <AddressBar />
+        <PrimaryButton
+          title={Loading ? 'Booking...' : 'Confirm & Book'}
+          onPress={handleConfirmBooking}
+          disabled={Loading}
+        />
+      </SafeAreaView>
+    </>
+  );
 }
