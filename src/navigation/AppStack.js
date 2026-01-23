@@ -4,14 +4,13 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import MainTabs from './MainTabs';
 import ProfileScreen from '../screens/Profile/ProfileScreen';
 import LocationScreen from '../screens/LocationScreen/LocationScreen';
-import Tracking from '../screens/Tracking/Tracking';
 import StackHeader from "../components/Header/StackHeader";
 import { useSelector } from 'react-redux';
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import SearchScreen from '../screens/Search/SearchScreen'
 import MyBookingsScreen from '../screens/MyBookings/MyBookingsScreen'
 import TrackingScreen from '../screens/BookingDetails/TrackingScreen'
-
+import TrackingMapFullScreen from '../screens/BookingDetails/components/TrackingMapFullScreen.jsx'
 import BookServiceScreen from '../screens/BookingServices/BookServiceScreen';
 import ConfirmBookingScreen from '../screens/BookingServices/ConfirmBookingScreen.jsx';
 const Stack = createNativeStackNavigator();
@@ -81,12 +80,12 @@ export default function AppStack() {
         component={TrackingScreen}
         options={{ headerBackVisible: false, headerShown: false }}
       />
+      
       <Stack.Screen
-        name="tracking"
-        component={Tracking}
-        options={{ headerTitle: 'Tracking' }}
+        name="tracking-map-full"
+        component={TrackingMapFullScreen}
+        options={{ headerShown: false }}
       />
-
       <Stack.Screen
         name="search-screen"
         component={SearchScreen}
@@ -96,10 +95,10 @@ export default function AppStack() {
       <Stack.Screen
         name="book-now"
         component={BookServiceScreen}
-        options={{  headerShown: false }}
+        options={{ headerShown: false }}
       />
 
-      <Stack.Screen name="confirm-booking" component={ConfirmBookingScreen}  options={{  headerShown: false }} />
+      <Stack.Screen name="confirm-booking" component={ConfirmBookingScreen} options={{ headerShown: false }} />
 
 
 

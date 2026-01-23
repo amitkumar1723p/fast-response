@@ -1,9 +1,12 @@
-// components/BookingFooterContent.js
+ 
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-const BookingFooterContent = () => {
+  import { useNavigation } from '@react-navigation/native';
+import { navigate } from '../../../navigation/navigationService';
+const TrackingFooterContent = ({workId}) => {
+  
   const insets = useSafeAreaInsets(); // 👈 bottom safe area
   return (
     <View className="px-5"
@@ -13,7 +16,7 @@ const BookingFooterContent = () => {
       }}
     >
 
-      {/* ETA + Distance */}.........
+      {/* ETA + Distance */}
 
       <View className="flex-row items-center justify-between mb-4">
         <View>
@@ -41,7 +44,7 @@ const BookingFooterContent = () => {
       {/* CTA */}
       <TouchableOpacity
 
-
+  onPress={() => navigate("tracking-map-full", { workId })}
         activeOpacity={0.85}
         className="bg-blue-600 py-4 rounded-2xl flex-row items-center justify-center gap-2"
       >
@@ -54,4 +57,7 @@ const BookingFooterContent = () => {
   );
 };
 
-export default BookingFooterContent;
+export default TrackingFooterContent;
+
+
+ 

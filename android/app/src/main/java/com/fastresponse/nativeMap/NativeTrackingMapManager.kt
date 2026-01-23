@@ -62,4 +62,17 @@ class NativeTrackingMapManager : SimpleViewManager<NativeTrackingMapView>() {
             view.setPolyline(points)
         } catch (e: Exception) {}
     }
+
+override fun onAfterUpdateTransaction(view: NativeTrackingMapView) {
+    super.onAfterUpdateTransaction(view)
+    view.onResume()
+}
+
+override fun onDropViewInstance(view: NativeTrackingMapView) {
+    super.onDropViewInstance(view)
+   view.onPause()
+    view.onDestroy()
+}
+
+
 }

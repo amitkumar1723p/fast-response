@@ -1,5 +1,5 @@
 // src/screens/BookingDetails/BookingDetailsScreen.js
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, StatusBar, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -14,14 +14,25 @@ import TrackingMapPlaceholder from './components/TrackingMapPlaceholder';
 
 
 import CommonBottomSheet from '../../components/BottomSheet/CustomBottomSheet'
-import BookingFooterContent from './components/TrackingFooterContent'
+import TrackingFooterContent from './components/TrackingFooterContent'
+
+
 import { Dimensions } from 'react-native';
-const BookingDetailsScreen = () => {
+import { useFocusEffect, useRoute } from '@react-navigation/native';
+const TrackingScreen = () => {
   const sheetRef = useRef(null);
-  useEffect(() => {
+  useFocusEffect(
+  useCallback(() => {
+    // screen focus hone par sheet open
     sheetRef.current?.open();
-  }, []);
- 
+
+    return () => {
+      // 🔥 screen leave hone par sheet close
+      sheetRef.current?.close();
+    };
+  }, [])
+);
+     const route = useRoute()
 
 
   const { width } = Dimensions.get('window');
@@ -30,7 +41,7 @@ const BookingDetailsScreen = () => {
   const MIN_PADDING = isTablet ? 200 : 150;
   const BASE_HEIGHT = 590;
   const [sheetPadding, setSheetPadding] = useState(MIN_PADDING);
-
+ const { workId } = route.params;
   
   return (
     <>
@@ -79,13 +90,13 @@ const BookingDetailsScreen = () => {
           setSheetPadding(dynamicPadding);
         }}
       >
-        <BookingFooterContent />
+        <TrackingFooterContent  workId ={workId}/>
       </CommonBottomSheet>
 
     </>
   );
 };
 
-export default BookingDetailsScreen;
+export default TrackingScreen;
 
 
