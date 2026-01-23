@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, ScrollView, StatusBar, Text, TouchableOpacity } from 'react-native';
+import { View, ScrollView, StatusBar, Text, TouchableOpacity, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import BookingTabs from './components/BookingTabs';
@@ -13,20 +13,32 @@ import NotesForTechnician from './components/NotesForTechnician'
 import TotalPaymentCard from './components/TotalPaymentCard'
 import { useConfrimBookingMutation, useGetMatchTechniciansMutation } from '../../redux/api/Booking';
 import useHandleMutation from '../../hooks/useHandleMutation';
+import { CommonActions } from "@react-navigation/native";
+import { ColorSpace } from 'react-native-reanimated';
 export default function ConfirmBookingScreen({ navigation, route }) {
-  console.log(route, "routes")
+
+
+
   const ServiceDetails = route?.params?.ServiceDetails || {};
   const technician = route?.params?.technician || {};
   const date = route?.params?.date || null;
   const time = route?.params?.time || null;
+  const workId = route?.params?.workId || null;
+     
+
+
+
   const [description, setDescription] = React.useState('');
   //   const [bookNow, { isLoading }] = useBookNowMutation();
   const { handleMutation, Loading } = useHandleMutation();
   const [confrimBooking] = useConfrimBookingMutation();
 
+
+
+
   const handleConfirmBooking = async () => {
     const payload = {
-      workId: ServiceDetails?._id,                 // ✅ REQUIRED
+      workId: workId,                 // ✅ REQUIRED
       technicianId: technician?._id,               // ✅ REQUIRED
 
       lat: technician?.coordinates?.lat ?? 28.61,  // TODO: replace with user live location
@@ -45,19 +57,28 @@ export default function ConfirmBookingScreen({ navigation, route }) {
     };
 
 
-
-
     const res = await handleMutation({
       apiFunc: confrimBooking,
       params: payload,
     });
 
+
+
     if (res?.booking?._id) {
-      // ✅ SUCCESS FLOW
-      navigation.replace('booking-details', {
-        bookingId: res.booking._id,
-      });
+      if (res?.booking?._id) {
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [
+              { name: "MainTabs" },            // ✅ root screen
+              { name: "booking" },             // ✅ MyBookingsScreen
+            ],
+          })
+        );
+      }
+
     }
+
   };
 
   return (

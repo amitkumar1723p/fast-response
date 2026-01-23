@@ -69,7 +69,7 @@ const navigation = useNavigation();
       refetchOnMountOrArgChange: false,
     }
   );
-  console.log(isLoading ,"isLoading")
+   
     
  
 
@@ -135,7 +135,7 @@ useEffect(() => {
 const isOnline = useNetworkStatus();
 // cached data present?
 const hasCachedData = !!servicesData?.services?.length;
-    console.log( isOnline , "isOnline")
+    
   return (
     <View className="flex-1 bg-gray-100">
 {/* 🔥 OFFLINE BANNER */}

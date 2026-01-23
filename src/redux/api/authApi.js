@@ -28,7 +28,7 @@
 
       completeProfile: builder.mutation({
         query: (body) => {
-          console.log(body, "profile completer")
+        
 
           return {
             url: "/phone/setprofile",

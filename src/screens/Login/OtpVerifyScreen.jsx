@@ -114,7 +114,7 @@ useEffect(() => {
 }, [isOtpComplete]);
        //   fill otp for testing purpose  --start
  useEffect(() => {
-    console.log(FakeOtp, "FakeOtp");
+    
 
     if (FakeOtp && FakeOtp.length === OTP_LENGTH) {
         const digits = FakeOtp.split("");

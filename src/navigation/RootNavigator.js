@@ -18,11 +18,11 @@ const RootStack = createNativeStackNavigator();
 import DrawerNavigator from "./AppDrawer";
 import { useSaveFcmTokenMutation } from '../redux/api/notificationApi';
 import getFcmToken from '../services/fcm';
-
+import  useGlobalBackHandler from '..//useGlobalBackHandler'
 import messaging from '@react-native-firebase/messaging';
 import { Alert } from 'react-native';
 export default function RootNavigator() {
-
+  // useGlobalBackHandler(); // ✅ ADD THIS LINE
 const [saveFcmToken] = useSaveFcmTokenMutation();
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);

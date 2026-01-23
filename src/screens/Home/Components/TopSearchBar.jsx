@@ -10,7 +10,7 @@ const TopSearchBar = () => {
   };
   const route = useRoute(); // 👈 yahan se screen milegi
   const screenName = route.name;
-    console.log(screenName ,"screenName")
+   
   return (
     <View className={`px-6  ${screenName=="HomeTab" ? "-mt-6":""}`}>
       <Pressable

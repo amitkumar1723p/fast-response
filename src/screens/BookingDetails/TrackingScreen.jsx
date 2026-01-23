@@ -70,7 +70,6 @@ const BookingDetailsScreen = () => {
 
         onSheetHeightChange={(height) => {
           const delta = BASE_HEIGHT - height; // 🔥 inverse
-            console.log(delta ,"delta")
           const dynamicPadding = Math.max(
             MIN_PADDING,
             MIN_PADDING + delta

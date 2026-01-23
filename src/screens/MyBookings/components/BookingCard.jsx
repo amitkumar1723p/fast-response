@@ -7,7 +7,6 @@ import { navigate } from '../../../navigation/navigationService';
 const BookingCard = ({ item  ,numColumns}) => {
   const status = getStatusStyle(item.status);
   const firstLetter = item.serviceType?.charAt(0) ?? 'F';
-  console.log()
   return (
 
     
@@ -98,10 +97,10 @@ const BookingCard = ({ item  ,numColumns}) => {
           />
         </View>
       </View>
-
+      
       {/* 🔹 CTA */}
       <TouchableOpacity className="bg-blue-600 py-3 rounded-xl mt-4" onPress={()=>{
-        navigate('booking-details')
+      navigate('booking-details' ,{workId :item.id })
       }}>
         <Text className="text-white font-heading text-center">
           Explore Service  →

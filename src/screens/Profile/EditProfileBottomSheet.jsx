@@ -69,18 +69,7 @@ if (response?.success && response?.user) {
   onSave?.(); // 👈 bottom sheet close karne ke liye
 }
 
-      // if (response?.success) {
-      //     console.log(response , "success")
-          
-
-      //       saveAuth({ user: response?.user })
-
-      //   // 👇 parent ko updated user bhejna
-      //   // onSave({
-      //   //   ...user,
-      //   //   ...form,
-      //   // });
-      // }
+       
     }, [form, user, editProfile, handleMutation, onSave]);
 
       if (!form) return null;

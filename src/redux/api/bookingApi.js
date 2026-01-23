@@ -11,6 +11,7 @@ export const bookingApi = baseApi.injectEndpoints({
                 url: '/api/getAllWork',
                 params,
             }),
+             providesTags: ['MyBookings'], // ✅ ADD THIS
             keepUnusedDataFor: 60,
             refetchOnFocus: false,
         }),

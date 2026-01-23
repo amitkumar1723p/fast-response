@@ -43,7 +43,7 @@ const ProfileScreen = () => {
 
         onAuthChanged(cb);
     }, []);
-    console.log(getUser(), "getUser")
+    
 
 
 
@@ -224,8 +224,8 @@ const ProfileScreen = () => {
                 <EditProfileSheet
                     user={user}
                     onSave={(updatedUser) => {
-                        // console.log('UPDATED 👉', updatedUser);
-                        // setUser(updatedUser);
+                         
+                      
                         sheetRef.current?.close();
                     }}
                 />

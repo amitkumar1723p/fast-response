@@ -76,7 +76,7 @@ const AddressBar = () => {
           loadingTechs={loadingTechs}
           technicians={technicians}
           onConfirm={(tech) => {
-            console.log(sheetRef, "sheetref")
+             
             sheetRef.current?.close(); // 👈 PROPER MANAGEMENT
 
             navigate("confirm-booking", {

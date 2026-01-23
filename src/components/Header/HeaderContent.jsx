@@ -53,7 +53,7 @@ const HeaderContent = () => {
         // onPress={() => navigation.toggleDrawer()}
 
           onPress={()=>{
-            navigate("profile")
+            navigation.navigate("profile")
           }}
         >
           <Icon name="person-circle-outline" size={28} color="white" />

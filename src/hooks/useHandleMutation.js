@@ -47,7 +47,7 @@ const useHandleMutation = () => {
 
       return res;
     } catch (err) {
-      // console.log(err.mess, "err")
+    
       console.log(err, "error")
       let message = 'Something went wrong';
 

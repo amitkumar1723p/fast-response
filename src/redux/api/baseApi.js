@@ -6,10 +6,12 @@ import { removeAuth } from '../../utils/authStorage';
 
 const baseQuery = fetchBaseQuery({
   // baseUrl: 'https://fastresponse.onrender.com',
-  baseUrl: 'https://9fffb4480daa.ngrok-free.app+',
+  baseUrl: 'https://31734e50765e.ngrok-free.app',
   prepareHeaders: async headers => {
     const token = await getToken();
+  
     if (token) {
+         console.log(console.log(token ,"token"))
         headers.set('Authorization', `Bearer ${token}`);
  //    headers.set('Authorizatio  n', `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5MzkyOGMyYzIxNjczYjVkZDFkODZjZCIsImVtYWlsIjoiY2h1Z2VuNzQzQGdtYWlsLmNvbSIsInJvbGUiOiJjbGllbnQiLCJpYXQiOjE3Njg1NDcwNTUsImV4cCI6MTc2OTE1MTg1NX0.7nj6Ptbk-z7IWBN0vv6kVw3F58gg8c3PPXGJf74josg`);
     }

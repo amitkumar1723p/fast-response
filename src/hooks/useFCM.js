@@ -26,7 +26,7 @@ export default function useFCM(userId = null) {
     const getTokenAndSend = async () => {
       try {
         const fcmToken = await messaging().getToken();
-        console.log('FCM Token:', fcmToken);
+       
 
         await sendTokenToBackend(fcmToken, userId);
       } catch (err) {

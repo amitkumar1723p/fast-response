@@ -117,4 +117,16 @@
         } else {
             implementation jscFlavor
         }
+
+// ✅ Google Location (LocationCallback, LocationResult, requestLocationUpdates)
+    implementation "com.google.android.gms:play-services-location:21.2.0"
+
+    // ✅ Google Maps (MapView, GoogleMap, Marker, Polyline)
+    implementation "com.google.android.gms:play-services-maps:18.2.0"
+
+    // ✅ Polyline decode (PolyUtil)
+    implementation "com.google.maps.android:android-maps-utils:3.8.2"
+
+    // ✅ OkHttp (backend location send)
+    implementation "com.squareup.okhttp3:okhttp:4.12.0"
     }

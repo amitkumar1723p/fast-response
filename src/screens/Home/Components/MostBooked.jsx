@@ -84,7 +84,7 @@ export default function MostBookedSection() {
     isMostBooked: true,
   });
 
-      console.log(services ,"dataservices")
+    
   if (isLoading) {
     return (
       <View className="h-[300px] justify-center items-center">
