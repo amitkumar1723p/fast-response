@@ -33,8 +33,9 @@ export default function BookServiceScreen({ navigation, route }) {
   const [loadingTechs, setLoadingTechs] = useState(false);
   const [workId, setWorkId] = useState("")
 
-  const { latitude, longitude } = useSelector(
-    state => state.location.userLocation);
+const userLocation = useSelector(state => state?.location?.userLocation);
+const latitude = userLocation?.latitude || null;
+const longitude = userLocation?.longitude || null;
   const openProfessionalsSheet = async () => {
 
 
@@ -49,8 +50,8 @@ export default function BookServiceScreen({ navigation, route }) {
       // lat: 28.6315,   // Connaught Place, New Delhi
      // lng: 77.2167,   // Connaught Place, New Delhi
 
-         lat: latitude ,   // Connaught Place, New Delhi
-         lng: longitude, 
+         lat: latitude    ,   // Connaught Place, New Delhi
+         lng: longitude  , 
       // Connaught Place, New Delhi
 
       date: selectedDate,
@@ -64,7 +65,7 @@ export default function BookServiceScreen({ navigation, route }) {
         params: payload,
       });
 
-      console.log(res, "response matching technision")
+      
 
       if (res?.matchingTechnicians) {
             Alert.alert(res?.work?._id || "") 

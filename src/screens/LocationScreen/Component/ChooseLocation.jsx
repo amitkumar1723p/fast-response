@@ -31,8 +31,15 @@ const   ChooseLocation = () => {
       // 📍 Get current coordinates
       const location = await getCurrentLocation();
         
-      const latitude = location.latitude.toFixed(6);
-      const longitude = location.longitude.toFixed(6);
+      const latitude = location?.latitude?.toFixed(6);
+      const longitude = location?.longitude?.toFixed(6);
+
+       
+       if(!location){
+          setLoading(false);
+    //goHome();
+    return
+       }
 
       // 🏠 Get address
       const addressData = await getAddressFromCoords(latitude, longitude);
@@ -48,7 +55,7 @@ const   ChooseLocation = () => {
       goHome();
     } catch (error) {
         console.log(error ,"error")
-       goHome(); // safety fallback
+       // goHome(); // safety fallback
     } finally {
       setLoading(false);
     }

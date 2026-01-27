@@ -8,11 +8,11 @@ export const getAddressFromCoords = async (lat, lng) => {
     const data = await res.json();
 
     const result = data.results[0];
-    const components = result.address_components;
+    const components = result?.address_components || "";
 
     // helper function
     const getComponent = (type) =>
-        components.find(c => c.types.includes(type))?.long_name || "";
+        components?.find(c => c?.types?.includes(type))?.long_name || "";
 
     return {
         plot: getComponent("premise") || getComponent("street_number"),

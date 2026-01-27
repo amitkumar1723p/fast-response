@@ -6,7 +6,7 @@ import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 
 import HomeScreen from "../screens/Home/HomeScreen";
 import Categories from "../screens/Categories/Categories";
-import Tracking from "../screens/Tracking/Tracking";
+import Tracking from "../screens/Tracking/Tracking.jsx";
 import Trending from "../screens/Trending/Trending";
 import More from "../screens/More/More";
 
