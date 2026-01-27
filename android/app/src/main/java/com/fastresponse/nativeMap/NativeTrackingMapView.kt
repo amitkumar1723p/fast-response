@@ -6,6 +6,12 @@ import android.widget.FrameLayout
 import com.google.android.gms.maps.*
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.model.*
+import okhttp3.OkHttpClient
+import kotlin.concurrent.thread
+import okhttp3.Request
+import org.json.JSONObject
+import com.google.maps.android.PolyUtil
+
 
 class NativeTrackingMapView(context: Context) : FrameLayout(context), OnMapReadyCallback {
     private var pendingTech: LatLng? = null
@@ -13,13 +19,21 @@ class NativeTrackingMapView(context: Context) : FrameLayout(context), OnMapReady
     private var pendingPolyline: List<LatLng>? = null
     private var mapView: MapView = MapView(context)
     private var googleMap: GoogleMap? = null
-  private var cameraFittedOnce = false
+    private var cameraFittedOnce = false
 
     private var technicianMarker: Marker? = null
     private var clientMarker: Marker? = null
 
     private var polyline: Polyline? = null
+    private var followTechnician = false
 
+    private val httpClient = OkHttpClient()
+    private var googleApiKey: String? = null
+    private var lastRouteFetchAt = 0L
+    private var lastPolylineEncoded: String? = null
+
+    private var lastTechnicianForRoute: LatLng? = null
+    private var lastTechPos: LatLng? = null
     init {
         addView(mapView)
         mapView.onCreate(null)
@@ -40,23 +54,18 @@ class NativeTrackingMapView(context: Context) : FrameLayout(context), OnMapReady
         pendingPolyline?.let { setPolyline(it) }
     }
 
+    private fun fitBothMarkersOnce() {
+        val map = googleMap ?: return
+        val tech = technicianMarker?.position ?: return
+        val cli = clientMarker?.position ?: return
 
-private fun fitBothMarkersOnce() {
-    val map = googleMap ?: return
-    val tech = technicianMarker?.position ?: return
-    val cli = clientMarker?.position ?: return
+        if (cameraFittedOnce) return
 
-    if (cameraFittedOnce) return
+        val bounds = LatLngBounds.Builder().include(tech).include(cli).build()
 
-    val bounds = LatLngBounds.Builder()
-        .include(tech)
-        .include(cli)
-        .build()
-
-    map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 180))
-    cameraFittedOnce = true
-}
-
+        map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 180))
+        cameraFittedOnce = true
+    }
 
     // ✅ Client location
     fun setClientLocation(lat: Double, lng: Double) {
@@ -80,7 +89,9 @@ private fun fitBothMarkersOnce() {
         } else {
             clientMarker?.position = pos
         }
-fitBothMarkersOnce()
+        if (!followTechnician) {
+            fitBothMarkersOnce()
+        }
     }
 
     // ✅ Technician location (smooth move)
@@ -95,8 +106,23 @@ fitBothMarkersOnce()
         } else {
             animateMarker(technicianMarker!!, newPos)
         }
-fitBothMarkersOnce()
-         
+
+        // ✅ Save last technician position
+        lastTechPos = newPos
+        // ✅ Fullscreen mode → always follow technician close zoom
+        if (followTechnician) {
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(newPos, 17f))
+        } else {
+            // ✅ Box map mode → only first time fit both markers
+            fitBothMarkersOnce()
+        }
+
+val clientPos = pendingClient
+if (clientPos != null) {
+    fetchAndUpdateRoute(LatLng(lat, lng), clientPos)
+}
+
+
     }
 
     // ✅ Polyline draw
@@ -148,6 +174,82 @@ fitBothMarkersOnce()
         map.animateCamera(CameraUpdateFactory.newLatLngBounds(bounds, 150))
     }
 
+    fun setFollowTechnician(value: Boolean) {
+        followTechnician = value
+    }
+
+
+private fun fetchAndUpdateRoute(tech: LatLng, client: LatLng) {
+    val key = googleApiKey ?: return
+
+    val now = System.currentTimeMillis()
+
+    // ✅ throttle (Google API ko spam mat karo)
+    if (now - lastRouteFetchAt < 6000) return
+    lastRouteFetchAt = now
+
+    // ✅ agar tech bahut small move hua hai → route mat nikaalo
+    lastTechnicianForRoute?.let { last ->
+        val moved = distanceMeters(last, tech)
+        if (moved < 10) return
+    }
+    lastTechnicianForRoute = tech
+
+    val url =
+        "https://maps.googleapis.com/maps/api/directions/json" +
+                "?origin=${tech.latitude},${tech.longitude}" +
+                "&destination=${client.latitude},${client.longitude}" +
+                "&mode=driving" +
+                "&key=$key"
+
+    thread {
+        try {
+            val request = Request.Builder().url(url).build()
+            val response = httpClient.newCall(request).execute()
+            val body = response.body?.string() ?: return@thread
+
+            val json = JSONObject(body)
+            val status = json.optString("status")
+
+            if (status != "OK") return@thread
+
+            val routes = json.optJSONArray("routes") ?: return@thread
+            if (routes.length() == 0) return@thread
+
+            val polyEncoded =
+                routes.getJSONObject(0)
+                    .getJSONObject("overview_polyline")
+                    .getString("points")
+
+            // ✅ same polyline again → redraw mat karo
+            if (polyEncoded == lastPolylineEncoded) return@thread
+            lastPolylineEncoded = polyEncoded
+
+            val points = PolyUtil.decode(polyEncoded)
+
+            post {
+                setPolyline(points) // ✅ tumhara existing polyline draw function
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
+}
+
+private fun distanceMeters(a: LatLng, b: LatLng): Float {
+    val res = FloatArray(1)
+    android.location.Location.distanceBetween(
+        a.latitude, a.longitude,
+        b.latitude, b.longitude,
+        res
+    )
+    return res[0]
+}
+
+
+    fun setGoogleApiKey(key: String?) {
+        googleApiKey = key
+    }
     // 🔥 Lifecycle bind (important)
     fun onResume() = mapView.onResume()
     fun onPause() = mapView.onPause()

@@ -6,7 +6,7 @@ import { removeAuth } from '../../utils/authStorage';
 
 const baseQuery = fetchBaseQuery({
   // baseUrl: 'https://fastresponse.onrender.com',
-  baseUrl: 'https://31734e50765e.ngrok-free.app',
+  baseUrl: 'https://86fe028970fb.ngrok-free.app',
   prepareHeaders: async headers => {
     const token = await getToken();
   
@@ -32,7 +32,7 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
   }
 
    // if token expire logout user manually  ---end
-     console.log(result  ,"result")
+      
   return result;
 };
 

@@ -245,6 +245,7 @@ export default function BookingDetailsScreen({ route }) {
         client={client}
         polyline={polyline}
         height={320}
+        followTechnician={false}
       />
 
       {/* ETA / Distance */}

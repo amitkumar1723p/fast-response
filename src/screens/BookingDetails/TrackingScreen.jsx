@@ -22,17 +22,17 @@ import { useFocusEffect, useRoute } from '@react-navigation/native';
 const TrackingScreen = () => {
   const sheetRef = useRef(null);
   useFocusEffect(
-  useCallback(() => {
-    // screen focus hone par sheet open
-    sheetRef.current?.open();
+    useCallback(() => {
+      // screen focus hone par sheet open
+      sheetRef.current?.open();
 
-    return () => {
-      // 🔥 screen leave hone par sheet close
-      sheetRef.current?.close();
-    };
-  }, [])
-);
-     const route = useRoute()
+      return () => {
+        // 🔥 screen leave hone par sheet close
+        sheetRef.current?.close();
+      };
+    }, [])
+  );
+  const route = useRoute()
 
 
   const { width } = Dimensions.get('window');
@@ -41,8 +41,9 @@ const TrackingScreen = () => {
   const MIN_PADDING = isTablet ? 200 : 150;
   const BASE_HEIGHT = 590;
   const [sheetPadding, setSheetPadding] = useState(MIN_PADDING);
- const { workId } = route.params;
-  
+  const { workId, technicianId } = route.params;
+    console.log(route ,"route")
+
   return (
     <>
       <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
@@ -54,7 +55,7 @@ const TrackingScreen = () => {
 
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
-            paddingBottom: sheetPadding  , // 🔥 VERY IMPORTANT
+            paddingBottom: sheetPadding, // 🔥 VERY IMPORTANT
           }}
         >
 
@@ -90,7 +91,7 @@ const TrackingScreen = () => {
           setSheetPadding(dynamicPadding);
         }}
       >
-        <TrackingFooterContent  workId ={workId}/>
+        <TrackingFooterContent workId={workId} technicianId ={technicianId} />
       </CommonBottomSheet>
 
     </>

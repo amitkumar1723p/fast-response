@@ -8,7 +8,7 @@ const BookingCard = ({ item  ,numColumns}) => {
   const status = getStatusStyle(item.status);
   const firstLetter = item.serviceType?.charAt(0) ?? 'F';
   return (
-
+  
     
     // <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
     <View
@@ -97,10 +97,12 @@ const BookingCard = ({ item  ,numColumns}) => {
           />
         </View>
       </View>
-      
+       
+         { console.log(item)}
       {/* 🔹 CTA */}
       <TouchableOpacity className="bg-blue-600 py-3 rounded-xl mt-4" onPress={()=>{
-      navigate('booking-details' ,{workId :item.id })
+      navigate('booking-details' ,{workId :item.id  , technicianId : item?.assignedTechnician?.technicianId
+} )
       }}>
         <Text className="text-white font-heading text-center">
           Explore Service  →

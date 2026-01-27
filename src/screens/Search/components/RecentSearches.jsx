@@ -170,7 +170,7 @@
 
     //         const handlePress = () => {
     //             onPress(item);
-    //             console.log(item ,query ,"item and querruy")
+    //           
 
     //             if(item == query){
                     

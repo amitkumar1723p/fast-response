@@ -15,8 +15,6 @@ import { useSelector } from 'react-redux';
 
 const MyBookingsScreen = () => {
   const { data, isLoading, isFetching, isError } = useMyBookingQuery();
-
-      
   const works = data?.works ?? [];
 
   /** 🔹 Track first API load */

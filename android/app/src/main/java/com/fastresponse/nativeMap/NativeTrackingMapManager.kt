@@ -24,11 +24,9 @@ class NativeTrackingMapManager : SimpleViewManager<NativeTrackingMapView>() {
         // wait lat too
     }
 
-    @ReactProp(name = "clientLat")
-    fun setClientLat(view: NativeTrackingMapView, lat: Double) {}
+    @ReactProp(name = "clientLat") fun setClientLat(view: NativeTrackingMapView, lat: Double) {}
 
-    @ReactProp(name = "clientLng")
-    fun setClientLng(view: NativeTrackingMapView, lng: Double) {}
+    @ReactProp(name = "clientLng") fun setClientLng(view: NativeTrackingMapView, lng: Double) {}
 
     // ✅ Better: pass both together as JSON string
     @ReactProp(name = "technician")
@@ -63,16 +61,24 @@ class NativeTrackingMapManager : SimpleViewManager<NativeTrackingMapView>() {
         } catch (e: Exception) {}
     }
 
-override fun onAfterUpdateTransaction(view: NativeTrackingMapView) {
-    super.onAfterUpdateTransaction(view)
-    view.onResume()
+    @ReactProp(name = "followTechnician")
+    fun setFollowTechnician(view: NativeTrackingMapView, follow: Boolean) {
+        view.setFollowTechnician(follow)
+    }
+
+    @ReactProp(name = "googleApiKey")
+fun setGoogleApiKey(view: NativeTrackingMapView, key: String?) {
+    view.setGoogleApiKey(key)
 }
 
-override fun onDropViewInstance(view: NativeTrackingMapView) {
-    super.onDropViewInstance(view)
-   view.onPause()
-    view.onDestroy()
-}
+    override fun onAfterUpdateTransaction(view: NativeTrackingMapView) {
+        super.onAfterUpdateTransaction(view)
+        view.onResume()
+    }
 
-
+    override fun onDropViewInstance(view: NativeTrackingMapView) {
+        super.onDropViewInstance(view)
+        view.onPause()
+        view.onDestroy()
+    }
 }
