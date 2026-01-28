@@ -1,17 +1,17 @@
-package com.fastresponse.location
+    package com.fastresponse.location
 
-import com.facebook.react.ReactPackage
-import com.facebook.react.bridge.NativeModule
-import com.facebook.react.bridge.ReactApplicationContext
-import com.facebook.react.uimanager.ViewManager
+    import com.facebook.react.ReactPackage
+    import com.facebook.react.bridge.NativeModule
+    import com.facebook.react.bridge.ReactApplicationContext
+    import com.facebook.react.uimanager.ViewManager
 
-class GpsPackage : ReactPackage {
+    class GpsPackage : ReactPackage {
 
-    override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> {
-        return listOf(GpsModule(reactContext))
+        override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> {
+            return listOf(GpsModule(reactContext))
+        }
+
+        override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> {
+            return emptyList()
+        }
     }
-
-    override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> {
-        return emptyList()
-    }
-}

@@ -77,60 +77,105 @@
 // };
 
 
-import Geolocation from '@react-native-community/geolocation';
-import { requestLocationPermission } from './permissions';
-import { ensureGpsEnabled } from './gpsService';
+// import Geolocation from '@react-native-community/geolocation';
+// import { requestLocationPermission } from './permissions';
+// import { ensureGpsEnabled } from './gpsService';
 
-export const getExactLocation = async () => {
+// export const getExactLocation = async () => {
 
-  // 1️⃣ Permission
+//   // 1️⃣ Permission
+//   const hasPermission = await requestLocationPermission();
+//   if (!hasPermission) throw new Error("Permission denied");
+
+//   // 2️⃣ GPS ON
+//   await ensureGpsEnabled();
+
+//   return new Promise((resolve, reject) => {
+//     let bestLocation = null;
+//     let watchId = null;
+
+//     watchId = Geolocation.watchPosition(
+//       position => {
+//         const { latitude, longitude, accuracy } = position.coords;
+
+//         console.log("📡 accuracy:", accuracy);
+
+//         // ✅ Save best location
+//         if (!bestLocation || accuracy < bestLocation.accuracy) {
+//           bestLocation = { latitude, longitude, accuracy };
+//         }
+
+//         // 🎯 Condition: accuracy less than 20 meters (exact)
+//         if (accuracy <= 20) {
+//           Geolocation.clearWatch(watchId);
+//           resolve(bestLocation);
+//         }
+//       },
+//       error => {
+//         Geolocation.clearWatch(watchId);
+//         reject(error);
+//       },
+//       {
+//         enableHighAccuracy: true,
+//         distanceFilter: 0,
+//         interval: 1000,
+//         fastestInterval: 500,
+//       }
+//     );
+
+//     // ⏱️ fallback timeout (UrbanClap logic)
+//     setTimeout(() => {
+//       if (bestLocation) {
+//         Geolocation.clearWatch(watchId);
+//         resolve(bestLocation);
+//       } else {
+//         reject(new Error("Location not found"));
+//       }
+//     }, 20000); // 20 sec
+//   });
+// };
+
+
+import { NativeModules } from "react-native";
+import { requestLocationPermission } from "./permissions";
+
+const { GpsModule, CustomLocationModule } = NativeModules;
+
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+
+export const getCurrentLocation = async () => {
+
+  // =========================
+  // 1️⃣ Permission check
+  // =========================
   const hasPermission = await requestLocationPermission();
-  if (!hasPermission) throw new Error("Permission denied");
+  if (!hasPermission) throw new Error("Location permission denied");
 
-  // 2️⃣ GPS ON
-  await ensureGpsEnabled();
+  // =========================
+  // 2️⃣ GPS ensure ON
+  // =========================
+  let gpsEnabled = await GpsModule.isGpsEnabled();
 
-  return new Promise((resolve, reject) => {
-    let bestLocation = null;
-    let watchId = null;
+  if (!gpsEnabled) {
+    await GpsModule.enableGps();
+  }
 
-    watchId = Geolocation.watchPosition(
-      position => {
-        const { latitude, longitude, accuracy } = position.coords;
+  // bhai: wait max 6 sec for GPS ON
+  let wait = 6;
+  while (wait--) {
+    gpsEnabled = await GpsModule.isGpsEnabled();
+    if (gpsEnabled) break;
+    await sleep(1000);
+  }
 
-        console.log("📡 accuracy:", accuracy);
+  if (!gpsEnabled) {
+    throw new Error("GPS not enabled by user");
+  }
 
-        // ✅ Save best location
-        if (!bestLocation || accuracy < bestLocation.accuracy) {
-          bestLocation = { latitude, longitude, accuracy };
-        }
+  // =========================
+  // 3️⃣ Call PRO native module 🎯
+  // =========================
+  const location = await CustomLocationModule.getCurrentLocation();
 
-        // 🎯 Condition: accuracy less than 20 meters (exact)
-        if (accuracy <= 20) {
-          Geolocation.clearWatch(watchId);
-          resolve(bestLocation);
-        }
-      },
-      error => {
-        Geolocation.clearWatch(watchId);
-        reject(error);
-      },
-      {
-        enableHighAccuracy: true,
-        distanceFilter: 0,
-        interval: 1000,
-        fastestInterval: 500,
-      }
-    );
-
-    // ⏱️ fallback timeout (UrbanClap logic)
-    setTimeout(() => {
-      if (bestLocation) {
-        Geolocation.clearWatch(watchId);
-        resolve(bestLocation);
-      } else {
-        reject(new Error("Location not found"));
-      }
-    }, 20000); // 20 sec
-  });
+  return location; // { latitude, longitude, accuracy }
 };
