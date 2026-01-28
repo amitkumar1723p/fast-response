@@ -1,4 +1,5 @@
-import { Platform } from 'react-native';
+ 
+import {  Platform, Alert, Linking } from "react-native";
 import {
     check,
     request,
@@ -27,7 +28,14 @@ export const requestLocationPermission = async () => {
                 return requestResult === RESULTS.GRANTED;
 
             case RESULTS.BLOCKED:
-                console.log('Permission blocked, open settings');
+                 Alert.alert(
+        "Permission Blocked",
+        "Please enable location permission from Settings",
+        [
+            { text: "Cancel", style: "cancel" },
+            { text: "Open Settings", onPress: Linking.openSettings() },
+        ]
+    );
                 return false;
 
             default:

@@ -1,19 +1,27 @@
 import {
   View,
   Text,
-  Pressable,
   Image,
   Dimensions,
   TouchableOpacity,
+  NativeModules, Button
 } from 'react-native';
 import React, { useState } from 'react';
 
-const { width } = Dimensions.get('window');
 
 const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
+
+
+   
+  const { width } = Dimensions.get('window');
+
+
+  
   return (
     <View className="flex-1 items-center px-6">
       <View className="h-10" />
+
+      
       <Image
         source={require('../assets/onboarding-1.png')}
         resizeMode="contain"
@@ -48,14 +56,12 @@ const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
         <TouchableOpacity
           style={{ width: width * 0.9 }}
           onPress={onNext}
-          className={` border ${
-            isActiveBtn ? 'bg-blue-600 ' : 'border-blue-600 '
-          } py-4 rounded-full items-center mb-4`}
+          className={` border ${isActiveBtn ? 'bg-blue-600 ' : 'border-blue-600 '
+            } py-4 rounded-full items-center mb-4`}
         >
           <Text
-            className={` ${
-              isActiveBtn ? 'text-white ' : 'text-blue-600'
-            } text-[15px] font-body`}
+            className={` ${isActiveBtn ? 'text-white ' : 'text-blue-600'
+              } text-[15px] font-body`}
           >
             Next
           </Text>
@@ -64,17 +70,15 @@ const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
         {/* Skip */}
         <TouchableOpacity
           onPress={onFinish}
-          className={`border ${
-            isActiveBtn ? 'border-blue-600' : 'bg-blue-600'
-          } py-4 rounded-full items-center mb-4`}
+          className={`border ${isActiveBtn ? 'border-blue-600' : 'bg-blue-600'
+            } py-4 rounded-full items-center mb-4`}
           style={{ width: width * 0.9 }}
         >
           <Text
-            className={`${
-              isActiveBtn ? 'text-blue-600' : '  text-white'
-            } text-[15px] font-body`}
+            className={`${isActiveBtn ? 'text-blue-600' : '  text-white'
+              } text-[15px] font-body`}
           >
-            Skip{}
+            Skip{ }
           </Text>
         </TouchableOpacity>
       </View>

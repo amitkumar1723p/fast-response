@@ -1,16 +1,15 @@
 
 
- import Geolocation from "react-native-geolocation-service";
+// import Geolocation from '@react-native-community/geolocation';
 // import { requestLocationPermission } from './permissions';
-// import { Alert, Linking } from "react-native";
 
 // export const getCurrentLocation = async () => {
 //     const hasPermission = await requestLocationPermission();
 
 //     if (!hasPermission) {
-//               Alert.alert('Location permission denied')
 //         throw new Error('Location permission denied');
 //     }
+    
 
 //     return new Promise((resolve, reject) => {
 //         Geolocation.getCurrentPosition(
@@ -21,71 +20,117 @@
 //                     accuracy: position.coords.accuracy,
 //                 });
 //             },
-//             (err) => {
-//                 // ❌ GPS / location services OFF
-//                 if (err.code === 2) {
-//                     Alert.alert(
-//                         "Location Disabled",
-//                         "Please enable Location Services to share live location",
-//                         [
-//                             { text: "Cancel", style: "cancel" },
-//                             { text: "Enable", onPress: () => Linking.openSettings() },
-//                         ]
-//                     );
-//                 }
-//                 reject(err);
+//             error => {
+//                 console.log('Location error code:', error.code);
+//                 console.log('Location error message:', error.message);
+//                 reject(error);
 //             },
 //             {
-//                 enableHighAccuracy: true,
-//                 timeout: 15000,
-//                 maximumAge: 2000,
+//                 enableHighAccuracy: true,   // ✅ IMPORTANT
+//                 timeout: 30000,              // ✅ increase
+//                 maximumAge: 20000,
 //             }
 //         );
 //     });
 // };
- import { requestLocationPermission } from './permissions';
- import { Alert, Linking } from "react-native";
-export const getCurrentLocation = async () => {
-  const hasPermission = await requestLocationPermission();
 
-  if (!hasPermission) {
-    Alert.alert(
-      "Permission Required",
-      "Please allow location permission to continue"
-    );
-    return null; // ⛔ STOP HERE
-  }
+
+  // new code enable js   gps popup 
+  
+
+// import Geolocation from '@react-native-community/geolocation';
+// import { requestLocationPermission } from './permissions';
+// import { ensureGpsEnabled } from './gpsService';
+
+// export const getCurrentLocation = async () => {
+
+//   // 1️⃣ Permission check
+//   const hasPermission = await requestLocationPermission();
+//   if (!hasPermission) {
+//     throw new Error("Location permission denied");
+//   }
+
+//   // 2️⃣ Ensure GPS is ON ✅
+//   await ensureGpsEnabled();
+
+//   // 3️⃣ Fetch location 🎯
+//   return new Promise((resolve, reject) => {
+//     Geolocation.getCurrentPosition(
+//       position => {
+//         resolve({
+//           latitude: position.coords.latitude,
+//           longitude: position.coords.longitude,
+//           accuracy: position.coords.accuracy,
+//         });
+//       },
+//       error => {
+//         console.log("LOCATION ERROR 👉", error);
+//         reject(error);
+//       },
+//       {
+//         enableHighAccuracy: false,
+//         timeout: 60000,
+//         maximumAge: 0,
+//       }
+//     );
+//   });
+// };
+
+
+import Geolocation from '@react-native-community/geolocation';
+import { requestLocationPermission } from './permissions';
+import { ensureGpsEnabled } from './gpsService';
+
+export const getExactLocation = async () => {
+
+  // 1️⃣ Permission
+  const hasPermission = await requestLocationPermission();
+  if (!hasPermission) throw new Error("Permission denied");
+
+  // 2️⃣ GPS ON
+  await ensureGpsEnabled();
 
   return new Promise((resolve, reject) => {
-    Geolocation.getCurrentPosition(
+    let bestLocation = null;
+    let watchId = null;
+
+    watchId = Geolocation.watchPosition(
       position => {
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: position.coords.accuracy,
-        });
+        const { latitude, longitude, accuracy } = position.coords;
+
+        console.log("📡 accuracy:", accuracy);
+
+        // ✅ Save best location
+        if (!bestLocation || accuracy < bestLocation.accuracy) {
+          bestLocation = { latitude, longitude, accuracy };
+        }
+
+        // 🎯 Condition: accuracy less than 20 meters (exact)
+        if (accuracy <= 20) {
+          Geolocation.clearWatch(watchId);
+          resolve(bestLocation);
+        }
       },
       error => {
-        // 📍 GPS OFF
-        if (error.code === 2) {
-          Alert.alert(
-            "Location Disabled",
-            "Please enable Location Services",
-            [
-              { text: "Cancel", style: "cancel" },
-              { text: "Enable", onPress: () => Linking.openSettings() },
-            ]
-          );
-        }
+        Geolocation.clearWatch(watchId);
         reject(error);
       },
       {
         enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 2000,
+        distanceFilter: 0,
+        interval: 1000,
+        fastestInterval: 500,
       }
     );
+
+    // ⏱️ fallback timeout (UrbanClap logic)
+    setTimeout(() => {
+      if (bestLocation) {
+        Geolocation.clearWatch(watchId);
+        resolve(bestLocation);
+      } else {
+        reject(new Error("Location not found"));
+      }
+    }, 20000); // 20 sec
   });
 };
-
-

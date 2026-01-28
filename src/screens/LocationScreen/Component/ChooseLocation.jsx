@@ -16,7 +16,7 @@ import { getAddressFromCoords } from "../../../services/geocoding";
 import { useDispatch } from "react-redux";
 import { setUserLocation } from "../../../redux/slices/locationSlice";
 
-const   ChooseLocation = () => {
+const ChooseLocation = () => {
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch();
 
@@ -25,25 +25,25 @@ const   ChooseLocation = () => {
   };
 
   const fetchLocation = async () => {
-    try {
+    try { 
       setLoading(true);
-
+   console.log('locaton - fetch start .....')
       // 📍 Get current coordinates
       const location = await getCurrentLocation();
-        
+  console.log( location ,' get locaton - fetch start  .....')
       const latitude = location?.latitude?.toFixed(6);
       const longitude = location?.longitude?.toFixed(6);
 
-       
-       if(!location){
-          setLoading(false);
-    //goHome();
-    return
-       }
+
+      if (!location) {
+        setLoading(false);
+        goHome();
+        return
+      }
 
       // 🏠 Get address
       const addressData = await getAddressFromCoords(latitude, longitude);
-  
+
       dispatch(
         setUserLocation({
           latitude,
@@ -54,8 +54,8 @@ const   ChooseLocation = () => {
 
       goHome();
     } catch (error) {
-        console.log(error ,"error")
-       // goHome(); // safety fallback
+      console.log(error, "error")
+      goHome(); // safety fallback
     } finally {
       setLoading(false);
     }
@@ -95,7 +95,7 @@ const   ChooseLocation = () => {
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={fetchLocation}
-            disabled={loading}
+          disabled={loading}
           >
             <LinearGradient
               colors={["#4F8DFF", "#2F6FFF"]}
@@ -114,7 +114,7 @@ const   ChooseLocation = () => {
             style={styles.secondaryButton}
             activeOpacity={0.85}
             disabled={loading}
-            // onPress={() => navigate("ManualLocation")}
+          // onPress={() => navigate("ManualLocation")}
           >
             <Text style={styles.secondaryText}>My location manually</Text>
           </TouchableOpacity>

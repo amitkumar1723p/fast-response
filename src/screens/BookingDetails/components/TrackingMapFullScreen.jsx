@@ -255,7 +255,7 @@ import { useGetTrackingQuery } from "../../../redux/api/Booking";
 
 import io from "socket.io-client";
 
-const BASE_URL = "https://86fe028970fb.ngrok-free.app";
+const BASE_URL = "https://a4ff481eb69b.ngrok-free.app";
 
 export default function TrackingMapFullScreen({ navigation }) {
   const route = useRoute();

@@ -1,4 +1,4 @@
-import { View, FlatList, TouchableOpacity } from 'react-native';
+import { View, FlatList, TouchableOpacity ,NativeModules, Button } from 'react-native';
 import TopSearchBar from '../Home/Components/TopSearchBar';
 import CategorySection from '../Home/Components/CategorySection';
 import BannerSection from '../Home/Components/BannerSection';
@@ -43,11 +43,18 @@ useEffect(() => {
 
   return () => clearTimeout(timer);
 }, []);
-   ///  open notification permission    -- start
+   
+ 
+
+  
 
   return (
     <View className="bg-[#F9FAFB] flex-1">
       <Header /> 
+
+
+
+      
    <TouchableOpacity title ="Test Notification" />
       <TopSearchBar />
       <FlatList
@@ -72,6 +79,7 @@ useEffect(() => {
         windowSize={5}
         removeClippedSubviews={false}
       />
+       
     </View>
   );
 };
