@@ -4,30 +4,43 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.facebook.react.bridge.*
 import com.google.android.gms.location.*
 
 class CustomLocationModule(private val reactContext: ReactApplicationContext) :
-    ReactContextBaseJavaModule(reactContext) {
+        ReactContextBaseJavaModule(reactContext) {
+
+    companion object {
+        private const val TAG = "CustomLocation"
+    }
 
     private val fusedClient = LocationServices.getFusedLocationProviderClient(reactContext)
 
     override fun getName(): String = "CustomLocationModule"
 
-    // 🎯 PRO CONFIG (Uber / UrbanClap style)
-    private val ACCURACY_THRESHOLD = 20f      // bhai: 20m = exact location
-    private val MAX_WAIT_TIME = 5000L         // bhai: max 5 sec wait
-    private val MAX_SAMPLES = 5               // bhai: max 5 samples
-    private val MAX_RETRY = 2                 // bhai: retry 2 times only
+    // ============================
+    // ⚙️ CONFIG (UrbanClap tuned)
+    // ============================
+
+    private val ACCURACY_THRESHOLD = 50f // meters
+    private val MAX_WAIT_TIME = 12000L // 12 sec
+    private val MAX_RETRY = 0
+
+    // ============================
+    // 🧠 Internal state
+    // ============================
 
     private var bestLocation: WritableMap? = null
     private var locationCallback: LocationCallback? = null
-    private var sampleCount = 0
-    private var retryCount = 0
     private var isResolved = false
 
     private var timeoutHandler: Handler? = null
     private var timeoutRunnable: Runnable? = null
+
+    // ============================
+    // 📍 MAIN ENTRY
+    // ============================
 
     @SuppressLint("MissingPermission")
     @ReactMethod
@@ -35,132 +48,177 @@ class CustomLocationModule(private val reactContext: ReactApplicationContext) :
 
         val activity: Activity? = reactContext.currentActivity
         if (activity == null) {
+            Log.e(TAG, "❌ Activity is NULL")
             promise.reject("ACTIVITY_NULL", "Activity not found")
             return
         }
 
-        // 🔄 Reset state every call (bhai important)
+        Log.d(TAG, "📍 getCurrentLocation called")
+
+        // reset state
         bestLocation = null
-        sampleCount = 0
-        retryCount = 0
         isResolved = false
 
         // ============================
-        // ⚡ STEP 1: FAST lastLocation (only if fresh)
+        // ⚡ STEP 1: LAST LOCATION
         // ============================
-        fusedClient.lastLocation.addOnSuccessListener { lastLoc ->
 
-            if (lastLoc != null) {
-                val age = System.currentTimeMillis() - lastLoc.time
+        fusedClient.lastLocation
+                .addOnSuccessListener { lastLoc ->
+                    if (lastLoc != null) {
 
-                // bhai: ignore old location (>10 sec)
-                if (age < 10000) {
-                    val map = Arguments.createMap()
-                    map.putDouble("latitude", lastLoc.latitude)
-                    map.putDouble("longitude", lastLoc.longitude)
-                    map.putDouble("accuracy", lastLoc.accuracy.toDouble())
+                        val age = System.currentTimeMillis() - lastLoc.time
+                        Log.d(
+                                TAG,
+                                "⚡ LastLocation -> lat=${lastLoc.latitude}, lng=${lastLoc.longitude}, " +
+                                        "acc=${lastLoc.accuracy}, age=${age}ms"
+                        )
 
-                    bestLocation = map
+                        // val map = Arguments.createMap()
+                        // map.putDouble("latitude", lastLoc.latitude)
+                        // map.putDouble("longitude", lastLoc.longitude)
+                        // map.putDouble("accuracy", lastLoc.accuracy.toDouble())
+
+                        // bestLocation = map
+
+                        // 🚀 FAST PATH
+                        // if (lastLoc.accuracy <= ACCURACY_THRESHOLD) {
+                        //     Log.d(TAG, "🚀 LastLocation accurate enough, resolving immediately")
+                        //     promise.resolve(map)
+                        //     return@addOnSuccessListener
+                        // }
+
+                        // ✅ accept ONLY fresh + accurate location
+                        if (age < 15_000 && lastLoc.accuracy <= ACCURACY_THRESHOLD) {
+
+                            val map = Arguments.createMap()
+                            map.putDouble("latitude", lastLoc.latitude)
+                            map.putDouble("longitude", lastLoc.longitude)
+                            map.putDouble("accuracy", lastLoc.accuracy.toDouble())
+
+                            bestLocation = map
+                            isResolved = true
+                              stopUpdates() // 🔥 ADD THIS LINE (future-safe)
+                            Log.d(TAG, "🚀 Fresh + accurate lastLocation accepted")
+                            promise.resolve(map)
+                            return@addOnSuccessListener
+                        }
+
+                        Log.d(TAG, "⚠️ LastLocation ignored (old or inaccurate)")
+                    } else {
+                        Log.d(TAG, "⚠️ LastLocation is NULL")
+                    }
+
+                    // ============================
+                    // 🔥 STEP 2: GPS UPDATES
+                    // ============================
+
+                    startGpsUpdates(activity, promise)
                 }
-            }
-
-            // 🔥 Start high accuracy GPS updates
-            startHighAccuracyUpdates(activity, promise)
-        }
+                .addOnFailureListener {
+                    Log.e(TAG, "❌ Failed to get lastLocation: ${it.message}")
+                    startGpsUpdates(activity, promise)
+                }
     }
 
+    // ============================
+    // 📡 GPS Updates
+    // ============================
+
     @SuppressLint("MissingPermission")
-    private fun startHighAccuracyUpdates(activity: Activity, promise: Promise) {
+    private fun startGpsUpdates(activity: Activity, promise: Promise) {
+        // 🔥 IMPORTANT: clear any old timeout
+        timeoutHandler?.removeCallbacksAndMessages(null)
+        Log.d(TAG, "📡 Starting GPS updates")
 
-        val request = LocationRequest.Builder(
-            Priority.PRIORITY_HIGH_ACCURACY,
-            1000 // bhai: every 1 sec
-        )
-            .setMinUpdateDistanceMeters(0f)
-            .build()
+        val request =
+                LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000)
+                        .setMinUpdateDistanceMeters(0f)
+                        .setWaitForAccurateLocation(true)
+                        .build()
 
-        locationCallback = object : LocationCallback() {
+        locationCallback =
+                object : LocationCallback() {
 
-            override fun onLocationResult(result: LocationResult) {
-                if (isResolved) return // bhai: avoid multiple resolve
+                    override fun onLocationResult(result: LocationResult) {
+                        if (isResolved) return
 
-                val loc = result.lastLocation ?: return
-                sampleCount++
+                        val loc = result.lastLocation ?: return
+                        val accuracy = loc.accuracy
 
-                val accuracy = loc.accuracy
+                        Log.d(
+                                TAG,
+                                "📡 GPS update -> lat=${loc.latitude}, lng=${loc.longitude}, acc=$accuracy"
+                        )
 
-                val map = Arguments.createMap()
-                map.putDouble("latitude", loc.latitude)
-                map.putDouble("longitude", loc.longitude)
-                map.putDouble("accuracy", accuracy.toDouble())
+                        val map = Arguments.createMap()
+                        map.putDouble("latitude", loc.latitude)
+                        map.putDouble("longitude", loc.longitude)
+                        map.putDouble("accuracy", accuracy.toDouble())
 
-                // 🧠 bhai: choose best accuracy
-                if (bestLocation == null ||
-                    accuracy < bestLocation!!.getDouble("accuracy").toFloat()
-                ) {
-                    bestLocation = map
+                        if (bestLocation == null ||
+                                        accuracy < bestLocation!!.getDouble("accuracy").toFloat()
+                        ) {
+                            bestLocation = map
+                            Log.d(TAG, "✅ Best location updated (acc=$accuracy)")
+                        }
+
+                        // 🎯 ACCURATE ENOUGH
+                        if (accuracy <= ACCURACY_THRESHOLD) {
+                            Log.d(TAG, "🎯 Accuracy threshold met, resolving")
+                            resolve(promise)
+                        }
+                    }
                 }
 
-                // 🎯 Exact location found
-                if (accuracy <= ACCURACY_THRESHOLD) {
-                    resolveLocation(promise)
-                    return
-                }
+        fusedClient.requestLocationUpdates(request, locationCallback!!, activity.mainLooper)
 
-                // 🔁 Max samples reached
-                if (sampleCount >= MAX_SAMPLES) {
-                    stopUpdates()
-                    smartRetry(activity, promise)
-                }
-            }
-        }
+        // ============================
+        // ⏱️ TIMEOUT
+        // ============================
 
-        fusedClient.requestLocationUpdates(
-            request,
-            locationCallback!!,
-            activity.mainLooper
-        )
-
-        // ⏱️ Timeout fallback
         timeoutHandler = Handler(Looper.getMainLooper())
         timeoutRunnable = Runnable {
             if (!isResolved) {
-                stopUpdates()
-                smartRetry(activity, promise)
+                Log.w(TAG, "⏱️ Timeout hit, resolving best available location")
+                resolve(promise)
             }
         }
+
         timeoutHandler?.postDelayed(timeoutRunnable!!, MAX_WAIT_TIME)
     }
 
-    // 🔁 Retry logic (limited)
-    private fun smartRetry(activity: Activity, promise: Promise) {
-        if (retryCount < MAX_RETRY) {
-            retryCount++
-            sampleCount = 0
-            startHighAccuracyUpdates(activity, promise)
-        } else {
-            resolveLocation(promise)
-        }
-    }
+    // ============================
+    // 🎯 FINAL RESOLVE
+    // ============================
 
-    // 🎯 Final resolve logic
-    private fun resolveLocation(promise: Promise) {
+    private fun resolve(promise: Promise) {
         if (isResolved) return
         isResolved = true
 
         stopUpdates()
-        timeoutHandler?.removeCallbacks(timeoutRunnable!!)
+        timeoutRunnable?.let { timeoutHandler?.removeCallbacks(it) }
 
         if (bestLocation != null) {
+            Log.d(TAG, "✅ Location resolved successfully")
             promise.resolve(bestLocation)
         } else {
-            promise.reject("LOCATION_FAILED", "Unable to get accurate location")
+            Log.e(TAG, "❌ No location found, returning dummy")
+            val map = Arguments.createMap()
+            map.putDouble("latitude", 0.0)
+            map.putDouble("longitude", 0.0)
+            map.putDouble("accuracy", 9999.0)
+            promise.resolve(map)
         }
     }
 
-    // 🔋 Stop GPS updates (battery save)
+    // ============================
+    // 🔋 STOP UPDATES
+    // ============================
+
     private fun stopUpdates() {
         if (locationCallback != null) {
+            Log.d(TAG, "🔋 Stopping GPS updates")
             fusedClient.removeLocationUpdates(locationCallback!!)
             locationCallback = null
         }
