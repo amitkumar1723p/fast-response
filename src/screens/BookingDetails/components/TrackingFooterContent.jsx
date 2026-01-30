@@ -1,12 +1,39 @@
- 
-import React from 'react';
+
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-  import { useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { navigate } from '../../../navigation/navigationService';
-const TrackingFooterContent = ({workId ,technicianId ,data}) => {
-      
+import { getSocket } from '../../../utils/socket';
+const TrackingFooterContent = ({ workId, technicianId, data }) => {
+
+const [DistanceTime ,setDistanceTime] = useState({})
+
+  useEffect(() => {
+    setDistanceTime({ etaMinutes: data?.eta, distance: data?.distance })
+  }, [data])
+
+
+  useEffect(() => {
+
+    const socket = getSocket();
+
+
+    socket.on("technician_eta_update", (payload) => {
+      setDistanceTime({
+        etaMinutes: payload?.eta,
+        distance: payload?.distance,
+      });
+    });
+
+    return () => {
+
+      socket.off("technician_eta_update");
+    };
+  }, []);
+
+
   const insets = useSafeAreaInsets(); // 👈 bottom safe area
   return (
     <View className="px-5"
@@ -15,7 +42,7 @@ const TrackingFooterContent = ({workId ,technicianId ,data}) => {
         paddingBottom: 12, // 🔥 SAFE AREA FIX
       }}
     >
-  {console.log(data ,"data")}
+      {console.log(data, "data")}
       {/* ETA + Distance */}
 
       <View className="flex-row items-center justify-between mb-4">
@@ -24,9 +51,12 @@ const TrackingFooterContent = ({workId ,technicianId ,data}) => {
             Estimated Arrival
           </Text>
           <Text className="font-heading text-2xl mt-1">
-          {data?.eta || ""}
+            {DistanceTime?.etaMinutes || "--"}
           </Text>
         </View>
+
+
+ 
 
         {/* Divider */}
         <View className="h-10 w-[1px] bg-gray-200" />
@@ -36,7 +66,7 @@ const TrackingFooterContent = ({workId ,technicianId ,data}) => {
             Distance
           </Text>
           <Text className="font-heading text-2xl mt-1 text-right">
-         {data?.distance || ""}
+            {DistanceTime?.distance  || "--"}
           </Text>
         </View>
       </View>
@@ -44,7 +74,7 @@ const TrackingFooterContent = ({workId ,technicianId ,data}) => {
       {/* CTA */}
       <TouchableOpacity
 
-  onPress={() => navigate("tracking-map-full", { workId ,technicianId })}
+        onPress={() => navigate("tracking-map-full", { workId, technicianId })}
         activeOpacity={0.85}
         className="bg-blue-600 py-4 rounded-2xl flex-row items-center justify-center gap-2"
       >
@@ -60,4 +90,3 @@ const TrackingFooterContent = ({workId ,technicianId ,data}) => {
 export default TrackingFooterContent;
 
 
- 

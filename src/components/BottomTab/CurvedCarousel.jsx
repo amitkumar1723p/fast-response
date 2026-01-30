@@ -35,7 +35,7 @@ export default function CurvedCarousel({ data = []  , setSelectedWork}) {
      console.log(data[activeIndex])
      setSelectedWork(data[activeIndex]);
   }
-}, [activeIndex ,data]);
+}, [activeIndex , data]);
 
   return (
     <View style={{ height: 180 }}>

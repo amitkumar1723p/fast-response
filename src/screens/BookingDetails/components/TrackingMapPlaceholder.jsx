@@ -17,7 +17,7 @@ const TrackingMapPlaceholder = () => {
   // ✅ RTK Query call
   const { data, isLoading, isError } = useGetTrackingQuery(workId, {
     skip: !workId,
-    pollingInterval: 15000, // ✅ 15 sec me refresh (optional)
+    // pollingInterval: 15000, // ✅ 15 sec me refresh (optional)
   });
 
 
@@ -98,50 +98,15 @@ const TrackingMapPlaceholder = () => {
 
   //     <View className="flex-1">
 
-  //   {/* 🗺️ MAP */}
-  //   {/* <View style={{ height: mapHeight }} className="rounded-2xl overflow-hidden">
-  //       <NativeTrackingMap
-  //         technician={technician}
-  //         client={client}
-  //         polyline={polyline}
-  //         height={mapHeight}
-  //       />
-  //     </View> */}
-  // <View style={{ height: mapHeight }} className="">
-  //     <NativeTrackingMap
-  //       technician={technician}
-  //       client={client}
-  //       polyline={polyline}
-  //       height={ mapHeight}
-  //     />
-  //    </View>
+  
 
 
-
-  //   {/* 🔥 UBER STYLE BOTTOM PANEL */}
-
-  // <View
-  //     style={{
+ 
 
 
 
 
-  //       backgroundColor: "white",
-  //       borderTopLeftRadius: 24,
-  //       borderTopRightRadius: 24,
-
-  //       shadowColor: "#000",
-  //       shadowOffset: { width: 0, height: -4 },
-  //       shadowOpacity: 0.15,
-  //       shadowRadius: 8,
-  //       elevation: 10,
-  //     }}
-  //   >
-  //     <TrackingFooterContent workId={workId} technicianId={technicianId} />
-  //   </View>
-  // </View>
-
-  //   );
+  
 };
 
 export default TrackingMapPlaceholder;
