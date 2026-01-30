@@ -4,8 +4,10 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import BookingInfoCard from './TrackingInfoCard';
+import { useRoute } from '@react-navigation/native';
 
 const TrackingHeader = () => {
+    
     return (
 
         <View className=' bg-white px-4 py-3 bg-white border-b border-gray-200'>

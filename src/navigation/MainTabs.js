@@ -11,7 +11,9 @@ import Trending from "../screens/Trending/Trending";
 import More from "../screens/More/More";
 
 import CustomTabBar from "../components/BottomTab/CustomTabBar";
-
+import ProfileScreen from "../screens/Profile/ProfileScreen.jsx";
+import TrackingMapFullScreen from "../screens/BookingDetails/components/TrackingMapFullScreen.jsx";
+ //TrackingMapFullScreen
 const Tab = createBottomTabNavigator();
 
 export default function MainTabs() {
@@ -24,7 +26,7 @@ export default function MainTabs() {
             <Tab.Screen name="Categories" component={Categories}   />
             <Tab.Screen name="Tracking" component={Tracking} />
             <Tab.Screen name="Trending" component={Trending} />
-            <Tab.Screen name="More" component={More} />
+            <Tab.Screen name="More" component={ProfileScreen}  />
         </Tab.Navigator>
     );
 }

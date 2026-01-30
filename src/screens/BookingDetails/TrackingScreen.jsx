@@ -21,6 +21,7 @@ import { Dimensions } from 'react-native';
 import { useFocusEffect, useRoute } from '@react-navigation/native';
 const TrackingScreen = () => {
   const sheetRef = useRef(null);
+  const scrollRef = useRef(null);
   useFocusEffect(
     useCallback(() => {
       // screen focus hone par sheet open
@@ -35,14 +36,15 @@ const TrackingScreen = () => {
   const route = useRoute()
 
 
+
   const { width } = Dimensions.get('window');
   const isTablet = width >= 768;
 
   const MIN_PADDING = isTablet ? 200 : 150;
   const BASE_HEIGHT = 590;
   const [sheetPadding, setSheetPadding] = useState(MIN_PADDING);
-  const { workId, technicianId } = route.params;
-    console.log(route ,"route")
+  const { workId, technicianId, bookingData } = route?.params;
+
 
   return (
     <>
@@ -51,11 +53,18 @@ const TrackingScreen = () => {
       <SafeAreaView edges={['top']} className="bg-[#2563EB]" />
       <SafeAreaView className="flex-1 bg-gray-100" edges={['left', 'right', 'bottom']}>
 
-        <ScrollView
 
+
+        <ScrollView
+          ref={scrollRef}
           showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => {
+            setTimeout(() => {
+              scrollRef.current?.scrollToEnd({ animated: true });
+            }, 900);
+          }}
           contentContainerStyle={{
-            paddingBottom: sheetPadding, // 🔥 VERY IMPORTANT
+            paddingBottom: 0,
           }}
         >
 
@@ -74,7 +83,7 @@ const TrackingScreen = () => {
 
       </SafeAreaView>
       {/* 🔥 COMMON BOTTOM SHEET */}
-      <CommonBottomSheet
+      {/* <CommonBottomSheet
         ref={sheetRef}
         snapPoints={['22%', '22%']}
         fixed={true}          // 🔥 hamesha open
@@ -92,7 +101,7 @@ const TrackingScreen = () => {
         }}
       >
         <TrackingFooterContent workId={workId} technicianId ={technicianId} />
-      </CommonBottomSheet>
+      </CommonBottomSheet> */}
 
     </>
   );

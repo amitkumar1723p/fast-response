@@ -54,7 +54,7 @@ export default function AppStack() {
         options={({ route }) => {
           const routeName = getFocusedRouteNameFromRoute(route) ?? 'HomeTab';
 
-          const hideHeaderTabs = ['HomeTab', 'Categories'];
+          const hideHeaderTabs = ['HomeTab', 'Categories' ,'More' ,'Tracking'];
 
           return {
             headerShown: !hideHeaderTabs.includes(routeName),

@@ -5,17 +5,17 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
   import { useNavigation } from '@react-navigation/native';
 import { navigate } from '../../../navigation/navigationService';
-const TrackingFooterContent = ({workId ,technicianId}) => {
-     console.log(workId ,"workId" ,technicianId ,"technicianId")
+const TrackingFooterContent = ({workId ,technicianId ,data}) => {
+      
   const insets = useSafeAreaInsets(); // 👈 bottom safe area
   return (
     <View className="px-5"
 
       style={{
-        paddingBottom: 16 + insets.bottom, // 🔥 SAFE AREA FIX
+        paddingBottom: 12, // 🔥 SAFE AREA FIX
       }}
     >
-
+  {console.log(data ,"data")}
       {/* ETA + Distance */}
 
       <View className="flex-row items-center justify-between mb-4">
@@ -24,7 +24,7 @@ const TrackingFooterContent = ({workId ,technicianId}) => {
             Estimated Arrival
           </Text>
           <Text className="font-heading text-2xl mt-1">
-            15 mins
+          {data?.eta || ""}
           </Text>
         </View>
 
@@ -36,7 +36,7 @@ const TrackingFooterContent = ({workId ,technicianId}) => {
             Distance
           </Text>
           <Text className="font-heading text-2xl mt-1 text-right">
-            2.5 km
+         {data?.distance || ""}
           </Text>
         </View>
       </View>

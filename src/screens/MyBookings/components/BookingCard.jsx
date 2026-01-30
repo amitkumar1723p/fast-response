@@ -98,10 +98,12 @@ const BookingCard = ({ item  ,numColumns}) => {
         </View>
       </View>
        
-         { console.log(item)}
+        
       {/* 🔹 CTA */}
       <TouchableOpacity className="bg-blue-600 py-3 rounded-xl mt-4" onPress={()=>{
       navigate('booking-details' ,{workId :item.id  , technicianId : item?.assignedTechnician?.technicianId
+} )
+      navigate('booking-details' ,{workId :item.id  , technicianId : item?.assignedTechnician?.technicianId ,bookingData :item
 } )
       }}>
         <Text className="text-white font-heading text-center">

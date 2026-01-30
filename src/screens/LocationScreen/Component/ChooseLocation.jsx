@@ -27,10 +27,10 @@ const ChooseLocation = () => {
   const fetchLocation = async () => {
     try { 
       setLoading(true);
-   console.log('locaton - fetch start .....')
+ 
       // 📍 Get current coordinates
       const location = await getCurrentLocation();
-  console.log( location ,' get locaton - fetch start  .....')
+  
       const latitude = location?.latitude?.toFixed(6);
       const longitude = location?.longitude?.toFixed(6);
 

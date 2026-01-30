@@ -255,11 +255,15 @@ import { useGetTrackingQuery } from "../../../redux/api/Booking";
 
 import io from "socket.io-client";
 
-const BASE_URL = "https://a4ff481eb69b.ngrok-free.app";
+const BASE_URL = "https://551677e6c35f.ngrok-free.app";
 
 export default function TrackingMapFullScreen({ navigation }) {
   const route = useRoute();
-  const { workId , technicianId } = route.params;
+  
+
+
+const workId = route?.params?.workId;
+const technicianId = route?.params?.technicianId;
   const insets = useSafeAreaInsets();
 
   // ✅ Live technician location
