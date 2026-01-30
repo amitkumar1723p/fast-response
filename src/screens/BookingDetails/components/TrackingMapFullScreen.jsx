@@ -252,6 +252,7 @@ import { useRoute } from "@react-navigation/native";
 
 import NativeTrackingMap from "../components/NativeTrackingMap";
 import { useGetTrackingQuery } from "../../../redux/api/Booking";
+import MapSkeleton from './MapSkeleton'
 
 import io from "socket.io-client";
 
@@ -271,9 +272,10 @@ const technicianId = route?.params?.technicianId  || MainScreenTechnicianId;
   const [liveTechnician, setLiveTechnician] = React.useState(null);
 
   // ✅ RTK query for initial data (polyline + ETA + distance)
-  const { data, isLoading } = useGetTrackingQuery(workId, {
+  const { data, isLoading ,isFetching  } = useGetTrackingQuery(workId, {
     skip: !workId,
     pollingInterval: 15000, // ✅ fallback refresh (optional)
+      refetchOnMountOrArgChange: true,
   });
  
   const technician = data?.technician?.coordinates || null;
@@ -286,7 +288,7 @@ const technicianId = route?.params?.technicianId  || MainScreenTechnicianId;
     }
   }, [technician]);
 
-
+ 
 
 // ✅ 2) Socket connect for realtime updates. -- working code  
 React.useEffect(() => {
@@ -332,7 +334,7 @@ socket.on("connect_error", (err) => {
   };
 }, [technicianId]);
 
-
+{console.log(isLoading ,"isLoading")}
 
   return (
     <>
@@ -367,7 +369,8 @@ socket.on("connect_error", (err) => {
 
         {/* ✅ Full Screen Map */}
         <View className="flex-1">
-          {!isLoading && (
+          {isLoading  || isFetching?
+            <MapSkeleton />:(
             <NativeTrackingMap
               technician={liveTechnician} // ✅ realtime marker movement
               client={client}
