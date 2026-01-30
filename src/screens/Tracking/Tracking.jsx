@@ -1,54 +1,65 @@
-import React from "react";
-import { View, StyleSheet, Text } from "react-native";
+import React, { useState } from "react";
+import { View, StyleSheet ,Text } from "react-native";
 import ArcCarousel from "../../components/BottomTab/ArcCarousel";
+import ArcBackground from '../../components/BottomTab/ArcBackground'
+import CurvedCarousel from '../../components/BottomTab/CurvedCarousel'
+ import CurvedSegment from "../../components/BottomTab/CurvedSegment";
 import TrackingMapFullScreen from "../BookingDetails/components/TrackingMapFullScreen";
-
+import { useMyBookingQuery } from "../../redux/api/bookingApi";
+import { ColorSpace } from "react-native-reanimated";
 const trackingSteps = [
-  { id: "1", title: "Assigned" },
-  { id: "2", title: "On Way" },
-  { id: "3", title: "Nearby" },
- { id: "3", title: "Nearby" },
- { id: "3", title: "Nearby" },
- { id: "3", title: "Nearby" },
- { id: "3", title: "Nearby" },
- { id: "3", title: "Nearby" },
-  //   { id: "5", title: "Started" },
 ];
 
+
 export default function Tracking() {
-  const [activeStep, setActiveStep] = React.useState(trackingSteps[0]);
-  return (
+  
+ const [selectedWork, setSelectedWork] = React.useState(null);
+const { data } = useMyBookingQuery();
 
-    <>
-     
-  <View style={{position:'relative'}}>
-
-  </View>
-
-      <TrackingMapFullScreen />
-      
-
-    
-       
-
-        <View style={{ paddingBottom: 20, height: 200     ,bottom:0}}>
-          <ArcCarousel data={trackingSteps}
-            onItemChange={setActiveStep} />
-        </View>
-      
+const works = data?.works ?? [];
+  console.log(data ,'data')
+const trackingSteps = React.useMemo(() => {
+  return works.map((item, index) => ({
+    id: item?.id || String(index),
+    title: item?.token,
+    workId: item?.id,
+    technicianId: item?.assignedTechnician?.technicianId, // backend se jo aa raha ho
+  }));
+}, [works ]);
 
  
+ 
 
-    </>
+  
+ 
+     console.log(selectedWork ,"selectedWork")
+    
+
+  return (
+
+    <> 
+      
+<TrackingMapFullScreen
+  MainScreenWorkId={selectedWork?.workId}
+    MainScreenTechnicianId={selectedWork?.technicianId}
+/>
+
+   
+  
+    
+   
+
+ 
+ 
+<CurvedCarousel  data={trackingSteps}  setSelectedWork ={setSelectedWork}/>
+
+
+
+
+     
+     
+     </>
   );
 }
 
-const styles = StyleSheet.create({
-  arcWrapper: {
-    position: "absolute",
-    bottom: 75, // 👈 bottom tab height
-    width: "100%",
-    height: 140,
-    pointerEvents: "box-none",
-  },
-});
+

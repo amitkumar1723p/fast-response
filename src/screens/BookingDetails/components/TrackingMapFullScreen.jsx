@@ -255,15 +255,16 @@ import { useGetTrackingQuery } from "../../../redux/api/Booking";
 
 import io from "socket.io-client";
 
-const BASE_URL = "https://551677e6c35f.ngrok-free.app";
+const BASE_URL = "https://85c8e0454dee.ngrok-free.app";
 
-export default function TrackingMapFullScreen({ navigation }) {
+export default function TrackingMapFullScreen({ navigation  , MainScreenWorkId ,
+MainScreenTechnicianId ,}) {
   const route = useRoute();
   
 
 
-const workId = route?.params?.workId;
-const technicianId = route?.params?.technicianId;
+const workId = route?.params?.workId || MainScreenWorkId;
+const technicianId = route?.params?.technicianId  || MainScreenTechnicianId;
   const insets = useSafeAreaInsets();
 
   // ✅ Live technician location
@@ -274,7 +275,7 @@ const technicianId = route?.params?.technicianId;
     skip: !workId,
     pollingInterval: 15000, // ✅ fallback refresh (optional)
   });
-  console.log("data " ,data)
+ 
   const technician = data?.technician?.coordinates || null;
   const client = data?.client?.coordinates || null;
   const polyline = data?.polyline || "";

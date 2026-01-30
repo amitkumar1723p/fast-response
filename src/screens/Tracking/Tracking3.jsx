@@ -34,6 +34,8 @@ const Tracking = () => {
       <ArcCarousel data={data} />
       {/* </ArcContainer> */}
 
+      
+
 
       {/* <View style={{ height: 220, backgroundColor: 'red' }} > */}
         {/* <ArcBackground /> */}
