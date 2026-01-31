@@ -1,6 +1,6 @@
 import { io } from "socket.io-client";
 
-const BASE_URL = "https://85c8e0454dee.ngrok-free.app";
+const BASE_URL = "https://16c948750831.ngrok-free.app";
 
 let socket = null;
 

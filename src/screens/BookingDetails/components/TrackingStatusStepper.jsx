@@ -1,31 +1,70 @@
- 
-// components/BookingStatusStepper.js
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { useRoute } from '@react-navigation/native';
+import { getSocket } from '../../../utils/socket';
 
+/**
+ * UI steps (fixed)
+ */
 const STEPS = [
-  { key: 'OPEN', icon: 'checkmark' },
-  { key: 'DISPATCH', icon: 'car' },
-  { key: 'IN PROGRESS', icon: 'ellipsis-horizontal' },
-  { key: 'CONFIRM', icon: 'checkmark-done' },
-  
+  { label: 'OPEN', icon: 'checkmark' },
+  { label: 'DISPATCH', icon: 'car' },
+  { label: 'IN PROGRESS', icon: 'ellipsis-horizontal' },
+  { label: 'CONFIRM', icon: 'checkmark-done' },
 ];
 
-// 👇 backend se aayega later
-const CURRENT_STEP_INDEX = 1; // 0=open, 1=dispatch
+/**
+ * Backend status order
+ * 👇 only statuses we want to show in UI
+ */
+const STEP_ORDER = [
+  'open',
+  'dispatch',
+  'inprogress',
+  'confirm',
+];
 
 const TrackingStatusStepper = () => {
+  const route = useRoute();
+  const { workId } = route.params || {};
+
+  // 👇 backend driven state
+  const [currentStatus, setCurrentStatus] = useState('open');
+  console.log(currentStatus ,"currentStatus")
+  /**
+   * 🔌 Socket: listen to backend status change
+   */
+  useEffect(() => {
+    if (!workId) return;
+
+    const socket = getSocket();
+
+    socket.on(`work_status_changed-${workId}`, (payload) => {
+       console.log('work_status_changed' , )
+      console.log('status payload:', payload);
+
+      if (payload?.status && STEP_ORDER.includes(payload.status)) {
+        setCurrentStatus(payload.status); // ✅ DIRECT backend value
+      }
+    });
+
+    return () => {
+      socket.off(`work_status_changed-${workId}`);
+    };
+  }, [workId]);
+
+  const currentIndex = STEP_ORDER.indexOf(currentStatus);
+
   return (
     <View className="bg-white rounded-2xl px-4 py-5 border border-gray-200">
       <View className="flex-row items-center">
         {STEPS.map((step, index) => {
-          const isCompleted = index < CURRENT_STEP_INDEX;
-          const isActive = index === CURRENT_STEP_INDEX;
+          const isCompleted = index < currentIndex;
+          const isActive = index === currentIndex;
 
           return (
-            <React.Fragment key={step.key}>
-              
+            <React.Fragment key={step.label}>
               {/* STEP */}
               <View className="items-center">
                 {/* CIRCLE */}
@@ -59,16 +98,16 @@ const TrackingStatusStepper = () => {
                     !isCompleted && !isActive && 'text-gray-400',
                   ].join(' ')}
                 >
-                  {step.key}
+                  {step.label}
                 </Text>
               </View>
 
-              {/* CONNECTOR */}
+              {/* CONNECTOR LINE */}
               {index !== STEPS.length - 1 && (
                 <View
                   className={[
                     'flex-1 h-[2px] mx-2',
-                    index < CURRENT_STEP_INDEX
+                    index < currentIndex
                       ? 'bg-green-400'
                       : 'bg-gray-200',
                   ].join(' ')}

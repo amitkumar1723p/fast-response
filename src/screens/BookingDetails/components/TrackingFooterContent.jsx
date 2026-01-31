@@ -8,7 +8,7 @@ import { navigate } from '../../../navigation/navigationService';
 import { getSocket } from '../../../utils/socket';
 const TrackingFooterContent = ({ workId, technicianId, data }) => {
 
-const [DistanceTime ,setDistanceTime] = useState({})
+  const [DistanceTime, setDistanceTime] = useState({})
 
   useEffect(() => {
     setDistanceTime({ etaMinutes: data?.eta, distance: data?.distance })
@@ -20,7 +20,9 @@ const [DistanceTime ,setDistanceTime] = useState({})
     const socket = getSocket();
 
 
-    socket.on("technician_eta_update", (payload) => {
+    socket.on(`technician_eta_update-${technicianId}`, (payload) => {
+
+
       setDistanceTime({
         etaMinutes: payload?.eta,
         distance: payload?.distance,
@@ -29,7 +31,7 @@ const [DistanceTime ,setDistanceTime] = useState({})
 
     return () => {
 
-      socket.off("technician_eta_update");
+      socket.off(`technician_eta_update-${technicianId}`);
     };
   }, []);
 
@@ -56,7 +58,7 @@ const [DistanceTime ,setDistanceTime] = useState({})
         </View>
 
 
- 
+
 
         {/* Divider */}
         <View className="h-10 w-[1px] bg-gray-200" />
@@ -66,7 +68,7 @@ const [DistanceTime ,setDistanceTime] = useState({})
             Distance
           </Text>
           <Text className="font-heading text-2xl mt-1 text-right">
-            {DistanceTime?.distance  || "--"}
+            {DistanceTime?.distance || "--"}
           </Text>
         </View>
       </View>

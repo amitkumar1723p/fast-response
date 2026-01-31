@@ -1,14 +1,15 @@
 import { useRoute } from "@react-navigation/native";
-import React from "react";
+import React, { useEffect } from "react";
 import { View, Text, useWindowDimensions } from "react-native";
 
 import NativeTrackingMap from "../components/NativeTrackingMap";
 import { useGetTrackingQuery } from "../../../redux/api/Booking";
 import TrackingFooterContent from "./TrackingFooterContent";
+import { getSocket } from "../../../utils/socket";
 
 const TrackingMapPlaceholder = () => {
   const route = useRoute();
-  const { workId, technicianId } = route.params;
+  const { workId, technicianId } = route.params || {};
   const { height, width } = useWindowDimensions();
   const isLandscape = width > height;
 
@@ -20,6 +21,40 @@ const TrackingMapPlaceholder = () => {
     // pollingInterval: 15000, // ✅ 15 sec me refresh (optional)
   });
 
+
+
+
+  // ✅ backend response se data
+  const technician = data?.technician?.coordinates || null;
+  const client = data?.client?.coordinates || null;
+  const polyline = data?.polyline || "";
+  const [liveTechnician, setLiveTechnician] = React.useState(null);
+
+  useEffect(() => {
+    const socket = getSocket();
+    const eventName = `track-${technicianId}`;
+
+    socket.on(eventName, (payload) => {
+      if (payload?.lat && payload?.lng) {
+        setLiveTechnician({
+          lat: payload.lat,
+          lng: payload.lng,
+        });
+
+      }
+    });
+    return () => {
+      socket.off(eventName);
+    };
+  }, [technicianId])
+
+
+  // ✅ 1) Initial technician set (first time map load)
+  React.useEffect(() => {
+    if (technician) {
+      setLiveTechnician(technician);
+    }
+  }, [technician]);
 
   if (isLoading) {
     return (
@@ -37,11 +72,8 @@ const TrackingMapPlaceholder = () => {
       </View>
     );
   }
+ 
 
-  // ✅ backend response se data
-  const technician = data?.technician?.coordinates || null;
-  const client = data?.client?.coordinates || null;
-  const polyline = data?.polyline || "";
 
   return (
     <View className="flex-1">
@@ -49,7 +81,7 @@ const TrackingMapPlaceholder = () => {
       {/* 🗺️ MAP */}
       <View style={{ height: mapHeight }}  >
         <NativeTrackingMap
-          technician={technician}
+          technician={liveTechnician}
           client={client}
           polyline={polyline}
           height={mapHeight}
@@ -59,7 +91,7 @@ const TrackingMapPlaceholder = () => {
       {/* 🔥 FAKE BOTTOM SHEET (Uber style UI) */}
       <View
         style={{
-          paddingTop:40,
+          paddingTop: 40,
           marginLeft: -16,   // 👈 overlap px-4
           marginRight: -16,
           backgroundColor: "white",
@@ -98,15 +130,15 @@ const TrackingMapPlaceholder = () => {
 
   //     <View className="flex-1">
 
-  
-
-
- 
 
 
 
 
-  
+
+
+
+
+
 };
 
 export default TrackingMapPlaceholder;

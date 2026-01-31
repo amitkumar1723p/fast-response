@@ -3,7 +3,7 @@
 
 
 import React, { useEffect, useState } from "react";
-import { View, TouchableOpacity, Text, StatusBar } from "react-native";
+import { View, TouchableOpacity, Text, StatusBar, Platform } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import { useRoute } from "@react-navigation/native";
@@ -41,7 +41,7 @@ const technicianId = route?.params?.technicianId  || MainScreenTechnicianId;
   const client = data?.client?.coordinates || null;
   const polyline = data?.polyline || "";
 
- console.log('amit')
+  
 
 
 const [DistanceTime ,setDistanceTime] = useState({})
@@ -62,17 +62,24 @@ const [DistanceTime ,setDistanceTime] = useState({})
 
   const socket = getSocket();
   const eventName = `track-${technicianId}`;
-
+  console.log(eventName ,"eventName")
   socket.on(eventName, (payload) => {
+     console.log(payload ,"payload lat")
     if (payload?.lat && payload?.lng) {
       setLiveTechnician({
         lat: payload.lat,
         lng: payload.lng,
+
       });
+
+
+
     }
   });
-
-  socket.on("technician_eta_update", (payload) => {
+  console.log(`technician_eta_update-${technicianId}` ,"`technician_eta_update-${technicianId}`")
+  socket.on(`technician_eta_update-${technicianId}`, (payload) => {
+    console.log(payload ,"payload latidsjdfsijdfsi")
+     
     setDistanceTime({
       etaMinutes: payload?.eta,
       distance: payload?.distance,
@@ -81,7 +88,7 @@ const [DistanceTime ,setDistanceTime] = useState({})
 
   return () => {
     socket.off(eventName);
-    socket.off("technician_eta_update");
+    socket.off(`technician_eta_update-${technicianId}`);
   };
 }, [technicianId]);
 
