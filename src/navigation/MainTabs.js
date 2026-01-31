@@ -12,8 +12,7 @@ import More from "../screens/More/More";
 
 import CustomTabBar from "../components/BottomTab/CustomTabBar";
 import ProfileScreen from "../screens/Profile/ProfileScreen.jsx";
-import TrackingMapFullScreen from "../screens/BookingDetails/components/TrackingMapFullScreen.jsx";
- //TrackingMapFullScreen
+
 const Tab = createBottomTabNavigator();
 
 export default function MainTabs() {

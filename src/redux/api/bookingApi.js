@@ -15,6 +15,12 @@ export const bookingApi = baseApi.injectEndpoints({
             keepUnusedDataFor: 60,
             refetchOnFocus: false,
         }),
+ 
+
+   // ✅ NEW: Tracking API (GET)
+    getSingleBooking: builder.query({
+      query: (workId) => `/api/client-work/${workId}`,
+    }),
 
 
     }),
@@ -22,6 +28,7 @@ export const bookingApi = baseApi.injectEndpoints({
 
 export const {
     useMyBookingQuery,
+    useGetSingleBookingQuery,
 } = bookingApi;
 
 

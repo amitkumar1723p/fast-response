@@ -5,6 +5,7 @@ import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import BookingInfoCard from './TrackingInfoCard';
 import { useRoute } from '@react-navigation/native';
+import { goBack } from '../../../navigation/navigationService';
 
 const TrackingHeader = () => {
     
@@ -15,7 +16,7 @@ const TrackingHeader = () => {
 
             <View className="flex-row items-center justify-between  mb-5">
                 
-                <TouchableOpacity>
+                <TouchableOpacity onPress={()=>{goBack()}}>
                     <MaterialIcons name="arrow-back-ios-new" size={22} />
                 </TouchableOpacity>
 

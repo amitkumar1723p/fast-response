@@ -82,26 +82,7 @@ const TrackingScreen = () => {
 
 
       </SafeAreaView>
-      {/* 🔥 COMMON BOTTOM SHEET */}
-      {/* <CommonBottomSheet
-        ref={sheetRef}
-        snapPoints={['22%', '22%']}
-        fixed={true}          // 🔥 hamesha open
-        showBackdrop={false}  // 🔥 NO black overlay
-
-        onSheetHeightChange={(height) => {
-          const delta = BASE_HEIGHT - height; // 🔥 inverse
-          const dynamicPadding = Math.max(
-            MIN_PADDING,
-            MIN_PADDING + delta
-          );
-
-
-          setSheetPadding(dynamicPadding);
-        }}
-      >
-        <TrackingFooterContent workId={workId} technicianId ={technicianId} />
-      </CommonBottomSheet> */}
+       
 
     </>
   );

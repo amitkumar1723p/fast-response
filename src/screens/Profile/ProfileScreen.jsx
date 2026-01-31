@@ -43,7 +43,7 @@ const ProfileScreen = () => {
 
         onAuthChanged(cb);
     }, []);
-    
+
 
 
 
@@ -125,9 +125,9 @@ const ProfileScreen = () => {
                         <View className="flex-row mt-4">
                             {/* My Bookings */}
                             <TouchableOpacity
-                             onPress={()=>{
-                                navigate('booking')
-                             }}
+                                onPress={() => {
+                                    navigate('booking')
+                                }}
                                 activeOpacity={0.8}
                                 className="flex-1 bg-white rounded-2xl py-5 px-4 mr-3"
                                 style={{
@@ -186,6 +186,9 @@ const ProfileScreen = () => {
                             <ProfileItem
                                 icon="information-circle-outline"
                                 label="About Us"
+                                onPress={()=>{
+                                    navigate('about-screen')
+                                }}
                             />
                             <ProfileItem
                                 icon="notifications-outline"
@@ -224,8 +227,8 @@ const ProfileScreen = () => {
                 <EditProfileSheet
                     user={user}
                     onSave={(updatedUser) => {
-                         
-                      
+
+
                         sheetRef.current?.close();
                     }}
                 />
@@ -238,9 +241,9 @@ const ProfileScreen = () => {
 /* =====================================================
    Reusable Row Item Component
    ===================================================== */
-const ProfileItem = ({ icon, label, showArrow }) => {
+const ProfileItem = ({ icon, label, showArrow, onPress }) => {
     return (
-        <TouchableOpacity className="flex-row items-center justify-between px-4 py-4 border-b border-gray-100">
+        <TouchableOpacity onPress={onPress} className="flex-row items-center justify-between px-4 py-4 border-b border-gray-100">
             <View className="flex-row items-center">
                 <Ionicons name={icon} size={20} color="#374151" />
                 <Text className="ml-3 font-body text-gray-800 text-sm">

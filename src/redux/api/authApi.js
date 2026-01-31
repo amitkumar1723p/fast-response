@@ -15,7 +15,6 @@
 
 
 
-
       verifyOtp: builder.mutation({
         query: body => ({
           url: '/phone/verifyotp',

@@ -13,6 +13,7 @@ import TrackingScreen from '../screens/BookingDetails/TrackingScreen'
 import TrackingMapFullScreen from '../screens/BookingDetails/components/TrackingMapFullScreen.jsx'
 import BookServiceScreen from '../screens/BookingServices/BookServiceScreen';
 import ConfirmBookingScreen from '../screens/BookingServices/ConfirmBookingScreen.jsx';
+import AboutUsScreen from '../screens/About/About.jsx';
 const Stack = createNativeStackNavigator();
 
 export default function AppStack() {
@@ -75,10 +76,16 @@ export default function AppStack() {
         options={{ headerBackVisible: false, headerShown: false }}
       />
 
+ 
+      <Stack.Screen
+        name="about-screen"
+        component={AboutUsScreen}
+        options={{ headerBackVisible: false, headerShown: false }}
+      />
       <Stack.Screen
         name="booking-details"
         component={TrackingScreen}
-        options={{ headerBackVisible: false, headerShown: false }}
+       options={{ headerBackVisible: false, headerShown: false }}
       />
       
       <Stack.Screen

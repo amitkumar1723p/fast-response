@@ -31,7 +31,7 @@ const TrackingStatusStepper = () => {
 
   // 👇 backend driven state
   const [currentStatus, setCurrentStatus] = useState('open');
-  console.log(currentStatus ,"currentStatus")
+ 
   /**
    * 🔌 Socket: listen to backend status change
    */
@@ -41,8 +41,7 @@ const TrackingStatusStepper = () => {
     const socket = getSocket();
 
     socket.on(`work_status_changed-${workId}`, (payload) => {
-       console.log('work_status_changed' , )
-      console.log('status payload:', payload);
+  
 
       if (payload?.status && STEP_ORDER.includes(payload.status)) {
         setCurrentStatus(payload.status); // ✅ DIRECT backend value

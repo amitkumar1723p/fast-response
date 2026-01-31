@@ -16,7 +16,6 @@ export default function Tracking() {
   const { data } = useMyBookingQuery();
 
   const works = data?.works ?? [];
-  console.log(data, 'data')
   const trackingSteps = React.useMemo(() => {
     return works.map((item, index) => ({
       id: item?.id || String(index),
@@ -28,7 +27,7 @@ export default function Tracking() {
 
 
 
- 
+
 
 
 

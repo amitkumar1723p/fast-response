@@ -33,10 +33,13 @@ const technicianId = route?.params?.technicianId  || MainScreenTechnicianId;
   // ✅ RTK query for initial data (polyline + ETA + distance)
   const { data, isLoading ,isFetching  } = useGetTrackingQuery(workId, {
     skip: !workId,
-    // pollingInterval: 15000, // ✅ fallback refresh (optional)
+    pollingInterval: 150,
+
+    // ✅ fallback refresh (optional)
       refetchOnMountOrArgChange: true,
   });
  
+  
   const technician = data?.technician?.coordinates || null;
   const client = data?.client?.coordinates || null;
   const polyline = data?.polyline || "";
@@ -62,9 +65,9 @@ const [DistanceTime ,setDistanceTime] = useState({})
 
   const socket = getSocket();
   const eventName = `track-${technicianId}`;
-  console.log(eventName ,"eventName")
+ 
   socket.on(eventName, (payload) => {
-     console.log(payload ,"payload lat")
+      
     if (payload?.lat && payload?.lng) {
       setLiveTechnician({
         lat: payload.lat,
@@ -76,7 +79,7 @@ const [DistanceTime ,setDistanceTime] = useState({})
 
     }
   });
-  console.log(`technician_eta_update-${technicianId}` ,"`technician_eta_update-${technicianId}`")
+ 
   socket.on(`technician_eta_update-${technicianId}`, (payload) => {
     console.log(payload ,"payload latidsjdfsijdfsi")
      

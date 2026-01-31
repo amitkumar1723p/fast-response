@@ -4,31 +4,31 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { getStatusStyle } from '../utils/bookingHelpers';
 import { navigate } from '../../../navigation/navigationService';
 
-const BookingCard = ({ item  ,numColumns}) => {
+const BookingCard = ({ item, numColumns }) => {
   const status = getStatusStyle(item.status);
   const firstLetter = item.serviceType?.charAt(0) ?? 'F';
   return (
-  
-    
+
+
     // <View className="bg-white rounded-2xl p-4 mb-4 shadow-sm">
     <View
-  className="bg-white rounded-2xl p-4 mb-4 "
-  style={{
-     width: numColumns > 1 ? '98%' : '100%', // 👈 COLUMN GAP SAFE
-    borderWidth: 1,
-    borderColor: '#E5E7EB', // light gray border (same as image)
-    // shadowColor: '#000',    // iOS shadow
-    // shadowOffset: { width: 0, height: 2 },
-    // shadowOpacity: 0.09,
-    // shadowRadius: 6,
-    // elevation: 1,           // Android shadow
-  }}
->
-      
+      className="bg-white rounded-2xl p-4 mb-4 "
+      style={{
+        width: numColumns > 1 ? '98%' : '100%', // 👈 COLUMN GAP SAFE
+        borderWidth: 1,
+        borderColor: '#E5E7EB', // light gray border (same as image)
+        // shadowColor: '#000',    // iOS shadow
+        // shadowOffset: { width: 0, height: 2 },
+        // shadowOpacity: 0.09,
+        // shadowRadius: 6,
+        // elevation: 1,           // Android shadow
+      }}
+    >
+
       {/* 🔹 Top Row */}
       <View className="flex-row justify-between items-start">
         <View className="flex-row items-center gap-3">
-          
+
           {/* Blue Icon Box */}
           <View className="h-10 w-10 rounded-xl bg-blue-600 items-center justify-center">
             <Text className="text-white font-heading text-lg">
@@ -97,14 +97,16 @@ const BookingCard = ({ item  ,numColumns}) => {
           />
         </View>
       </View>
-       
-        
+
+
       {/* 🔹 CTA */}
-      <TouchableOpacity className="bg-blue-600 py-3 rounded-xl mt-4" onPress={()=>{
-      navigate('booking-details' ,{workId :item.id  , technicianId : item?.assignedTechnician?.technicianId
-} )
-      navigate('booking-details' ,{workId :item.id  , technicianId : item?.assignedTechnician?.technicianId ,bookingData :item
-} )
+      <TouchableOpacity className="bg-blue-600 py-3 rounded-xl mt-4" onPress={() => {
+        // navigate('booking-details', {
+        //   workId: item.id, technicianId: item?.assignedTechnician?.technicianId
+        // })
+        navigate('booking-details', {
+          workId: item.id, technicianId: item?.assignedTechnician?.technicianId, bookingData: item
+        })
       }}>
         <Text className="text-white font-heading text-center">
           Explore Service  →

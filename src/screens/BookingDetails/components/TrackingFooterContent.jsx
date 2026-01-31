@@ -44,7 +44,7 @@ const TrackingFooterContent = ({ workId, technicianId, data }) => {
         paddingBottom: 12, // 🔥 SAFE AREA FIX
       }}
     >
-      {console.log(data, "data")}
+       
       {/* ETA + Distance */}
 
       <View className="flex-row items-center justify-between mb-4">
