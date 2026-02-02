@@ -33,7 +33,7 @@ const technicianId = route?.params?.technicianId  || MainScreenTechnicianId;
   // ✅ RTK query for initial data (polyline + ETA + distance)
   const { data, isLoading ,isFetching  } = useGetTrackingQuery(workId, {
     skip: !workId,
-    pollingInterval: 150,
+     
 
     // ✅ fallback refresh (optional)
       refetchOnMountOrArgChange: true,

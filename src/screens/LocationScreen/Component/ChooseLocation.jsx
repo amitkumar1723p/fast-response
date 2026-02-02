@@ -1,202 +1,202 @@
-import { navigate, replace } from "../../../navigation/navigationService";
-import React, { useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  StatusBar,
-  TouchableOpacity,
-  ActivityIndicator,
-  ScrollView,
-} from "react-native";
-import LinearGradient from "react-native-linear-gradient";
-import { getCurrentLocation } from "../../../services/locationService";
-import { getAddressFromCoords } from "../../../services/geocoding";
-import { useDispatch } from "react-redux";
-import { setUserLocation } from "../../../redux/slices/locationSlice";
+  import { navigate, replace } from "../../../navigation/navigationService";
+  import React, { useState } from "react";
+  import {
+    View,
+    Text,
+    StyleSheet,
+    Image,
+    StatusBar,
+    TouchableOpacity,
+    ActivityIndicator,
+    ScrollView,
+  } from "react-native";
+  import LinearGradient from "react-native-linear-gradient";
+  import { getCurrentLocation } from "../../../services/locationService";
+  import { getAddressFromCoords } from "../../../services/geocoding";
+  import { useDispatch } from "react-redux";
+  import { setUserLocation } from "../../../redux/slices/locationSlice";
 
-const ChooseLocation = () => {
-  const [loading, setLoading] = useState(false);
-  const dispatch = useDispatch();
+  const ChooseLocation = () => {
+    const [loading, setLoading] = useState(false);
+    const dispatch = useDispatch();
 
-  const goHome = () => {
-    replace("MainTabs");
-  };
+    const goHome = () => {
+      replace("MainTabs");
+    };
 
-  const fetchLocation = async () => {
-    try { 
-      setLoading(true);
- 
-      // 📍 Get current coordinates
-      const location = await getCurrentLocation();
+    const fetchLocation = async () => {
+      try { 
+        setLoading(true);
   
-      const latitude = location?.latitude?.toFixed(6);
-      const longitude = location?.longitude?.toFixed(6);
+        // 📍 Get current coordinates
+        const location = await getCurrentLocation();
+    
+        const latitude = location?.latitude?.toFixed(6);
+        const longitude = location?.longitude?.toFixed(6);
 
 
-      if (!location) {
-        setLoading(false);
+        if (!location) {
+          setLoading(false);
+          goHome();
+          return
+        }
+
+        // 🏠 Get address
+        const addressData = await getAddressFromCoords(latitude, longitude);
+
+        dispatch(
+          setUserLocation({
+            latitude,
+            longitude,
+            address: addressData.fullAddress,
+          })
+        );
+
         goHome();
-        return
+      } catch (error) {
+        console.log(error, "error")
+        goHome(); // safety fallback
+      } finally {
+        setLoading(false);
       }
+    };
 
-      // 🏠 Get address
-      const addressData = await getAddressFromCoords(latitude, longitude);
+    return (
+      <LinearGradient
+        colors={["#A7C8FF", "#EEF5FF", "#FFFFFF"]}
+        style={{ flex: 1 }}
+      >
+        <StatusBar barStyle="dark-content" backgroundColor="#A7C8FF" />
 
-      dispatch(
-        setUserLocation({
-          latitude,
-          longitude,
-          address: addressData.fullAddress,
-        })
-      );
+        <ScrollView
+          contentContainerStyle={styles.container}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* SKIP */}
+          <TouchableOpacity onPress={goHome} style={styles.skipBtn}>
+            <Text style={styles.skipText}>Skip</Text>
+          </TouchableOpacity>
 
-      goHome();
-    } catch (error) {
-      console.log(error, "error")
-      goHome(); // safety fallback
-    } finally {
-      setLoading(false);
-    }
+          <Image
+            source={require("../assets/LocationSelector.png")}
+            style={styles.image}
+            resizeMode="contain"
+          />
+
+          <Text style={styles.title}>Choose Your Service Location</Text>
+
+          <Text style={styles.subtitle}>
+            Verified technicians near you—track in real time and book now for fast,
+            reliable service.
+          </Text>
+
+          <View style={styles.buttonWrapper}>
+            {/* PRIMARY */}
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={fetchLocation}
+            disabled={loading}
+            >
+              <LinearGradient
+                colors={["#4F8DFF", "#2F6FFF"]}
+                style={[styles.primaryButton, loading && { opacity: 0.7 }]}
+              >
+                {loading ? (
+                  <ActivityIndicator color="#fff" />
+                ) : (
+                  <Text style={styles.primaryText}>Current Location</Text>
+                )}
+              </LinearGradient>
+            </TouchableOpacity>
+
+            {/* SECONDARY */}
+            <TouchableOpacity
+              style={styles.secondaryButton}
+              activeOpacity={0.85}
+              disabled={loading}
+            // onPress={() => navigate("ManualLocation")}
+            >
+              <Text style={styles.secondaryText}>My location manually</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </LinearGradient>
+    );
   };
 
-  return (
-    <LinearGradient
-      colors={["#A7C8FF", "#EEF5FF", "#FFFFFF"]}
-      style={{ flex: 1 }}
-    >
-      <StatusBar barStyle="dark-content" backgroundColor="#A7C8FF" />
+  export default ChooseLocation;
+  const styles = StyleSheet.create({
+    container: {
+      flexGrow: 1,
+      alignItems: "center",
+      paddingHorizontal: 24,
+      paddingBottom: 40,
+    },
 
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* SKIP */}
-        <TouchableOpacity onPress={goHome} style={styles.skipBtn}>
-          <Text style={styles.skipText}>Skip</Text>
-        </TouchableOpacity>
+    skipBtn: {
+      alignSelf: "flex-end",
+      marginTop: 45,
+    },
 
-        <Image
-          source={require("../assets/LocationSelector.png")}
-          style={styles.image}
-          resizeMode="contain"
-        />
+    skipText: {
+      color: "#2F6FFF",
+      fontSize: 14,
+      fontWeight: "600",
+    },
 
-        <Text style={styles.title}>Choose Your Service Location</Text>
+    image: {
+      width: "100%",
+      height: 260,
+      marginTop: 60,
+      marginBottom: 40,
+    },
 
-        <Text style={styles.subtitle}>
-          Verified technicians near you—track in real time and book now for fast,
-          reliable service.
-        </Text>
+    title: {
+      fontSize: 18,
+      fontWeight: "500",
+      marginBottom: 8,
+    },
 
-        <View style={styles.buttonWrapper}>
-          {/* PRIMARY */}
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={fetchLocation}
-          disabled={loading}
-          >
-            <LinearGradient
-              colors={["#4F8DFF", "#2F6FFF"]}
-              style={[styles.primaryButton, loading && { opacity: 0.7 }]}
-            >
-              {loading ? (
-                <ActivityIndicator color="#fff" />
-              ) : (
-                <Text style={styles.primaryText}>Current Location</Text>
-              )}
-            </LinearGradient>
-          </TouchableOpacity>
+    subtitle: {
+      fontSize: 14,
+      color: "#475467",
+      textAlign: "center",
+      lineHeight: 18,
+      marginBottom: 100,
+      maxWidth: "98%",
+    },
 
-          {/* SECONDARY */}
-          <TouchableOpacity
-            style={styles.secondaryButton}
-            activeOpacity={0.85}
-            disabled={loading}
-          // onPress={() => navigate("ManualLocation")}
-          >
-            <Text style={styles.secondaryText}>My location manually</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </LinearGradient>
-  );
-};
+    buttonWrapper: {
+      width: "100%",
+      gap: 16,
+    },
 
-export default ChooseLocation;
-const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    alignItems: "center",
-    paddingHorizontal: 24,
-    paddingBottom: 40,
-  },
+    primaryButton: {
+      height: 56,
+      borderRadius: 28,
+      alignItems: "center",
+      justifyContent: "center",
+    },
 
-  skipBtn: {
-    alignSelf: "flex-end",
-    marginTop: 45,
-  },
+    primaryText: {
+      color: "#FFFFFF",
+      fontSize: 16,
+      fontWeight: "600",
+    },
 
-  skipText: {
-    color: "#2F6FFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
+    secondaryButton: {
+      height: 56,
+      borderRadius: 28,
+      borderWidth: 2,
+      borderColor: "#2F6FFF",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#FFFFFF",
+    },
 
-  image: {
-    width: "100%",
-    height: 260,
-    marginTop: 60,
-    marginBottom: 40,
-  },
-
-  title: {
-    fontSize: 18,
-    fontWeight: "500",
-    marginBottom: 8,
-  },
-
-  subtitle: {
-    fontSize: 14,
-    color: "#475467",
-    textAlign: "center",
-    lineHeight: 18,
-    marginBottom: 100,
-    maxWidth: "98%",
-  },
-
-  buttonWrapper: {
-    width: "100%",
-    gap: 16,
-  },
-
-  primaryButton: {
-    height: 56,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-
-  primaryText: {
-    color: "#FFFFFF",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-
-  secondaryButton: {
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: "#2F6FFF",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFF",
-  },
-
-  secondaryText: {
-    color: "#2F6FFF",
-    fontSize: 16,
-    fontWeight: "600",
-  },
-});
+    secondaryText: {
+      color: "#2F6FFF",
+      fontSize: 16,
+      fontWeight: "600",
+    },
+  });

@@ -10,11 +10,13 @@ export default function DrawerNavigator() {
         <Drawer.Navigator
             drawerPosition="right"
             drawerContent={(props) => <CustomDrawer {...props} />}
-            screenOptions={{
-                headerShown: false,
-                drawerType: "front",
-                overlayColor: "rgba(0,0,0,0.3)",
-            }}
+             screenOptions={{
+    headerShown: false,
+    drawerType: "front",
+    overlayColor: "rgba(0,0,0,0.3)",
+    swipeEnabled: false,      // ❌ swipe se open nahi
+    gestureEnabled: false,   // ❌ back / gesture se bhi nahi
+  }}
         >
             <Drawer.Screen name="AppStack" component={AppStack} />
         </Drawer.Navigator>

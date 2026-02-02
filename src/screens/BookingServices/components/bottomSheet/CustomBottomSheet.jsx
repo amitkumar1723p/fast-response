@@ -1,4 +1,3 @@
-
 import {
   View,
   Text,
@@ -8,8 +7,10 @@ import {
   ScrollView,
   TouchableWithoutFeedback,
   Dimensions,
-  Keyboard, Platform, KeyboardAvoidingView, BackHandler,
-  Easing
+  Keyboard,
+  Platform,
+  Easing,
+  StatusBar,
 } from "react-native";
 
 import {
@@ -17,10 +18,15 @@ import {
   useEffect,
   forwardRef,
   useImperativeHandle,
-  useState,
 } from "react";
 
 const SCREEN_HEIGHT = Dimensions.get("window").height;
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+const STATUS_BAR_HEIGHT =
+  Platform.OS === "android" ? StatusBar.currentHeight || 0 : 0;
+
+const SAFE_TOP_OFFSET =
+  Platform.OS === "android" ? STATUS_BAR_HEIGHT * 2 : 0;
 
 const CustomBottomSheet = forwardRef(
   (
@@ -29,65 +35,37 @@ const CustomBottomSheet = forwardRef(
       visible,
       onClose,
       sheetheading,
-      showHeader = true,       // ✅ NEW (default ON)
-      heightPercent = 0.7,     // ✅ NEW (default SAME AS OLD)
-       sheetBg ='bg-white'
+      showHeader = true,
+      heightPercent = 0.7,
+      sheetBg = "bg-white",
     },
     ref
   ) => {
+    /* ================= SAFE HEIGHT ================= */
+    const SAFE_HEIGHT = SCREEN_HEIGHT - SAFE_TOP_OFFSET;
+    const SHEET_HEIGHT = SAFE_HEIGHT * heightPercent;
 
-    const MAX_HEIGHT = SCREEN_HEIGHT * heightPercent;
-    // const SHEET_HEIGHT = SCREEN_HEIGHT * heightPercent;
-const [keyboardHeight, setKeyboardHeight] = useState(0);
-const SHEET_HEIGHT =
-  keyboardHeight > 0
-    ? MAX_HEIGHT - keyboardHeight + 20
-    : MAX_HEIGHT;
+    const translateY = useRef(
+      new Animated.Value(SHEET_HEIGHT)
+    ).current;
 
-    
-    const translateY = useRef(new Animated.Value(SHEET_HEIGHT)).current;
-
-
-
-
-
-useEffect(() => {
-  const showSub = Keyboard.addListener("keyboardDidShow", e => {
-    setKeyboardHeight(e.endCoordinates.height);
-  });
-
-  const hideSub = Keyboard.addListener("keyboardDidHide", () => {
-    setKeyboardHeight(0);
-  });
-
-  return () => {
-    showSub.remove();
-    hideSub.remove();
-  };
-}, []);
-
-
-
-
-
-    // 🔥 OPEN
+    /* ================= OPEN ================= */
     useEffect(() => {
       if (visible) {
-      Animated.timing(translateY, {
-  toValue: 0,
-  duration: 300,
-  easing: Easing.out(Easing.cubic),
-  useNativeDriver: true,
-}).start();
+        Animated.timing(translateY, {
+          toValue: SAFE_TOP_OFFSET, // 🔥 KEY FIX
+          duration: 280,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }).start();
       }
     }, [visible]);
 
-
-    // 🔥 CLOSE
+    /* ================= CLOSE ================= */
     const closeSheet = () => {
       Animated.timing(translateY, {
         toValue: SHEET_HEIGHT,
-        duration: 250,
+        duration: 220,
         useNativeDriver: true,
       }).start(() => {
         onClose?.();
@@ -98,40 +76,31 @@ useEffect(() => {
       close: closeSheet,
     }));
 
-    // 🔥 PAN
+    /* ================= PAN ================= */
     const panResponder = useRef(
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: (_, g) => g.dy > 10,
         onPanResponderMove: (_, g) => {
-          if (g.dy > 0) translateY.setValue(g.dy);
+          if (g.dy > 0) {
+            translateY.setValue(g.dy + SAFE_TOP_OFFSET);
+          }
         },
         onPanResponderRelease: (_, g) => {
-          if (g.dy > 60) {
+          if (g.dy > 80) {
             closeSheet();
           } else {
             Animated.spring(translateY, {
-              toValue: 0,
+              toValue: SAFE_TOP_OFFSET,
               useNativeDriver: true,
             }).start();
           }
         },
       })
     ).current;
+    const scrollY = useRef(0);
+    const insets = useSafeAreaInsets();
 
-useEffect(() => {
-  if (!visible) {
-    translateY.setValue(SHEET_HEIGHT);
-    return;
-  }
-
-  Animated.timing(translateY, {
-    toValue: 0,
-    duration: 250,
-    easing: Easing.out(Easing.cubic),
-    useNativeDriver: true,
-  }).start();
-}, [visible, SHEET_HEIGHT]);
     return (
       <Modal
         transparent
@@ -139,56 +108,56 @@ useEffect(() => {
         animationType="none"
         onRequestClose={() => {
           if (Keyboard.isVisible()) {
-            Keyboard.dismiss();   // 👈 sirf keyboard band
+            Keyboard.dismiss();
             return;
           }
-          closeSheet();           // 👈 next press pe sheet band
+          closeSheet();
         }}
       >
-        <View className="flex-1 justify-end">
+        <View className="flex-1">
           {/* BACKDROP */}
           <TouchableWithoutFeedback onPress={closeSheet}>
             <View className="absolute inset-0 bg-black/40" />
           </TouchableWithoutFeedback>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
+
+          {/* SHEET */}
+          <Animated.View
+            style={{
+              height: SHEET_HEIGHT,
+              transform: [{ translateY }],
+            }}
+            className={`absolute bottom-0 left-0 right-0 rounded-t-3xl ${sheetBg}`}
           >
-
-
-            <Animated.View
-              style={{
-                height: SHEET_HEIGHT,
-                transform: [{ translateY }],
-              }}
-              className= {`rounded-t-3xl  ${sheetBg}`}
-            >
-              {/* 🔥 HEADER (OPTIONAL) */}
-              {showHeader && (
-                <View {...panResponder.panHandlers}>
-                  <View className="items-center py-2">
-                    <View className="w-12 h-1 bg-gray-300 rounded-full" />
-                  </View>
-
-                  {sheetheading && (
-                    <Text className="px-4 mb-2 font-heading">
-                      {sheetheading}
-                    </Text>
-                  )}
+            {/* HEADER */}
+            {showHeader && (
+              <View {...panResponder.panHandlers}>
+                <View className="items-center py-2">
+                  <View className="w-12 h-1 bg-gray-300 rounded-full" />
                 </View>
-              )}
 
-              {/* CONTENT */}
-              <ScrollView
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentContainerStyle={{ paddingBottom:  20,
- }}
-              >
-                {children}
-              </ScrollView>
-            </Animated.View>
-          </KeyboardAvoidingView>
+                {sheetheading && (
+                  <Text className="px-4 mb-2 font-heading">
+                    {sheetheading}
+                  </Text>
+                )}
+              </View>
+            )}
 
+            {/* CONTENT */}
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={{
+                 paddingBottom:
+      (Platform.OS === "android" ? 60 : 20) + insets.bottom,
+              }}
+
+            >
+              {typeof children === "function"
+                ? children({ sheetHeight: SHEET_HEIGHT })
+                : children}
+            </ScrollView>
+          </Animated.View>
         </View>
       </Modal>
     );

@@ -11,7 +11,7 @@ const AddressBar = () => {
   const fetchCurrentLocation = useSelector(
     state => state.location.userLocation
   );
-
+  console.log(fetchCurrentLocation ,"fetchCurrentLocation")
 
 
   return (
@@ -41,7 +41,7 @@ const AddressBar = () => {
           </View>
         </View>
 
-        <TouchableOpacity onPress={()=>{
+        <TouchableOpacity onPress={() => {
           setSheetVisible(true)
         }}>
           <Text className="text-blue-600 text-sm font-heading">
@@ -50,45 +50,39 @@ const AddressBar = () => {
         </TouchableOpacity>
       </View>
 
-      <CustomBottomSheet
-      sheetBg ="bg-[#F4F7FB]"
+      {/* <CustomBottomSheet
+        sheetBg="bg-[#F4F7FB]"
         ref={sheetRef}
         showHeader={false}
-         heightPercent={0.75}
+        heightPercent={0.8}
         visible={sheetVisible}
         onClose={() => setSheetVisible(false)}
       >
-   
 
 
-   {/* <CustomBottomSheet
-  visible={open}
-   
+
+
+        <ManualyFetch />
+
+
+
+      </CustomBottomSheet> */}
+      <CustomBottomSheet
+  sheetBg="bg-[#F4F7FB]"
+  ref={sheetRef}
   showHeader={false}
-  heightPercent={0.6}
+  heightPercent={0.65}
+  visible={sheetVisible}
+  onClose={() => setSheetVisible(false)}
 >
-  <LocationBottomSheetContent />
-</CustomBottomSheet> */}
+  {({ sheetHeight }) => (
+    <ManualyFetch
+      sheetHeight={sheetHeight}
+      onClose={() => setSheetVisible(false)}
+    />
+  )}
+</CustomBottomSheet>
 
- <ManualyFetch   />
-   
-        {/* <ProfessionalSheetCard
-          loadingTechs={loadingTechs}
-          technicians={technicians}
-          onConfirm={(tech) => {
-             
-            sheetRef.current?.close(); // 👈 PROPER MANAGEMENT
-
-            navigate("confirm-booking", {
-              ServiceDetails,
-              technician: tech,
-              date: selectedDate,
-              time: selectedTime,
-            });
-          }}
-        /> */}
-
-      </CustomBottomSheet>
 
     </>
 

@@ -106,9 +106,7 @@ const longitude = userLocation?.longitude || null;
         </ScrollView>
 
         <AddressBar />
-        <PrimaryButton title="Continue" onPress={() => {
-          // navigate('confirm-booking');
-        }} />
+     
 
         {/* Custom Bottom Sheet */}
         <CustomBottomSheet
