@@ -1,5 +1,5 @@
   import { navigate, replace } from "../../../navigation/navigationService";
-  import React, { useState } from "react";
+  import React, { useRef, useState } from "react";
   import {
     View,
     Text,
@@ -15,11 +15,19 @@
   import { getAddressFromCoords } from "../../../services/geocoding";
   import { useDispatch } from "react-redux";
   import { setUserLocation } from "../../../redux/slices/locationSlice";
+import CustomBottomSheet from "../../BookingServices/components/bottomSheet/CustomBottomSheet";
+import ManualyFetch from "./ManualyFetch";
+
+
 
   const ChooseLocation = () => {
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
 
+      const sheetRef = useRef
+      
+      (null);
+      const [sheetVisible, setSheetVisible] = useState(false);
     const goHome = () => {
       replace("MainTabs");
     };
@@ -62,7 +70,10 @@
     };
 
     return (
-      <LinearGradient
+
+       <> 
+
+          <LinearGradient
         colors={["#A7C8FF", "#EEF5FF", "#FFFFFF"]}
         style={{ flex: 1 }}
       >
@@ -114,13 +125,35 @@
               style={styles.secondaryButton}
               activeOpacity={0.85}
               disabled={loading}
-            // onPress={() => navigate("ManualLocation")}
+               onPress={() => {
+          setSheetVisible(true)
+        }}
             >
-              <Text style={styles.secondaryText}>My location manually</Text>
+              <Text style={styles.secondaryText} >My location manually</Text>
             </TouchableOpacity>
           </View>
         </ScrollView>
       </LinearGradient>
+      
+
+   <CustomBottomSheet
+  sheetBg="bg-[#F4F7FB]"
+  ref={sheetRef}
+  showHeader={false}
+  heightPercent={0.65}
+  visible={sheetVisible}
+  onClose={() => setSheetVisible(false)}
+>
+  {({ sheetHeight }) => (
+    <ManualyFetch
+      sheetHeight={sheetHeight}
+      onClose={() => setSheetVisible(false)}
+    />
+  )}
+</CustomBottomSheet>
+
+       </>
+   
     );
   };
 
