@@ -1,152 +1,123 @@
-
-
-
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
   Image,
   TextInput,
-  Pressable,
   Dimensions,
   StatusBar,
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
+  Keyboard,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import OutlineButton from '../../components/Buttons/OutlineButton'
-const { width } = Dimensions.get("window");
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
+
+import OutlineButton from "../../components/Buttons/OutlineButton";
 import useHandleMutation from "../../hooks/useHandleMutation";
 import { useSendOtpMutation } from "../../redux/api/authApi";
-
-import FontAwesome6 from 'react-native-vector-icons/FontAwesome6';
 import { navigate } from "../../navigation/navigationService";
-import { useSelector } from "react-redux";
+import { useKeyboard } from "../../hooks/useKeyboard";
+const { width } = Dimensions.get("window");
 
-
-
-
-const LoginScreen = ({ navigation }) => {
-   
+const LoginScreen = () => {
+  const [phone, setPhone] = useState("");
+ const { keyboardHeight, isKeyboardVisible } = useKeyboard();
 
   const [sendOtp] = useSendOtpMutation();
   const { handleMutation, Loading } = useHandleMutation();
-  const [phone, setPhone] = useState('')
 
+  const insets = useSafeAreaInsets();
 
+  /* ================= KEYBOARD HEIGHT LISTENER ================= */
+  
 
   return (
-    <KeyboardAvoidingView
-      className="flex-1 bg-white"
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
-    >
-      <StatusBar
-        translucent
-        backgroundColor="transparent"
-        barStyle="dark-content"
-      />
+    <SafeAreaView className="flex-1 bg-white px-6 pt-4">
+      <StatusBar translucent backgroundColor="transparent" barStyle="dark-content" />
 
-      <SafeAreaView className="flex-1 px-6 pt-4">
-        <ScrollView
-          contentContainerStyle={{ flexGrow: 1 }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {/* Title */}
-          <Text className="text-[24px] leading-[32px] text-black font-heading mb-6">
-            Enter your Mobile{"\n"}number
+      {/* ================= SCROLLABLE CONTENT ================= */}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+        flexGrow: 1,
+          // paddingBottom:
+          //   keyboardHeight +  // 🔥 keyboard space
+          //   insets.bottom +   // 🔥 safe area
+          //   120,              // 🔥 space for button
+        }}
+      >
+        {/* Title */}
+        <Text className="text-[24px] leading-[32px] text-black font-heading mb-6">
+          Enter your Mobile{"\n"}number
+        </Text>
+
+        {/* Phone Input */}
+        <View className="flex-row items-center border border-blue-600 rounded-xl px-4 h-[56px] mb-3">
+          <FontAwesome6 name="phone" color="#1666E7" size={20} />
+          <Text className="text-[16px] text-blue-600 mx-2 font-body">
+            +91
           </Text>
 
-          {/* Phone Input */}
-          <View className="flex-row items-center border border-blue-600 rounded-xl px-4 h-[56px] mb-3">
-            <FontAwesome6 name="phone" color="#1666E7" size={20} className=" mr-2 font-body" />
-            <Text className="text-[16px] text-blue-600 mr-2 font-body">
-              +91
-            </Text>
+          <TextInput
+            placeholder="999010XXXX"
+            placeholderTextColor="#9CA3AF"
+            keyboardType="number-pad"
+            maxLength={10}
+            onChangeText={setPhone}
+            className="flex-1 text-[16px] text-black font-body"
+            returnKeyType="done"
+          />
+        </View>
 
+        {/* Terms */}
+        <Text className="text-[12px] text-gray-500 mb-6">
+          By clicking, I accept the{" "}
+          <Text className="text-black font-bold">terms of service</Text> and{" "}
+          <Text className="text-black font-bold">privacy policy</Text>
+        </Text>
 
+        {/* Illustration */}
+        <View className="items-center justify-center flex-1 mb-6">
+          <Image
+            source={require("../Login/assets/login-illustration.png")}
+            resizeMode="contain"
+            style={{
+              width: width * 0.7,
+              height: width * 0.7,
+            }}
+          />
+        </View>
+      </ScrollView>
 
-
-            <TextInput
-              placeholder="999010XXXX"
-              placeholderTextColor="#9CA3AF"
-              keyboardType="number-pad"
-              maxLength={10}
-              onChangeText={setPhone}
-              className="flex-1 text-[16px] text-black font-body"
-              returnKeyType="done"
-            />
-          </View>
-
-          {/* Terms */}
-          <Text className="text-[12px] text-gray-500 font-interRegular mb-6">
-            By clicking, I accept the{" "}
-            <Text className="text-black font-poppinsBold">terms of service</Text> and{" "}
-            <Text className="text-black font-poppinsBold">privacy policy</Text>
-          </Text>
-
-          {/* Illustration */}
-          <View className="items-center flex-1 justify-center  mb-3">
-            <Image
-              className=""
-              source={require("../Login/assets/login-illustration.png")}
-              resizeMode="contain"
-              style={{
-                width: width * 0.7,
-                height: width * 0.7,
-              }}
-            />
-          </View>
-        </ScrollView>
-
-
+      {/* ================= FIXED BOTTOM BUTTON ================= */}
+      <View
+        style={{
+          paddingBottom:
+           isKeyboardVisible
+              ? keyboardHeight +10 // 🔥 lift button above keyboard
+              : 0 ,
+        }}
+      >
         <OutlineButton
           disabled={!phone || phone.length !== 10 || Loading}
           loading={Loading}
           title="Continue"
-          onPress={
-            async () => {
+          onPress={async () => {
+            const res = await handleMutation({
+              apiFunc: sendOtp,
+              params: { phone },
+            });
 
-              let res = await handleMutation({
-                apiFunc: sendOtp,
-                params: { phone },
-              });
-
-
-              if (res?.success) {
-                navigate('OtpVerify', { phone: phone  ,otp:res?.otp})
-              }
-
-
-
-
-
-
-
-            }}
-
-          className="mb-4"
+            if (res?.success) {
+               navigate("OtpVerify", { phone, otp: res?.otp });
+            }
+          }}
         />
-
-
-
-
-
-      </SafeAreaView>
-
-
-
-
-
-
-    </KeyboardAvoidingView>
+      </View>
+    </SafeAreaView>
   );
 };
-
-
-
-
 
 export default LoginScreen;

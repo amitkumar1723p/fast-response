@@ -99,6 +99,7 @@ const handleSearch = (text, specialization = null) => {
   };
 
   // 🔹 1. save search params only
+  console.log(params ,"params")
   dispatch(
     searchStarted({
       category: text,
