@@ -24,9 +24,7 @@ import ManualyFetch from "./ManualyFetch";
     const [loading, setLoading] = useState(false);
     const dispatch = useDispatch();
 
-      const sheetRef = useRef
-      
-      (null);
+      const sheetRef = useRef(null);
       const [sheetVisible, setSheetVisible] = useState(false);
     const goHome = () => {
       replace("MainTabs");
