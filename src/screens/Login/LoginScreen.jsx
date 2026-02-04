@@ -87,7 +87,14 @@ const LoginScreen = () => {
      
 
         
-      
+          {/* <Image
+            source={require("../Login/assets/login-illustration.png")}
+            resizeMode="contain"
+            style={{
+              width: width * 0.7,
+              height: width * 0.7,
+            }}
+          /> */}
         </View>
       </ScrollView>
 
@@ -97,7 +104,7 @@ const LoginScreen = () => {
           paddingBottom:
            isKeyboardVisible
               ? keyboardHeight +10 // 🔥 lift button above keyboard
-              : 0 ,
+              : 10 ,
         }}
       >
         <OutlineButton

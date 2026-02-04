@@ -181,7 +181,7 @@ const OtpVerifyScreen = ({ route }) => {
         style={{
           paddingBottom: isKeyboardVisible
             ? keyboardHeight 
-            : 0,
+            : 10,
         }}
       >
         <OutlineButton

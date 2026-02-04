@@ -73,7 +73,7 @@ const Card = ({ item, index, scrollX }) => {
 /* ---------------------------------- */
 /* Most Booked Section */
 /* ---------------------------------- */
-export default function MostBookedSection() {
+export default function MostBookedSection({trendingScreen}) {
   const scrollX = useSharedValue(0);
 
   const {
@@ -99,9 +99,15 @@ export default function MostBookedSection() {
 
   return (
     <View className="mt-6">
-      <Text className="text-[18px] font-semibold text-gray-900 mb-4 px-[24px]">
-        Most Booked Services
+       {
+        !trendingScreen &&   <Text className="text-[18px] font-semibold text-gray-900 mb-4 px-[24px]">
+       
+          "Most Booked Services"
+       
+       
       </Text>
+       }
+    
 
       <Animated.FlatList
         data={services}

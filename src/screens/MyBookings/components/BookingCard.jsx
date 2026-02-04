@@ -7,6 +7,7 @@ import { navigate } from '../../../navigation/navigationService';
 const BookingCard = ({ item, numColumns }) => {
   const status = getStatusStyle(item.status);
   const firstLetter = item.serviceType?.charAt(0) ?? 'F';
+   console.log(item ,'item∂')
   return (
 
 
