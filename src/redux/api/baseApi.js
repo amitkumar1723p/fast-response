@@ -5,7 +5,7 @@ import { getToken } from '../../utils/keychainStorage';
 import { removeAuth } from '../../utils/authStorage';
 
 const baseQuery = fetchBaseQuery({
-    baseUrl: 'https://591e4e8a8c6c.ngrok-free.app/',
+    baseUrl: 'https://469456e36ad3.ngrok-free.app/',
   prepareHeaders: async headers => {
     const token = await getToken();
   

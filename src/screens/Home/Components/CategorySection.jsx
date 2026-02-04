@@ -16,15 +16,16 @@ import CleaningIcon from "../assets/Icon/Cleaning.svg";
 import PestConstrol from "../assets/Icon/PestConstrol.svg";
 import ThreeDIcon from '../../../components/ThreeDIcon'
 import { searchStarted } from "../../../redux/slices/searchSlice";
+import { useLazyGetServicesWithFiltersQuery } from "../../../redux/api/serviceApi";
 const CATEGORIES = [
-  { id: 1, title: "AC Repair", Icon: AcIcon , ParentCategory:'HVAC' },
-  { id: 2, title: "Plumbing", Icon: PlumbingIcon  , ParentCategory:'Plumbing'},
-  { id: 3, title: "Electrician", Icon: ElectricianIcon ,ParentCategory:'Electrical' },
+  { id: 1, title: "AC Repair", Icon: AcIcon, ParentCategory: 'HVAC' },
+  { id: 2, title: "Plumbing", Icon: PlumbingIcon, ParentCategory: 'Plumbing' },
+  { id: 3, title: "Electrician", Icon: ElectricianIcon, ParentCategory: 'Electrical' },
   // { id: 4, title: "Cleaning", Icon: CleaningIcon  , ParentCategory:''},
   // { id: 5, title: "Pest Control", Icon: PestConstrol  , ParentCategory:''},
 ];
 
-const CategoryCard = ({ title, Icon, onPress  ,ParentCategory}) => {
+const CategoryCard = ({ title, Icon, onPress, ParentCategory }) => {
   const scale = useRef(new Animated.Value(1)).current;
   const lift = useRef(new Animated.Value(0)).current;
 
@@ -72,9 +73,9 @@ const CategoryCard = ({ title, Icon, onPress  ,ParentCategory}) => {
         {/* <View className="w-[45px] h-[45px] mb-3 items-center justify-center">
           <Icon width={45} height={45} />
         </View> */}
-<View className="w-[45px] h-[45px] items-center justify-center mb-3">
-  <ThreeDIcon Icon={Icon} size={45} />
-</View>
+        <View className="w-[45px] h-[45px] items-center justify-center mb-3">
+          <ThreeDIcon Icon={Icon} size={45} />
+        </View>
 
         <Text className="text-[12px] font-medium text-black text-center">
           {title}
@@ -88,19 +89,52 @@ const CategorySection = () => {
   const navigation = useNavigation();
   const dispatch = useDispatch();
 
-  const handleCategoryPress = (ParentCategory) => {
-    // 🔹 same flow as SearchScreen
+  // const handleCategoryPress = (ParentCategory) => {
+  //   // 🔹 same flow as SearchScreen
+  //   dispatch(
+  //     searchStarted({
+  //       category: ParentCategory,
+  //     })
+  //   );
+
+  //   navigation.navigate("MainTabs", {
+  //     screen: "Categories",
+  //     fromSearch: true,
+  //   });
+  // };
+  const [triggerSearch] = useLazyGetServicesWithFiltersQuery();
+  const handleSearch = (text, specialization = null) => {
+    if (!text) return;
+
+    const params = {
+      category: text,
+      ...(specialization && { specialization }),
+    };
+
+    // 🔹 1. save search params only
+
     dispatch(
       searchStarted({
-        category: ParentCategory,
+        category: text,
+        specialization,
+        query: text,
       })
     );
 
+    // 🔹 2. navigate immediately (UX fast)
     navigation.navigate("MainTabs", {
       screen: "Categories",
-      fromSearch: true,
+      params: {
+        fromSearch: true,
+      },
     });
+
+    // 🔹 3. background API call (RTK cache)
+    triggerSearch(params);
   };
+
+
+
 
   return (
     <View className="mt-6 bg-white">
@@ -109,36 +143,44 @@ const CategorySection = () => {
       </Text>
 
       <View className="flex-row flex-wrap justify-between px-[20px]">
-        {CATEGORIES.map(({ id, title, Icon , ParentCategory}) => (
+        {CATEGORIES.map(({ id, title, Icon, ParentCategory }) => (
           <CategoryCard
             key={id}
             title={title}
             Icon={Icon}
-            onPress={() => handleCategoryPress(ParentCategory)}
-            ParentCategory ={ParentCategory}
+            onPress={() => handleSearch(ParentCategory)}
+            ParentCategory={ParentCategory}
           />
         ))}
 
         {/* 🔹 EXPLORE MORE */}
         <Pressable
-          onPress={() => {
-              dispatch(
+        onPress={() => {
+    // 1️⃣ Clear redux search state
+    dispatch(
       searchStarted({
-        category: 'all',
+        category: null,
+        query: null,
+        specialization: null,
       })
     );
 
-  navigation.navigate("MainTabs", { screen: "Categories" })
-      
-          }
-          
-          }
+    // 2️⃣ Navigate with explicit fromSearch = false
+    navigation.navigate("MainTabs", {
+      screen: "Categories",
+      params: {
+        fromSearch: false, // 🔥 VERY IMPORTANT
+      },
+    });
+  }}
           className="w-[32%] bg-blue-600 rounded-xl p-4 mb-4 items-center justify-center"
         >
           <Text className="text-white font-semibold text-sm">
             Explore More
           </Text>
         </Pressable>
+
+
       </View>
     </View>
   );

@@ -25,6 +25,11 @@ const CategoriesScreen = () => {
   const { fromSearch } = route.params || {};
   const { category } = useSelector((state) => state.search);
 
+  // 🔍 Redux search state (search screen se aata hai)
+const searchState = useSelector((state) => state.search);
+ console.log(searchState  ,"searchState")
+  console.log(route ,"route.params")
+   console.log(fromSearch ,"fromSearch")
   /* ======================================================
    * ACTIVE CATEGORY (LEFT LIST HIGHLIGHT)
    * ====================================================== */
@@ -61,6 +66,9 @@ const CategoriesScreen = () => {
     return 2;
   }, [width]);
 
+
+
+
   /* ======================================================
    * CATEGORIES
    * ====================================================== */
@@ -70,28 +78,90 @@ const CategoriesScreen = () => {
     [categoriesData]
   );
 
+/**
+ * 🔑 Decide API query params
+ * - Search se aaye ho → search params use honge
+ * - Normal category click → activeCategory use hoga
+ */
+const queryParams = useMemo(() => {
+  // 🔍 Search flow
+  if (fromSearch && searchState?.category) {
+    return {
+      category: searchState.category,
+      ...(searchState.specialization && {
+        specialization: searchState.specialization,
+      }),
+    };
+  }
+
+  // 🧭 Normal category flow
+  if (activeCategory === 'all') return {};
+  return { category: activeCategory };
+}, [fromSearch, searchState, activeCategory]);
+
+
+
   /* ======================================================
    * SERVICES QUERY (CURRENT CATEGORY ONLY)
    * ====================================================== */
-  const {
-    data: servicesData = {},
-    isFetching,
-  } = useGetServicesWithFiltersQuery(
-    activeCategory === 'all' ? {} : { category: activeCategory },
-    { refetchOnMountOrArgChange: false }
-  );
+const {
+  data: servicesData = {},
+  isFetching,
+} = useGetServicesWithFiltersQuery(queryParams, {
+  refetchOnMountOrArgChange: false,
+});
+
+/**
+ * 🔄 Search se aaye ho to
+ * left category + query dono sync honge
+ */
+useEffect(() => {
+  // 🔍 Search flow
+  if (fromSearch && searchState?.category) {
+    setActiveCategory(searchState.category);
+    setSkeletonLoading('fake');
+    return;
+  }
+
+  // 🧭 Normal / Explore More flow
+  setActiveCategory('all');
+}, [fromSearch, searchState?.category]);
 
   /* ======================================================
    * SAVE ONLINE DATA INTO OFFLINE CACHE (PER CATEGORY)
    * ====================================================== */
-  useEffect(() => {
-    if (!isFetching && servicesData?.services && activeCategory) {
-      setOfflineCacheMap((prev) => ({
-        ...prev,
-        [activeCategory]: servicesData.services,
-      }));
-    }
-  }, [isFetching, servicesData, activeCategory]);
+// useEffect(() => {
+//   if (!isFetching && servicesData?.services) {
+//     const cacheKey =
+//       fromSearch && searchState?.category
+//         ? searchState.category
+//         : queryParams?.category || activeCategory;
+
+//     setOfflineCacheMap((prev) => ({
+//       ...prev,
+//       [cacheKey]: servicesData.services,
+//     }));
+//   }
+// }, [isFetching, servicesData, fromSearch, searchState, activeCategory, queryParams]);
+useEffect(() => {
+  if (!isFetching && servicesData?.services) {
+
+    // 🔑 SAFE cache key (all overwrite bug fix)
+    const cacheKey =
+      fromSearch && searchState?.category
+        ? searchState.category
+        : activeCategory === 'all'
+          ? '__ALL__'
+          : activeCategory;
+
+    setOfflineCacheMap((prev) => ({
+      ...prev,
+      [cacheKey]: servicesData.services,
+    }));
+  }
+}, [isFetching, servicesData, fromSearch, searchState, activeCategory]);
+
+
 
   /* ======================================================
    * CATEGORY PRESS HANDLER
@@ -132,34 +202,48 @@ const CategoriesScreen = () => {
   /* ======================================================
    * DATA → UI SYNC (ONLINE FETCH COMPLETE)
    * ====================================================== */
-  useEffect(() => {
-    if (
-      skeletonLoading &&
-      !isFetching &&
-      servicesData?.services
-    ) {
-      setVisibleServices(servicesData.services);
-      setSkeletonLoading(false);
-    }
-  }, [skeletonLoading, isFetching, servicesData]);
+  // useEffect(() => {
+  //   if (
+  //     skeletonLoading &&
+  //     !isFetching &&
+  //     servicesData?.services
+  //   ) {
+  //     setVisibleServices(servicesData.services);
+  //     setSkeletonLoading(false);
+  //   }
+  // }, [skeletonLoading, isFetching, servicesData]);
 
-  /* ======================================================
-   * SEARCH ENTRY
-   * ====================================================== */
-  useEffect(() => {
-    if (fromSearch) {
-      setSkeletonLoading('fake');
-    }
-  }, [fromSearch]);
+ useEffect(() => {
+  if (!isFetching && servicesData?.services  ) {
+    setVisibleServices(servicesData.services);
+    
+    setSkeletonLoading(false);
+  }
+   // 🔹 Case 2: fetch chal raha hai
+  if (isFetching) {
+    setSkeletonLoading(true);
+  }
+   
+}, [isFetching, servicesData]);
+
+   const isDataReady =
+  !skeletonLoading &&
+  !isFetching &&
+  Array.isArray(visibleServices);
 
   /* ======================================================
    * EMPTY STATES
    * ====================================================== */
   const hasCachedData = Object.keys(offlineCacheMap).length > 0;
 
+  // const showNoData =
+  //   !skeletonLoading &&
+  //   visibleServices.length === 0;
   const showNoData =
-    !skeletonLoading &&
-    visibleServices.length === 0;
+  !isFetching &&
+  !skeletonLoading &&
+  Array.isArray(visibleServices) &&
+  visibleServices.length === 0;
 
   /* ======================================================
    * SKELETON LIST
@@ -175,6 +259,8 @@ const CategoriesScreen = () => {
     />
   );
 
+   
+ 
   /* ======================================================
    * RENDER
    * ====================================================== */
@@ -223,13 +309,17 @@ const CategoriesScreen = () => {
         <View className="w-[74%] px-3">
           {!isOnline && !hasCachedData ? (
             <OfflineEmptyState />
-          ) : skeletonLoading ? (
+          ) : skeletonLoading || isFetching ? (
             renderSkeletons()
           ) : (
             <FlatList
               data={visibleServices}
               key={numColumns}
               numColumns={numColumns}
+                columnWrapperStyle={{
+    justifyContent: 'space-between',
+    marginBottom: 14, // 🔥 SAME AS SKELETON
+  }}
               renderItem={({ item }) => <ServiceCard item={item} />}
               ListEmptyComponent={
                 showNoData ? (

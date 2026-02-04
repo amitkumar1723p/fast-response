@@ -111,7 +111,9 @@ const handleSearch = (text, specialization = null) => {
   // 🔹 2. navigate immediately (UX fast)
   navigation.navigate("MainTabs", {
     screen: "Categories",
-    fromSearch: true, // <-- important flag
+    params: {
+    fromSearch: true,
+  },
   });
 
   // 🔹 3. background API call (RTK cache)
