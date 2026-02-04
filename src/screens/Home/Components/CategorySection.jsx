@@ -172,6 +172,7 @@ const CategorySection = () => {
       screen: "Categories",
       params: {
         fromSearch: false, // 🔥 VERY IMPORTANT
+        ExploreBtn:true
       },
     });
   }}

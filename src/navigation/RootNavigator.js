@@ -53,7 +53,6 @@ useEffect(() => {
     if (token) {
       try {
         const response = await saveFcmToken({ fcmToken:token }).unwrap();
-          Alert.alert(token)
       } catch (error) {
         console.log('❌ FCM API ERROR:', error);
       }

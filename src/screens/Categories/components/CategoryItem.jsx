@@ -24,16 +24,32 @@
 // };
 
 // export default memo(CategoryItem);
-import React, { memo } from 'react';
+import React, { memo, useEffect } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
-
+import { useDispatch } from 'react-redux';
+import { clearSearch } from '../../../redux/slices/searchSlice';
+  
 const CategoryItem = ({ item, activeCategory, onPress, disabled }) => {
+  const dispatch = useDispatch()
   const isActive = activeCategory === item.category;
-
+ 
+   useEffect(()=>{
+return ()=>{
+    dispatch(clearSearch())
+}
+   },[])
   return (
     <TouchableOpacity
       disabled={disabled}
-      onPress={() => onPress(item.category)}
+      onPress={() => {
+       
+        onPress(item.category)
+        setTimeout(() => {
+          dispatch(clearSearch())
+        }, 0);
+           
+      
+      }}
       className={`h-16 px-3 justify-center border-b border-gray-200 ${
         disabled
           ? 'bg-gray-200'

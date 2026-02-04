@@ -68,7 +68,6 @@ const longitude = userLocation?.longitude || null;
       
 
       if (res?.matchingTechnicians) {
-            Alert.alert(res?.work?._id || "") 
         setWorkId(res?.work?._id || "")
         setTechnicians(res.matchingTechnicians);
       }

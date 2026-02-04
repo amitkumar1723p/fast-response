@@ -22,14 +22,14 @@ const CATEGORY_ITEM_HEIGHT = 64;
 const CategoriesScreen = () => {
   const navigation = useNavigation();
   const route = useRoute();
-  const { fromSearch } = route.params || {};
+  const { fromSearch, ExploreBtn } = route.params || {};
   const { category } = useSelector((state) => state.search);
 
   // 🔍 Redux search state (search screen se aata hai)
-const searchState = useSelector((state) => state.search);
- console.log(searchState  ,"searchState")
-  console.log(route ,"route.params")
-   console.log(fromSearch ,"fromSearch")
+  const searchState = useSelector((state) => state.search);
+  console.log(searchState, "searchState")
+  console.log(route, "route.params")
+  console.log(fromSearch, "fromSearch")
   /* ======================================================
    * ACTIVE CATEGORY (LEFT LIST HIGHLIGHT)
    * ====================================================== */
@@ -78,73 +78,78 @@ const searchState = useSelector((state) => state.search);
     [categoriesData]
   );
 
-/**
- * 🔑 Decide API query params
- * - Search se aaye ho → search params use honge
- * - Normal category click → activeCategory use hoga
- */
-const queryParams = useMemo(() => {
-  // 🔍 Search flow
-  if (fromSearch && searchState?.category) {
-    return {
-      category: searchState.category,
-      ...(searchState.specialization && {
-        specialization: searchState.specialization,
-      }),
-    };
-  }
+  /**
+   * 🔑 Decide API query params
+   * - Search se aaye ho → search params use honge
+   * - Normal category click → activeCategory use hoga
+   */
+  const queryParams = useMemo(() => {
+    // 🔍 Search flow
+    if (fromSearch && searchState?.category) {
+      return {
+        category: searchState.category,
+        ...(searchState.specialization && {
+          specialization: searchState.specialization,
+        }),
+      };
+    }
 
-  // 🧭 Normal category flow
-  if (activeCategory === 'all') return {};
-  return { category: activeCategory };
-}, [fromSearch, searchState, activeCategory]);
+    // 🧭 Normal category flow
+    if (activeCategory === 'all') return {};
+    return { category: activeCategory };
+  }, [fromSearch, searchState, activeCategory]);
 
 
 
   /* ======================================================
    * SERVICES QUERY (CURRENT CATEGORY ONLY)
    * ====================================================== */
-const {
-  data: servicesData = {},
-  isFetching,
-} = useGetServicesWithFiltersQuery(queryParams, {
-  refetchOnMountOrArgChange: false,
-});
+  const {
+    data: servicesData = {},
+    isFetching,
+  } = useGetServicesWithFiltersQuery(queryParams, {
+    refetchOnMountOrArgChange: false,
+  });
+  console.log(servicesData, "servicesData")
 
-/**
- * 🔄 Search se aaye ho to
- * left category + query dono sync honge
- */
-useEffect(() => {
-  // 🔍 Search flow
-  if (fromSearch && searchState?.category) {
-    setActiveCategory(searchState.category);
-    setSkeletonLoading('fake');
-    return;
-  }
+  /**
+   * 🔄 Search se aaye ho to
+   * left category + query dono sync honge
+   */
+  useEffect(() => {
 
-  // 🧭 Normal / Explore More flow
-  setActiveCategory('all');
-}, [fromSearch, searchState?.category]);
 
- 
-useEffect(() => {
-  if (!isFetching && servicesData?.services) {
+    // 🔍 Search flow
+    if (fromSearch && searchState?.category) {
+      setActiveCategory(searchState.category);
+      setSkeletonLoading('fake');
+      return;
+    }
+    if (ExploreBtn) {
+      setActiveCategory('all');
+    }
+    // 🧭 Normal / Explore More flow
 
-    // 🔑 SAFE cache key (all overwrite bug fix)
-    const cacheKey =
-      fromSearch && searchState?.category
-        ? searchState.category
-        : activeCategory === 'all'
-          ? '__ALL__'
-          : activeCategory;
+  }, [fromSearch, searchState?.category, ExploreBtn]);
 
-    setOfflineCacheMap((prev) => ({
-      ...prev,
-      [cacheKey]: servicesData.services,
-    }));
-  }
-}, [isFetching, servicesData, fromSearch, searchState, activeCategory]);
+
+  useEffect(() => {
+    if (!isFetching && servicesData?.services) {
+
+      // 🔑 SAFE cache key (all overwrite bug fix)
+      const cacheKey =
+        fromSearch && searchState?.category
+          ? searchState.category
+          : activeCategory === 'all'
+            ? '__ALL__'
+            : activeCategory;
+
+      setOfflineCacheMap((prev) => ({
+        ...prev,
+        [cacheKey]: servicesData.services,
+      }));
+    }
+  }, [isFetching, servicesData, fromSearch, searchState, activeCategory]);
 
 
 
@@ -198,23 +203,23 @@ useEffect(() => {
   //   }
   // }, [skeletonLoading, isFetching, servicesData]);
 
- useEffect(() => {
-  if (!isFetching && servicesData?.services  ) {
-    setVisibleServices(servicesData.services);
-    
-    setSkeletonLoading(false);
-  }
-   // 🔹 Case 2: fetch chal raha hai
-  if (isFetching) {
-    setSkeletonLoading(true);
-  }
-   
-}, [isFetching, servicesData]);
+  useEffect(() => {
+    if (!isFetching && servicesData?.services) {
+      setVisibleServices(servicesData.services);
 
-   const isDataReady =
-  !skeletonLoading &&
-  !isFetching &&
-  Array.isArray(visibleServices);
+      setSkeletonLoading(false);
+    }
+    // 🔹 Case 2: fetch chal raha hai
+    if (isFetching) {
+      setSkeletonLoading(true);
+    }
+
+  }, [isFetching, servicesData]);
+
+  const isDataReady =
+    !skeletonLoading &&
+    !isFetching &&
+    Array.isArray(visibleServices);
 
   /* ======================================================
    * EMPTY STATES
@@ -225,10 +230,10 @@ useEffect(() => {
   //   !skeletonLoading &&
   //   visibleServices.length === 0;
   const showNoData =
-  !isFetching &&
-  !skeletonLoading &&
-  Array.isArray(visibleServices) &&
-  visibleServices.length === 0;
+    !isFetching &&
+    !skeletonLoading &&
+    Array.isArray(visibleServices) &&
+    visibleServices.length === 0;
 
   /* ======================================================
    * SKELETON LIST
@@ -244,8 +249,8 @@ useEffect(() => {
     />
   );
 
-   
- 
+
+
   /* ======================================================
    * RENDER
    * ====================================================== */
@@ -301,10 +306,10 @@ useEffect(() => {
               data={visibleServices}
               key={numColumns}
               numColumns={numColumns}
-                columnWrapperStyle={{
-    justifyContent: 'space-between',
-    marginBottom: 14, // 🔥 SAME AS SKELETON
-  }}
+              columnWrapperStyle={{
+                justifyContent: 'space-between',
+                marginBottom: 14, // 🔥 SAME AS SKELETON
+              }}
               renderItem={({ item }) => <ServiceCard item={item} />}
               ListEmptyComponent={
                 showNoData ? (

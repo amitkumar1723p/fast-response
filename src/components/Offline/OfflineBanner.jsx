@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Text } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 const OfflineBanner = ({ visible }) => {
@@ -39,6 +40,8 @@ const OfflineBanner = ({ visible }) => {
   if (!visible) return null;
 
   return (
+
+     
     <Animated.View
       style={{
         transform: [{ translateY }],
@@ -46,7 +49,7 @@ const OfflineBanner = ({ visible }) => {
       }}
       className="
         absolute
-        top-3
+        top-[50px]
         left-4
         right-4
         z-50
