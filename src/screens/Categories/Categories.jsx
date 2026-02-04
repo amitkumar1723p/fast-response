@@ -127,22 +127,7 @@ useEffect(() => {
   setActiveCategory('all');
 }, [fromSearch, searchState?.category]);
 
-  /* ======================================================
-   * SAVE ONLINE DATA INTO OFFLINE CACHE (PER CATEGORY)
-   * ====================================================== */
-// useEffect(() => {
-//   if (!isFetching && servicesData?.services) {
-//     const cacheKey =
-//       fromSearch && searchState?.category
-//         ? searchState.category
-//         : queryParams?.category || activeCategory;
-
-//     setOfflineCacheMap((prev) => ({
-//       ...prev,
-//       [cacheKey]: servicesData.services,
-//     }));
-//   }
-// }, [isFetching, servicesData, fromSearch, searchState, activeCategory, queryParams]);
+ 
 useEffect(() => {
   if (!isFetching && servicesData?.services) {
 

@@ -2,7 +2,7 @@
 import React from 'react'
 import { View, Text, Image, Dimensions, TouchableOpacity } from 'react-native'
 import { navigate } from '../../../navigation/navigationService';
-
+import  Onboarding3Img from '../assets/onboarding-3.svg'
 const Onboarding3 = ({ onFinish, isActiveBtn }) => {
 
   const { width, height } = Dimensions.get("window");
@@ -13,13 +13,8 @@ const Onboarding3 = ({ onFinish, isActiveBtn }) => {
       <View className="h-10" />
 
       {/* Illustration */}
-      <Image
-        source={require("../assets/onboarding-3.png")}
-
-        resizeMode="contain"
-        style={{ width: width * 0.80, height: width * 0.80 }}
-        className="mb-8"
-      />
+      <View className='mb-8'><Onboarding3Img width={width * 0.75} height={ width * 0.75} /></View>
+     
 
       {/* Title */}
       <Text
@@ -63,7 +58,7 @@ const Onboarding3 = ({ onFinish, isActiveBtn }) => {
             //   screen: "login",
             // });
           }}
-          className={` border ${isActiveBtn ? "bg-blue-600 " : "border-blue-600 "} py-4 rounded-full items-center mb-4`}
+          className={` ${isActiveBtn ? "bg-blue-600 " : "border-blue-600 "} py-4 rounded-full items-center mb-4`}
         >
           <Text className={` ${isActiveBtn ? "text-white " : "text-blue-600"} text-[15px] font-body`}>
             Next

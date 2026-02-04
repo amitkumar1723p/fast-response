@@ -16,7 +16,7 @@ import { useVerifyOtpMutation } from "../../redux/api/authApi";
 import { storeToken } from "../../utils/keychainStorage";
 import { saveAuth } from "../../utils/authStorage";
 import { useKeyboard } from "../../hooks/useKeyboard";
-
+import OtpILLustration from '../Login/assets/otp-illustration.svg'
 const { width } = Dimensions.get("window");
 
 const OtpVerifyScreen = ({ route }) => {
@@ -170,14 +170,9 @@ const OtpVerifyScreen = ({ route }) => {
 
         {/* Illustration */}
         <View className="items-center flex-1 justify-center mb-4">
-          <Image
-            source={require("../Login/assets/otp-illustration.png")}
-            resizeMode="contain"
-            style={{
-              width: width * 0.7,
-              height: width * 0.7,
-            }}
-          />
+
+            <OtpILLustration width={"100%"} height={'100%'} />
+        
         </View>
       </ScrollView>
 

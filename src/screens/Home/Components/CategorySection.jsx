@@ -28,8 +28,9 @@ const CATEGORIES = [
 const CategoryCard = ({ title, Icon, onPress, ParentCategory }) => {
   const scale = useRef(new Animated.Value(1)).current;
   const lift = useRef(new Animated.Value(0)).current;
-
+  const [pressed, setPressed] = React.useState(false);
   const pressIn = () => {
+     setPressed(true);
     Animated.parallel([
       Animated.spring(scale, {
         toValue: 0.94,
@@ -43,6 +44,7 @@ const CategoryCard = ({ title, Icon, onPress, ParentCategory }) => {
   };
 
   const pressOut = () => {
+    setPressed(false);
     Animated.parallel([
       Animated.spring(scale, {
         toValue: 1,
@@ -74,7 +76,7 @@ const CategoryCard = ({ title, Icon, onPress, ParentCategory }) => {
           <Icon width={45} height={45} />
         </View> */}
         <View className="w-[45px] h-[45px] items-center justify-center mb-3">
-          <ThreeDIcon Icon={Icon} size={45} />
+                 <ThreeDIcon Icon={Icon} size={45} active={pressed} />
         </View>
 
         <Text className="text-[12px] font-medium text-black text-center">

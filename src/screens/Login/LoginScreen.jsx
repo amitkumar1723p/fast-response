@@ -18,7 +18,8 @@ import useHandleMutation from "../../hooks/useHandleMutation";
 import { useSendOtpMutation } from "../../redux/api/authApi";
 import { navigate } from "../../navigation/navigationService";
 import { useKeyboard } from "../../hooks/useKeyboard";
-const { width } = Dimensions.get("window");
+import LoginILLustration from '../Login/assets/login-illustration.svg'
+const { width  ,height} = Dimensions.get("window");
 
 const LoginScreen = () => {
   const [phone, setPhone] = useState("");
@@ -80,14 +81,13 @@ const LoginScreen = () => {
 
         {/* Illustration */}
         <View className="items-center justify-center flex-1 mb-6">
-          <Image
-            source={require("../Login/assets/login-illustration.png")}
-            resizeMode="contain"
-            style={{
-              width: width * 0.7,
-              height: width * 0.7,
-            }}
-          />
+
+ 
+          <LoginILLustration width={"100%"} height={'100%'} />
+     
+
+        
+      
         </View>
       </ScrollView>
 

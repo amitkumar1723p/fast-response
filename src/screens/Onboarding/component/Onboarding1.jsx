@@ -7,7 +7,7 @@ import {
   NativeModules, Button
 } from 'react-native';
 import React, { useState } from 'react';
-
+ import Onboarding1Img from '../assets/onboarding-1.svg'
 
 const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
 
@@ -21,14 +21,10 @@ const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
     <View className="flex-1 items-center px-6">
       <View className="h-10" />
 
-      
-      <Image
-        source={require('../assets/onboarding-1.png')}
-        resizeMode="contain"
-        style={{ width: width * 0.75, height: width * 0.75 }}
-        className="mb-8"
-      />
+       <View className='mb-8'> <Onboarding1Img width={width * 0.75} height={ width * 0.75}  /></View>
 
+      
+     
 
       <Text
         numberOfLines={1}
