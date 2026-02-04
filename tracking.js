@@ -181,7 +181,7 @@ export const connectSocket = (token) => {
   if (!token) return null;
   if (socket) return socket; 
 
-  socket = io("https://fastresponse.onrender.com", {
+  socket = io("https://react-native-pz5p.onrender.com", {
     auth: { token },
     transports: ["polling", "websocket"], 
     reconnection: true,

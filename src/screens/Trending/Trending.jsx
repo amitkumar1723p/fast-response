@@ -11,7 +11,7 @@ import TrendingBanner from './Components/TrendingBanner'
 import RankedTrendingRow from './Components/RankedTrendingRow';
 import AdditionalOfferCard from './Components/AdditionalOfferCard';
 import MostDemandingWrapper from './Components/MostDemandingWrapper';
-
+import ServicePromoBanner from './Components/ServicePromoBanner'
 const SECTIONS = [
       { id: 'banner', component: <TrendingBanner /> },
   // {
@@ -42,7 +42,8 @@ const SECTIONS = [
   //   ),
   // },
 
-
+  // 🔥 THIS ONE
+  { id: 'promo', component: <ServicePromoBanner /> },
       {
     id: 'trendingCity',
     component: <RankedTrendingRow />,
