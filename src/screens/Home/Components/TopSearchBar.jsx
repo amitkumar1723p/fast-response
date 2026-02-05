@@ -5,7 +5,7 @@ import { navigate } from "../../../navigation/navigationService";
 
 const TopSearchBar = () => {
   return (
-    <View style={{ paddingHorizontal: 16 }} className="border w-full">
+    <View style={{ paddingHorizontal: 16 }}  >
       <Pressable
         onPress={() => navigate("search-screen")}
         style={{

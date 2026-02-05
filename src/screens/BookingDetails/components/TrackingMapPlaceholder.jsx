@@ -64,14 +64,14 @@ const TrackingMapPlaceholder = () => {
     );
   }
 
-  if (isError) {
-    console.log(isError, "isError")
-    return (
-      <View style={{ height: mapHeight }} className="bg-gray-200 rounded-2xl items-center justify-center">
-        <Text>Tracking Error</Text>
-      </View>
-    );
-  }
+  // if (isError) {
+  //   console.log(isError, "isError")
+  //   return (
+  //     <View style={{ height: mapHeight }} className="bg-gray-200 rounded-2xl items-center justify-center">
+  //       <Text>Tracking Error</Text>
+  //     </View>
+  //   );
+  // }
  
 
 

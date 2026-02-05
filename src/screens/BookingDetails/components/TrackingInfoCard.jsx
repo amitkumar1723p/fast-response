@@ -4,20 +4,12 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useCallback } from 'react';
+import useDateTimeFormatter from "../../../hooks/useDateTimeFormatter";
 const BookingInfoCard = () => {
-
+  const { formatDate, formatTime } = useDateTimeFormatter();
   const route = useRoute()
   const { bookingData } = route?.params;
-  const formatDate = useCallback((iso = "") => {
-    return new Date(iso).toLocaleDateString('en-IN');
-  }, []);
-
-  const formatTime = useCallback((iso = "") => {
-    return new Date(iso).toLocaleTimeString('en-IN', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }, []);
+ 
 
   return (
     <View className="bg-blue-50 border border-blue-100 rounded-2xl p-4">

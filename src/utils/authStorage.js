@@ -24,7 +24,7 @@
     export async function saveAuth({ user }) {
       try {
 
-
+   console.log( user ,"user" )
         // Save token securely
         mmkvStorage.setItem(USER_KEY, user); // Save user fast in MMKV
 

@@ -50,10 +50,8 @@ const ProfileScreen = () => {
     return (
 
         <>
-            <StatusBar
-                backgroundColor="red"
-                barStyle="light-content"
-            />
+            <StatusBar barStyle="light-content" />
+ 
 
 
             {/* 🔵 TOP SAFE AREA (Status bar background for iOS) */}
@@ -186,7 +184,7 @@ const ProfileScreen = () => {
                             <ProfileItem
                                 icon="information-circle-outline"
                                 label="About Us"
-                                onPress={()=>{
+                                onPress={() => {
                                     navigate('about-screen')
                                 }}
                             />

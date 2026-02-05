@@ -43,7 +43,7 @@ export default function AppStack() {
         <Stack.Screen
           name="location"
           component={LocationScreen}
-          options={{ headerBackVisible: false, headerShown: false }}
+           
         />
       )}
 
@@ -67,44 +67,42 @@ export default function AppStack() {
       <Stack.Screen
         name="profile"
         component={ProfileScreen}
-        options={{ headerBackVisible: false, headerShown: false }}
+       
       />
       <Stack.Screen
         name="booking"
         component={MyBookingsScreen}
-        options={{ headerBackVisible: false, headerShown: false }}
+         
       />
 
  
       <Stack.Screen
         name="about-screen"
         component={AboutUsScreen}
-        options={{ headerBackVisible: false, headerShown: false }}
+       
       />
       <Stack.Screen
         name="booking-details"
         component={TrackingScreen}
-       options={{ headerBackVisible: false, headerShown: false }}
+        
       />
       
       <Stack.Screen
         name="tracking-map-full"
         component={TrackingMapFullScreen}
-        options={{ headerShown: false }}
+         
       />
       <Stack.Screen
         name="search-screen"
         component={SearchScreen}
-        options={{ headerBackVisible: false }}
       />
 
       <Stack.Screen
         name="book-now"
         component={BookServiceScreen}
-        options={{ headerShown: false }}
       />
 
-      <Stack.Screen name="confirm-booking" component={ConfirmBookingScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="confirm-booking" component={ConfirmBookingScreen}   />
 
 
 

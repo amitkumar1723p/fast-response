@@ -240,12 +240,13 @@ const CategoriesScreen = () => {
    * ====================================================== */
   const renderSkeletons = () => (
     <FlatList
+    showsVerticalScrollIndicator= {false}
       data={[1, 2, 3, 4, 5, 6]}
       keyExtractor={(i) => i.toString()}
       numColumns={2}
       columnWrapperStyle={{ justifyContent: 'space-between', marginBottom: 14 }}
       renderItem={() => <ServiceSkeleton />}
-      showsVerticalScrollIndicator={false}
+       
     />
   );
 
@@ -265,6 +266,7 @@ const CategoriesScreen = () => {
         {/* LEFT CATEGORY LIST */}
         <View className="w-[26%] bg-gray-50 border-r border-gray-200">
           <FlatList
+          showsVerticalScrollIndicator ={false}
             data={allCategories}
             keyExtractor={(item, i) => item.category || `cat-${i}`}
             renderItem={({ item }) => {
@@ -303,6 +305,7 @@ const CategoriesScreen = () => {
             renderSkeletons()
           ) : (
             <FlatList
+            showsVerticalScrollIndicator= {false}
               data={visibleServices}
               key={numColumns}
               numColumns={numColumns}

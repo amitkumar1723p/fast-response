@@ -12,11 +12,12 @@ import EmptyBookings from './components/EmptyBookings';
 import MyBookingsHeader from './components/MyBookingsHeader';
 import { goBack } from '../../navigation/navigationService';
 import { useSelector } from 'react-redux';
+import useDateTimeFormatter from '../../hooks/useDateTimeFormatter';
 
 const MyBookingsScreen = () => {
   const { data, isLoading, isFetching, isError } = useMyBookingQuery();
   const works = data?.works ?? [];
-  console.log(works ,"work")
+
 
   /** 🔹 Track first API load */
   const [initialLoadDone, setInitialLoadDone] = useState(false);

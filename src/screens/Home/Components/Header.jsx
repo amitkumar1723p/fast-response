@@ -1,38 +1,48 @@
 import React from "react";
 import { View, Platform } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import HeaderContent from "../../../components/Header/HeaderContent";
 import TopSearchBar from "./TopSearchBar";
 
-const HEADER_HEIGHT = 100; // 🔥 SAME FOR ALL PHONES
+const HEADER_HEIGHT = 100;        // 🔒 FIXED CONTENT HEIGHT
+const SEARCH_OVERLAP = 10;
 
 const Header = () => {
+  const insets = useSafeAreaInsets();
+
   return (
-    <View className="relative">
-      {/* 🔵 BLUE HEADER */}
-      <SafeAreaView
-        edges={["top"]}
+    <View
+      style={{
+        position: "relative",
+        paddingBottom: SEARCH_OVERLAP, // 🔥 reserve space
+      }}
+    >
+      {/* 🔵 HEADER */}
+      <View
         style={{
-          backgroundColor: "#2563EB", borderBottomLeftRadius: 16,
+          height: HEADER_HEIGHT + insets.top, // 🔥 SAME VISUAL HEIGHT EVERY PHONE
+          backgroundColor: "#2563EB",
+          paddingTop: insets.top + (Platform.OS === "android" ? 10 : 0),
+          paddingHorizontal: 16,
+          borderBottomLeftRadius: 16,
           borderBottomRightRadius: 16,
+          overflow: "hidden",
         }}
       >
-        <View
-          style={{
-            height: HEADER_HEIGHT,
-            paddingHorizontal: 16,
-            paddingTop: Platform.OS === "android" ? 10 : 0,
-            borderBottomLeftRadius: 16,
-            borderBottomRightRadius: 16,
-            overflow: "hidden", // 🔥 IMPORTANT
-          }}
-        >
-          <HeaderContent />
-        </View>
-      </SafeAreaView>
+        <HeaderContent />
+      </View>
 
-      {/* 🔍 SEARCH BAR (OVERLAP) */}
-      <View style={{   position:'absolute' ,bottom:-24 ,zIndex:1}} className="w-full">
+      {/* 🔍 SEARCH BAR */}
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          bottom: -SEARCH_OVERLAP,
+          zIndex: 10,
+          elevation: 10,
+        }}
+      >
         <TopSearchBar />
       </View>
     </View>

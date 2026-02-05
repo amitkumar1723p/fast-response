@@ -3,11 +3,15 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { getStatusStyle } from '../utils/bookingHelpers';
 import { navigate } from '../../../navigation/navigationService';
+import useDateTimeFormatter from '../../../hooks/useDateTimeFormatter';
 
 const BookingCard = ({ item, numColumns }) => {
   const status = getStatusStyle(item.status);
   const firstLetter = item.serviceType?.charAt(0) ?? 'F';
-   console.log(item ,'item∂')
+   const { formatDate, formatTime } = useDateTimeFormatter();
+
+
+    
   return (
 
 
@@ -62,20 +66,25 @@ const BookingCard = ({ item, numColumns }) => {
           {status.label}
         </Text>
       </View>
-
+  { console.log()}
       {/* 🔹 Date & Time */}
       <View className="flex-row items-center gap-4 mt-3">
         <View className="flex-row items-center gap-1">
           <Ionicons name="calendar-outline" size={14} color="#9CA3AF" />
           <Text className="text-xs text-gray-500">
-            12/5/2025
+            
+            {
+              formatDate(item?.createdAt)
+            }
           </Text>
         </View>
 
         <View className="flex-row items-center gap-1">
           <Ionicons name="time-outline" size={14} color="#9CA3AF" />
           <Text className="text-xs text-gray-500">
-            9:22 PM
+          {
+              formatTime(item?.createdAt)
+            }
           </Text>
         </View>
       </View>

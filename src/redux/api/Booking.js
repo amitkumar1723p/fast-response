@@ -20,17 +20,25 @@ export const trackBooking = baseApi.injectEndpoints({
       }),
       invalidatesTags: ['MyBookings'], // ✅ yahan hona chahiye
     }),
-    Trakcing: builder.mutation({
-      query: body => ({
-        url: 'api/work/book-technician',
-        method: 'POST',
-        body,
-      }),
-    }),
+    // Trakcing: builder.mutation({
+    //   query: body => ({
+    //     url: 'api/work/book-technician',
+    //     method: 'POST',
+    //     body,
+    //   }),
+    // }),
 
-    // ✅ NEW: Tracking API (GET)
-    getTracking: builder.query({
+      getTracking: builder.query({
       query: (workId) => `/api/track-technician/${workId}`,
+    }),
+   
+    // ✅ NEW: Tracking API (GET)
+    // 🔹 ✅ TRACKING STATUS (GET)
+    getTrackingStatus: builder.query({
+      query: (workId) => `/api/work/status/${workId}`,
+      providesTags: (result, error, workId) => [
+        { type: 'Tracking', id: workId },
+      ],
     }),
 
   }),
@@ -39,6 +47,7 @@ export const {
 
   useGetMatchTechniciansMutation,
   useConfrimBookingMutation,
+    useGetTrackingStatusQuery, // ✅ correct hook
   // ✅ export tracking hook
   useGetTrackingQuery,
 
