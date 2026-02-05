@@ -56,7 +56,7 @@ useEffect(() => {
 
       
    <TouchableOpacity title ="Test Notification" />
-      <TopSearchBar />
+    
       <FlatList
         data={SECTIONS}
         keyExtractor={(item) => item.id}

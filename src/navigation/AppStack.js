@@ -26,16 +26,15 @@ export default function AppStack() {
 
     <Stack.Navigator
       screenOptions={{
-        headerStyle: {
-          backgroundColor: "#2563EB",
-          height: 11,
-          borderBottomLeftRadius: 16,
-          borderBottomRightRadius: 16,
-        },
-        headerTitle: () => <StackHeader />,
-        headerTintColor: "#fff",
-        headerShadowVisible: false,
-
+        // headerStyle: {
+        //   backgroundColor: "#2563EB",
+        //   borderBottomLeftRadius: 16,
+        //   borderBottomRightRadius: 16,
+        // },
+        // headerTitle: () => <StackHeader />,
+        // headerTintColor: "#fff",
+        // headerShadowVisible: false,
+       headerShown: false
       }}
     >
 
@@ -52,16 +51,16 @@ export default function AppStack() {
       <Stack.Screen
         name="MainTabs"
         component={MainTabs}
-        options={({ route }) => {
-          const routeName = getFocusedRouteNameFromRoute(route) ?? 'HomeTab';
+        // options={({ route }) => {
+        //   const routeName = getFocusedRouteNameFromRoute(route) ?? 'HomeTab';
 
-          const hideHeaderTabs = ['HomeTab', 'Categories' ,'More' ,'Tracking'];
+        //   const hideHeaderTabs = [ 'HomeTab', 'Categories' ,'More' ,'Tracking'];
 
-          return {
-            headerShown: !hideHeaderTabs.includes(routeName),
-            headerBackVisible: false,
-          };
-        }}
+        //   return {
+        //     headerShown: !hideHeaderTabs.includes(routeName),
+        //     headerBackVisible: false,
+        //   };
+        // }}
       />
 
       {/* ❌ Bottom Tabs hidden */}
