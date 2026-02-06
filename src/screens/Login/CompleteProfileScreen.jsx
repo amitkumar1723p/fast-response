@@ -13,17 +13,49 @@ import CompleteProfile from "../Login/assets/complete-profile.svg";
 import DarkbgButton from "../../components/Buttons/DarkbgButtom";
 import { saveAuth } from "../../utils/authStorage";
 import { useKeyboard } from "../../hooks/useKeyboard";
-
+import validator from "validator";
 const { width } = Dimensions.get("window");
 
 const CompleteProfileScreen = () => {
+  const [emailError, setEmailError] = useState("");
   const [completeProfile] = useCompleteProfileMutation();
   const { handleMutation, Loading } = useHandleMutation();
   const [userData, setUserData] = useState({});
 
   const { keyboardHeight, isKeyboardVisible } = useKeyboard();
   const insets = useSafeAreaInsets();
+// const handleEmailChange = (text) => {
+//   const cleaned = text.toLowerCase().trim();
 
+//   setUserData({ ...userData, email: cleaned });
+
+//   if (!cleaned) {
+//     setEmailError("Email is required");
+//     return;
+//   }
+
+//   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+//   if (!emailRegex.test(cleaned)) {
+//     setEmailError("Enter valid email");
+//   } else {
+//     setEmailError("");
+//   }
+// };
+
+const handleEmailChange = (text) => {
+  const email = text.toLowerCase().trim();
+
+  setUserData({ ...userData, email });
+
+  if (!email) {
+    setEmailError("Email is required");
+  } else if (!validator.isEmail(email)) {
+    setEmailError("Invalid email");
+  } else {
+    setEmailError("");
+  }
+};
   return (
     <SafeAreaView className="flex-1 bg-white px-6">
       {/* ================= SCROLLABLE FORM ================= */}
@@ -67,12 +99,14 @@ const CompleteProfileScreen = () => {
         />
 
         <Input
-          label="EMAIL ID"
-          placeholder="samantha@mail.com"
-          value={userData?.email}
-          onChange={(text) =>
-            setUserData({ ...userData, email: text })
-          }
+         label="EMAIL ID"
+  placeholder="samantha@mail.com"
+  value={userData?.email}
+  keyboardType="email-address"
+  autoCapitalize="none"
+  error={emailError}
+  onChange={handleEmailChange}
+
         />
 
         <Input
@@ -112,6 +146,7 @@ const CompleteProfileScreen = () => {
                 apiFunc: completeProfile,
                 params: userData,
               });
+                console.log(res ,"Res")
 
               if (res?.isProfileCompleted) {
                 saveAuth({ user: res.user });
@@ -128,23 +163,44 @@ export default CompleteProfileScreen;
 
 /* ================= INPUT COMPONENT (UNCHANGED) ================= */
 
-const Input = ({ label, placeholder, secure, value, onChange }) => {
+const Input = ({
+  label,
+  placeholder,
+  secure,
+  value,
+  onChange,
+  keyboardType = "default",
+  autoCapitalize = "sentences",
+  error,
+}) => {
   return (
     <View className="mb-4">
       <Text className="text-[12px] text-gray-500 mb-1 font-body">
         {label}
       </Text>
 
-      <View className="border border-gray-300 rounded-lg px-4 h-[52px] justify-center">
+      <View
+        className={`border rounded-lg px-4 h-[52px] justify-center ${
+          error ? "border-red-500" : "border-gray-300"
+        }`}
+      >
         <TextInput
           value={value}
           placeholder={placeholder}
           placeholderTextColor="#9CA3AF"
           secureTextEntry={secure}
+          keyboardType={keyboardType}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={false}
           onChangeText={onChange}
           className="text-[15px] text-black font-body"
         />
       </View>
+
+      {error && (
+        <Text className="text-red-500 text-[11px] mt-1">{error}</Text>
+      )}
     </View>
   );
 };
+
