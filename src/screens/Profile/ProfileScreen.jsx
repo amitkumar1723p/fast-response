@@ -50,7 +50,7 @@ const ProfileScreen = () => {
     return (
 
         <>
-            <StatusBar barStyle="light-content" />
+          <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
  
 
 

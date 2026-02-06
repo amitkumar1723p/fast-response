@@ -9,6 +9,7 @@ import {
   Platform,
   ScrollView,
   Keyboard,
+  Alert,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
@@ -30,19 +31,42 @@ const LoginScreen = () => {
 
   const insets = useSafeAreaInsets();
 
+
+   const  handleContinue = async ()=> {
+     if (Loading) return; 
+  if(!phone || phone.length !== 10  ) {
+ return  Alert.alert("Enter Mobile Number")
+  }
+ 
+           
+            const res = await handleMutation({
+              apiFunc: sendOtp,
+              params: { phone },
+            });
+
+            if (res?.success) {
+               Keyboard.dismiss();
+                navigate("OtpVerify", { phone, otp: res?.otp });
+            }
+       
+        
+
+   }
   /* ================= KEYBOARD HEIGHT LISTENER ================= */
-  
+   
 
   return (
     <SafeAreaView className="flex-1 bg-white px-6 pt-4">
-      <StatusBar translucent backgroundColor="transparent" barStyle="dark-content" />
+      <StatusBar backgroundColor="transparent" barStyle="dark-content" />
 
       {/* ================= SCROLLABLE CONTENT ================= */}
       <ScrollView
-        keyboardShouldPersistTaps="handled"
+      keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
+          // backgroundColor:'red',
         flexGrow: 1,
+          // ✅ button ke liye fixed space
           // paddingBottom:
           //   keyboardHeight +  // 🔥 keyboard space
           //   insets.bottom +   // 🔥 safe area
@@ -69,6 +93,8 @@ const LoginScreen = () => {
             onChangeText={setPhone}
             className="flex-1 text-[16px] text-black font-body"
             returnKeyType="done"
+            onSubmitEditing={handleContinue} 
+              
           />
         </View>
 
@@ -80,8 +106,8 @@ const LoginScreen = () => {
         </Text>
 
         {/* Illustration */}
-        <View className="items-center justify-center flex-1 mb-6">
-
+        <View className="items-center justify-center flex-1">
+ 
  
           <LoginILLustration width={"100%"} height={'100%'} />
      
@@ -111,16 +137,7 @@ const LoginScreen = () => {
           disabled={!phone || phone.length !== 10 || Loading}
           loading={Loading}
           title="Continue"
-          onPress={async () => {
-            const res = await handleMutation({
-              apiFunc: sendOtp,
-              params: { phone },
-            });
-
-            if (res?.success) {
-               navigate("OtpVerify", { phone, otp: res?.otp });
-            }
-          }}
+          onPress={handleContinue}
         />
       </View>
     </SafeAreaView>

@@ -14,6 +14,7 @@ const STEPS = [
   { label: 'DISPATCH', icon: 'car' },
   { label: 'IN PROGRESS', icon: 'ellipsis-horizontal' },
   { label: 'CONFIRM', icon: 'checkmark-done' },
+   { label: 'Complete', icon: 'checkmark-done' }, //abi add kiya hai
 ];
 
 /**
@@ -21,10 +22,11 @@ const STEPS = [
  * (⚠️ backend se jo status aata hai wahi use hoga)
  */
 const STEP_ORDER = [
-  'open' , 'approved',
+  'open',
   'dispatch',
   'inprogress',
   'confirm',
+  'completed', // ✅ VERY IMPORTANT
 ];
 
 const TrackingStatusStepper = () => {
@@ -36,8 +38,8 @@ const TrackingStatusStepper = () => {
    * Default = 'open'
    */
   const [currentStatus, setCurrentStatus] = useState('open');
-   console.log(workId ,"workId")
-     
+  console.log(workId, "workId")
+
   /**
    * ======================================================
    * 1️⃣ RTK QUERY → INITIAL STATUS (SOURCE OF TRUTH)
@@ -52,7 +54,7 @@ const TrackingStatusStepper = () => {
     skip: !workId, // ⛔ workId na ho to API mat chalao
   });
 
-  console.log(trackingData ,"trackingData")
+  console.log(trackingData, "trackingData")
 
   /**
    * ✅ API se jo status aaya
@@ -101,10 +103,11 @@ const TrackingStatusStepper = () => {
   /**
    * 🔹 current step index
    */
-const currentIndex = (() => {
-  if (currentStatus === 'approved') return 0; // 👈 SAME AS OPEN
-  return STEP_ORDER.indexOf(currentStatus);
-})();
+  const currentIndex = (() => {
+    if (currentStatus === 'approved') return 0; // 👈 SAME AS OPEN
+      console.log(currentStatus ,"currentStatus")
+    return STEP_ORDER.indexOf(currentStatus);
+  })();
 
   /**
    * ======================================================
@@ -138,8 +141,8 @@ const currentIndex = (() => {
                       isCompleted
                         ? '#22C55E'
                         : isActive
-                        ? '#FFFFFF'
-                        : '#9CA3AF'
+                          ? '#FFFFFF'
+                          : '#9CA3AF'
                     }
                   />
                 </View>

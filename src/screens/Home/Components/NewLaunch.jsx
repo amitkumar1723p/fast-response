@@ -13,6 +13,7 @@ const CARD_WIDTH = 160;
 
 /* ---------------- Card (NO UI CHANGE) ---------------- */
 const Card = ({ item, index, scrollX }) => {
+   console.log(item ,"item")
   const rStyle = useAnimatedStyle(() => {
     const scale = interpolate(
       scrollX.value,

@@ -39,6 +39,7 @@ const Card = ({ item, index, scrollX }) => {
 
       {/* Card */}
       <View className="h-[280px] bg-white rounded-[12px] px-[34px] pt-6 pb-4 shadow-md shadow-blue-600">
+       {console.log(item.image ,"item.image")}
         <Image
           source={{ uri: item.image }}
           className="w-[118px] h-[118px] object-cover self-center mb-4"

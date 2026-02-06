@@ -103,22 +103,22 @@ const CompleteProfileScreen = () => {
             : 0,
         }}
       >
-        <DarkbgButton
-          disabled={Loading}
-          loading={Loading}
-          title="Create Account"
-          onPress={async () => {
-            let res = await handleMutation({
-              apiFunc: completeProfile,
-              params: userData,
-            });
+          <DarkbgButton
+            disabled={Loading}
+            loading={Loading}
+            title="Create Account"
+            onPress={async () => {
+              let res = await handleMutation({
+                apiFunc: completeProfile,
+                params: userData,
+              });
 
-            if (res?.isProfileCompleted) {
-              saveAuth({ user: res.user });
-            }
-          }}
-          className="mb-4"
-        />
+              if (res?.isProfileCompleted) {
+                saveAuth({ user: res.user });
+              }
+            }}
+            className="mb-4"
+          />
       </View>
     </SafeAreaView>
   );

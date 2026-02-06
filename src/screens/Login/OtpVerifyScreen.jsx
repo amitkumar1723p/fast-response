@@ -124,6 +124,9 @@ const OtpVerifyScreen = ({ route }) => {
   }, [FakeOtp]);
   //   fill otp for testing purpose  --end
 
+   const handleContinue = ()=>{
+
+   }
   return (
     <SafeAreaView className="flex-1 bg-white px-6 pt-4">
       <StatusBar translucent backgroundColor="transparent" barStyle="dark-content" />
@@ -149,6 +152,7 @@ const OtpVerifyScreen = ({ route }) => {
         <View className="flex-row justify-between mb-4">
           {otp.map((value, index) => (
             <TextInput
+              onSubmitEditing={submitOtp}
               key={index}
               ref={(ref) => (inputs.current[index] = ref)}
               value={value}
