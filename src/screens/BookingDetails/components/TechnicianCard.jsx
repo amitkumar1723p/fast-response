@@ -67,12 +67,7 @@ const messageTechnician = async (phone) => {
         </Text>
 
         <View className="flex-row gap-3 mt-3">
-          {/* <TouchableOpacity className="bg-blue-600 px-4 py-2 rounded-xl flex-row items-center gap-2">
-            <Ionicons name="call" size={14} color="#fff" />
-            <Text className="text-white text-sm font-heading">
-              Call
-            </Text>
-          </TouchableOpacity> */}
+     
 
           <TouchableOpacity
             disabled={!technician?.phone}

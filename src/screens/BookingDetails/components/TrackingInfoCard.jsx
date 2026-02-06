@@ -16,7 +16,7 @@ const BookingInfoCard = () => {
       <View className="flex-row justify-between items-center border-b-[0.5px] border-gray-400/20 pb-2">
 
         <Text className="text-blue-600 font-heading">
-          Security Specialist1
+          Security Specialist
         </Text>
 
         <View className="bg-blue-600 px-3 py-1 rounded-full">

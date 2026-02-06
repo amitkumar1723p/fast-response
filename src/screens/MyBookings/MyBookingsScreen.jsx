@@ -12,12 +12,12 @@ import EmptyBookings from './components/EmptyBookings';
 import MyBookingsHeader from './components/MyBookingsHeader';
 import { goBack } from '../../navigation/navigationService';
 import { useSelector } from 'react-redux';
-import useDateTimeFormatter from '../../hooks/useDateTimeFormatter';
+ 
 
 const MyBookingsScreen = () => {
   const { data, isLoading, isFetching, isError } = useMyBookingQuery();
   const works = data?.works ?? [];
-
+ 
 
   /** 🔹 Track first API load */
   const [initialLoadDone, setInitialLoadDone] = useState(false);
@@ -41,7 +41,7 @@ const apiCache = useSelector(state => state.api.queries);
         const t = setTimeout(() => {
           setShowFakeSkeleton(false);
           setInitialLoadDone(true);
-        }, 350); // 👈 minimum visible fake skeleton
+        }, 20); // 👈 minimum visible fake skeleton
         return () => clearTimeout(t);
       }
 
