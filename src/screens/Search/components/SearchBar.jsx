@@ -76,7 +76,9 @@ const ModernSearchBar = ({ value, onChange }) => {
 
   return (
     <Animated.View
-      style={[styles.container, { transform: [{ scale: scaleAnim }] }]}
+      style={[styles.container, { transform: [{ scale: scaleAnim }], 
+     marginHorizontal:16 ,marginTop:15
+    }] }
     >
       <Icon name="search-outline" size={22} color="#9CA3AF" />
 

@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
-import { View, Text, FlatList } from 'react-native';
+import { View, Text, FlatList, StatusBar } from 'react-native';
 import { useSelector } from 'react-redux';
 import { useWindowDimensions } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
@@ -16,6 +16,7 @@ import CheckStore from '../../components/CheckStore';
 import OfflineBanner from '../../components/Offline/OfflineBanner';
 import OfflineEmptyState from '../../components/Offline/OfflineEmptyState';
 import { useNetworkStatus } from '../../hooks/useNetworkStatus';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const CATEGORY_ITEM_HEIGHT = 64;
 
@@ -256,7 +257,10 @@ const CategoriesScreen = () => {
    * RENDER
    * ====================================================== */
   return (
-    <View className="flex-1 bg-gray-100">
+
+ <>  
+
+  <View className="flex-1 bg-gray-100">
       {/* OFFLINE INFO */}
       <OfflineBanner visible={!isOnline && hasCachedData} />
 
@@ -328,6 +332,11 @@ const CategoriesScreen = () => {
 
       <CheckStore />
     </View>
+ 
+ </>
+
+
+   
   );
 };
 

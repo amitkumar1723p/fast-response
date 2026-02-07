@@ -82,7 +82,7 @@ import ManualyFetch from "./ManualyFetch";
           showsVerticalScrollIndicator={false}
         >
           {/* SKIP */}
-          <TouchableOpacity onPress={goHome} style={styles.skipBtn}>
+          <TouchableOpacity className="" onPress={goHome} style={styles.skipBtn}>
             <Text style={styles.skipText}>Skip</Text>
           </TouchableOpacity>
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Platform, TouchableOpacity, Alert } from 'react-native';
+import { View, Platform, TouchableOpacity, Alert, StatusBar } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Ionicons';
 import TopSearchBar from '../../Home/Components/TopSearchBar';
@@ -12,7 +12,10 @@ const CategoryHeader = () => {
   const insets = useSafeAreaInsets();
 
   return (
-    <View
+
+    <>
+    <StatusBar barStyle="light-content" className="bg-[#2563EB]" />
+     <View
       style={{
         height: HEADER_HEIGHT +insets.top, // 🔥 SAME VISUAL HEIGHT EVERY PHONE
         backgroundColor: '#2563EB',
@@ -55,6 +58,8 @@ const CategoryHeader = () => {
         </View>
       </View>
     </View>
+    </>
+   
   );
 };
 

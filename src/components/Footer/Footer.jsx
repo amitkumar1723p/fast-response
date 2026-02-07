@@ -78,7 +78,7 @@ function CustomTabBar({ state, descriptors, navigation }) {
 export default function BottomTabs() {
   return (
     <Tab.Navigator
-      screenOptions={{ headerShown: false }}
+      screenOptions={{ headerShown: false, tabBarSafeAreaInsets: { bottom: 'always' }, }}
       tabBar={(props) => <CustomTabBar {...props} />}
     >
       <Tab.Screen name="Home" component={Home} />

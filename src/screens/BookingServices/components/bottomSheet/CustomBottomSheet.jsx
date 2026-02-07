@@ -11,6 +11,8 @@ import {
   Platform,
   Easing,
   StatusBar,
+  TouchableOpacity,
+  Alert,
 } from "react-native";
 
 import {
@@ -19,7 +21,7 @@ import {
   forwardRef,
   useImperativeHandle,
 } from "react";
-
+import Ionicons from "react-native-vector-icons/Ionicons";
 const SCREEN_HEIGHT = Dimensions.get("window").height;
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 const STATUS_BAR_HEIGHT =
@@ -98,7 +100,7 @@ const CustomBottomSheet = forwardRef(
         },
       })
     ).current;
-    const scrollY = useRef(0);
+
     const insets = useSafeAreaInsets();
 
     return (
@@ -114,7 +116,7 @@ const CustomBottomSheet = forwardRef(
           closeSheet();
         }}
       >
-        <View className="flex-1">
+        <View className="flex-1 relative">
           {/* BACKDROP */}
           <TouchableWithoutFeedback onPress={closeSheet}>
             <View className="absolute inset-0 bg-black/40" />
@@ -130,26 +132,39 @@ const CustomBottomSheet = forwardRef(
           >
             {/* HEADER */}
             {showHeader && (
-              <View {...panResponder.panHandlers}>
+              <View {...panResponder.panHandlers} >
                 <View className="items-center py-2">
                   <View className="w-12 h-1 bg-gray-300 rounded-full" />
+
                 </View>
 
-                {sheetheading && (
-                  <Text className="px-4 mb-2 font-heading">
-                    {sheetheading}
-                  </Text>
-                )}
+                {
+                  sheetheading && <Text className="px-4 mb-2 font-heading">{sheetheading}</Text>
+                }
+
+
               </View>
             )}
-
+          <TouchableOpacity
+      onPress={closeSheet}
+      activeOpacity={0.7}
+      style={{
+        position: "absolute",
+        top: 8,
+        right: 12,
+        zIndex: 10,
+      }}
+      hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+    >
+      <Ionicons name="close" size={24} color="#374151" />
+    </TouchableOpacity>
             {/* CONTENT */}
             <ScrollView
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{
-                 paddingBottom:
-      (Platform.OS === "android" ? 60 : 20) + insets.bottom,
+                paddingBottom:
+                  (Platform.OS === "android" ? 60 : 20) + insets.bottom,
               }}
 
             >

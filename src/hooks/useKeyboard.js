@@ -1,12 +1,7 @@
- 
 import { useEffect, useState } from "react";
-import { Keyboard, Platform, Dimensions } from "react-native";
+import { Keyboard, Platform } from "react-native";
 
-const MAX_KEYBOARD_HEIGHT = Math.round(Dimensions.get("window").height * 0.6);
-// 🔒 keyboard kabhi screen ka 60% se zyada nahi hona chahiye
-
-export const useKeyboard = () => {
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
+export const useKeyboardVisible = () => {
   const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
 
   useEffect(() => {
@@ -15,23 +10,13 @@ export const useKeyboard = () => {
     const hideEvent =
       Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
 
-    const onShow = (e) => {
-      const rawHeight = e?.endCoordinates?.height || 0;
-
-      // 🔥 HARDENING
-      const safeHeight = Math.min(rawHeight, MAX_KEYBOARD_HEIGHT);
-
-      setKeyboardHeight(safeHeight);
+    const showSub = Keyboard.addListener(showEvent, () => {
       setIsKeyboardVisible(true);
-    };
+    });
 
-    const onHide = () => {
-      setKeyboardHeight(0);
+    const hideSub = Keyboard.addListener(hideEvent, () => {
       setIsKeyboardVisible(false);
-    };
-
-    const showSub = Keyboard.addListener(showEvent, onShow);
-    const hideSub = Keyboard.addListener(hideEvent, onHide);
+    });
 
     return () => {
       showSub.remove();
@@ -39,8 +24,5 @@ export const useKeyboard = () => {
     };
   }, []);
 
-  return {
-    keyboardHeight,
-    isKeyboardVisible,
-  };
+  return isKeyboardVisible; // ✅ boolean
 };

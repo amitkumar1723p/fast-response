@@ -11,7 +11,8 @@ import mmkvStorage from "../../utils/mmkvstorage";
 import { useLazyGetServicesWithFiltersQuery } from "../../redux/api/serviceApi";
 import { useDispatch } from "react-redux";
 import { searchFailed, searchStarted, searchSuccess } from "../../redux/slices/searchSlice";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useKeyboardVisible } from "../../hooks/useKeyboard";
 
 
 const RECENT_SEARCH_KEY = "recent_searches";
@@ -35,9 +36,9 @@ const SearchScreen = ({ navigation }) => {
   const [subServices, setSubServices] = useState([]);
   const [activeTitle, setActiveTitle] = useState("");
   const [recent, setRecent] = useState([]);
-
+  const isKeyboardVisible = useKeyboardVisible()
   const debounceTimer = useRef(null);
-
+  const insets = useSafeAreaInsets();
   useEffect(() => {
     const stored = mmkvStorage.getItem(RECENT_SEARCH_KEY) || [];
     setRecent(stored);
@@ -100,7 +101,7 @@ const SearchScreen = ({ navigation }) => {
     };
 
     // 🔹 1. save search params only
-    console.log(params, "params")
+
     dispatch(
       searchStarted({
         category: text,
@@ -122,45 +123,46 @@ const SearchScreen = ({ navigation }) => {
   };
 
   return (
-    <>   
-    <StatusBar barStyle="light-content" />
-<SafeAreaView edges={["top"]} className="bg-[#2563EB]" />
- <SafeAreaView
-    className="flex-1 bg-white"
-    edges={["left", "right", "bottom"]}
-  >
-      <KeyboardAvoidingView
+    <>
+      <StatusBar barStyle="light-content" className="bg-[#2563EB]" />
+      <SafeAreaView edges={["top"]} className="bg-[#2563EB]" />
+      <SafeAreaView
         className="flex-1 bg-white"
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        edges={["left", "right", "bottom"]}
       >
-        <ScrollView
-          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 16 }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+        <KeyboardAvoidingView
+       
+          style={{ flex: 1 }}
 
+          behavior={Platform.OS === "ios" ? "padding" : isKeyboardVisible ? "height" : ""}  >
 
 
 
           <SearchBar value={query} onChange={handleSearchBar} />
+          <ScrollView
+            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: isKeyboardVisible ? insets?.bottom + 5 : 5 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
 
-          <SubServiceChips title={activeTitle} data={subServices} onPress={handleSearch} />
+            <SubServiceChips title={activeTitle} data={subServices} onPress={handleSearch} />
 
-          <RecentSearches
-            query={query}
-            data={recent}
-            onPress={handleSearchBar}
-            onClear={() => {
-              setRecent([]);
-              mmkvStorage.removeItem(RECENT_SEARCH_KEY);
-            }}
-          />
+            <RecentSearches
+              query={query}
+              data={recent}
+              onPress={handleSearchBar}
+              onClear={() => {
+                setRecent([]);
+                mmkvStorage.removeItem(RECENT_SEARCH_KEY);
+              }}
+            />
+            
+            
+            <TrendingSearch data={TRENDING} onPress={handleSearch} />
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
 
-          <TrendingSearch data={TRENDING} onPress={handleSearch} />
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
-    
     </>
 
   );

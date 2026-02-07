@@ -21,9 +21,11 @@ import { useSendOtpMutation } from "../../redux/api/authApi";
 import { navigate } from "../../navigation/navigationService";
 
 import LoginILLustration from '../Login/assets/login-illustration.svg'
-const { width, height } = Dimensions.get("window");
+import { useKeyboardVisible } from "../../hooks/useKeyboard";
+
 
 const LoginScreen = () => {
+
   const [phone, setPhone] = useState("");
 
   const [sendOtp] = useSendOtpMutation();
@@ -46,35 +48,58 @@ const LoginScreen = () => {
 
     if (res?.success) {
       Keyboard.dismiss();
-      navigate("OtpVerify", { phone, otp: "" });
+      navigate("OtpVerify", { phone, otp: res?.otp });
     }
+
+
+
+
 
 
 
   }
   /* ================= KEYBOARD HEIGHT LISTENER ================= */
 
+  // {console.log(isKeyboardVisible ,"isKeyboardVisible")}
 
+const isKeyboardVisible = useKeyboardVisible()
+  console.log(isKeyboardVisible ,"isKeyboardVisible")
+  
+
+  // const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+
+  // useEffect(() => {
+  //   const show = Keyboard.addListener("keyboardDidShow", () =>
+  //     setKeyboardVisible(true)
+  //   );
+  //   const hide = Keyboard.addListener("keyboardDidHide", () =>
+  //     setKeyboardVisible(false)
+  //   );
+
+  //   return () => {
+  //     show.remove();
+  //     hide.remove();
+  //   };
+  // }, []);
+
+   
   return (
-    <SafeAreaView className="flex-1 bg-white px-6 pt-4">
+    <SafeAreaView className="flex-1 bg-white px-6 pt-4 border" >
       <StatusBar backgroundColor="transparent" barStyle="dark-content" />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        behavior={Platform.OS === "ios" ? "padding" : isKeyboardVisible ? 'height' : ""}
+         keyboardVerticalOffset={5}   // ✅ yaha
+
       >
         {/* ================= SCROLLABLE CONTENT ================= */}
         <ScrollView
-        
+
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
-              // backgroundColor:'red',
             flexGrow: 1,
-            // ✅ button ke liye fixed space
-            // paddingBottom:
-            //   keyboardHeight +  // 🔥 keyboard space
-            //   insets.bottom +   // 🔥 safe area
-            //   120,              // 🔥 space for button
+
           }}
         >
           {/* Title */}
@@ -110,34 +135,21 @@ const LoginScreen = () => {
           </Text>
 
           {/* Illustration */}
-          <View className="items-center justify-center  flex-1 ">
-
-
+          <View className="items-center justify-center flex-1 ">
             <LoginILLustration width={"100%"} height={'100%'} />
-
-
-
-            {/* <Image
-            source={require("../Login/assets/login-illustration.png")}
-            resizeMode="contain"
-            style={{
-              width: width * 0.7,
-              height: width * 0.7,
-            }}
-          /> */}
           </View>
         </ScrollView>
-       
+
         {/* ================= FIXED BOTTOM BUTTON ================= */}
-        <View  
-        
+        <View
+        className="pb-2"
+
         >
           <OutlineButton
             disabled={!phone || phone.length !== 10 || Loading}
             loading={Loading}
             title="Continue"
             onPress={handleContinue}
-            className="mb-2"
           />
         </View>
       </KeyboardAvoidingView>

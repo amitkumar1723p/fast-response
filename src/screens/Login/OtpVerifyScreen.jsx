@@ -8,6 +8,7 @@ import {
   StatusBar,
   ScrollView,
   KeyboardAvoidingView,
+  Keyboard,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import OutlineButton from "../../components/Buttons/OutlineButton";
@@ -18,6 +19,7 @@ import { storeToken } from "../../utils/keychainStorage";
 import { saveAuth } from "../../utils/authStorage";
  
 import OtpILLustration from '../Login/assets/otp-illustration.svg'
+import { useKeyboardVisible } from "../../hooks/useKeyboard";
 const { width } = Dimensions.get("window");
 
 const OtpVerifyScreen = ({ route }) => {
@@ -125,18 +127,23 @@ const OtpVerifyScreen = ({ route }) => {
   }, [FakeOtp]);
   //   fill otp for testing purpose  --end
 
-   
+
+
+const isKeyboardVisible = useKeyboardVisible()
+  
+ 
+  
   return (
      <> 
     
     <SafeAreaView className="flex-1 bg-white px-6 pt-4">
-      <StatusBar translucent backgroundColor="transparent" barStyle="dark-content" />
+      <StatusBar   backgroundColor="transparent" barStyle="dark-content" />
 
 
       <KeyboardAvoidingView
-
+        keyboardVerticalOffset={5} 
        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}>  
+      behavior={Platform.OS === "ios" ? "padding" : isKeyboardVisible ? "height" :""}  >  
 
 
 
@@ -184,16 +191,18 @@ const OtpVerifyScreen = ({ route }) => {
             <Text className="text-black font-body">privacy policy</Text>
           </Text>
 
-              <View className="items-center flex-1 justify-center mb-4">
+
+    <View className="items-center flex-1 justify-center mb-4">
 
             <OtpILLustration width={"100%"} height={'100%'} />
         
         </View>
+          {/* Illustration */}
          
         </ScrollView>
     
 
-      <View>
+      <View   className="pb-2">
         <OutlineButton
           disabled={
             !phone ||
@@ -204,7 +213,7 @@ const OtpVerifyScreen = ({ route }) => {
           loading={Loading}
           title="Continue"
           onPress={submitOtp}
-          className="mb-3"
+          
 
         />
       </View>

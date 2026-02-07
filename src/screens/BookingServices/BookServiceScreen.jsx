@@ -109,7 +109,7 @@ const longitude = userLocation?.longitude || null;
 
         {/* Custom Bottom Sheet */}
         <CustomBottomSheet
-          sheetheading={''}
+          sheetheading={'Best professional for your slot'}
           ref={sheetRef}
           visible={sheetVisible}
           onClose={() => setSheetVisible(false)}

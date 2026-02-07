@@ -1,6 +1,6 @@
 import React from 'react';
-import { View, ScrollView, StatusBar, Text, TouchableOpacity, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, ScrollView, StatusBar, Text, TouchableOpacity, Alert, KeyboardAvoidingView } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import BookingTabs from './components/BookingTabs';
 import ServiceCard from './components/ServiceCard';
@@ -15,16 +15,17 @@ import { useConfrimBookingMutation, useGetMatchTechniciansMutation } from '../..
 import useHandleMutation from '../../hooks/useHandleMutation';
 import { CommonActions } from "@react-navigation/native";
 import { ColorSpace } from 'react-native-reanimated';
+import { useKeyboardVisible } from '../../hooks/useKeyboard';
 export default function ConfirmBookingScreen({ navigation, route }) {
 
-
-
+  const isKeyboardVisible = useKeyboardVisible()
+const insets = useSafeAreaInsets();
   const ServiceDetails = route?.params?.ServiceDetails || {};
   const technician = route?.params?.technician || {};
   const date = route?.params?.date || null;
   const time = route?.params?.time || null;
   const workId = route?.params?.workId || null;
-     
+
 
 
 
@@ -37,6 +38,8 @@ export default function ConfirmBookingScreen({ navigation, route }) {
 
 
   const handleConfirmBooking = async () => {
+
+
     const payload = {
       workId: workId,                 // ✅ REQUIRED
       technicianId: technician?._id,               // ✅ REQUIRED
@@ -88,34 +91,50 @@ export default function ConfirmBookingScreen({ navigation, route }) {
 
       <SafeAreaView className="flex-1 bg-white" edges={['left', 'right', 'bottom']} >
 
-        <BookingHeader title="Confirm Booking" step="Step 2 of 2" onPress={() => {
-          navigation.goBack()
-        }} />
-        <BookingTabs active="confirm" />
+        <KeyboardAvoidingView
+          // keyboardVerticalOffset={40}
+          style={{ flex: 1 }}
+          behavior={Platform.OS === "ios" ? "padding" : isKeyboardVisible ? "height" : ""}
 
-        <ScrollView className="px-4 mt-4">
-          {/* Summary Card */}
-          <BookingSummeryCard ServiceDetails={ServiceDetails}
-            technician={technician}
-            date={date}
-            time={time} />
+        >
 
 
 
-          <NotesForTechnician
-            value={description}
-            onChangeText={setDescription}
-          />
+          <BookingHeader title="Confirm Booking" step="Step 2 of 2" onPress={() => {
+            navigation.goBack()
+          }} />
 
-          <TotalPaymentCard />
-        </ScrollView>
 
-        <AddressBar />
-        <PrimaryButton
-          title={Loading ? 'Booking...' : 'Confirm & Book'}
-          onPress={handleConfirmBooking}
-          disabled={Loading}
-        />
+          <BookingTabs active="confirm" />
+
+          <ScrollView className="px-4 m-2">
+            {/* Summary Card */}
+            <BookingSummeryCard ServiceDetails={ServiceDetails}
+              technician={technician}
+              date={date}
+              time={time} />
+
+
+
+            <NotesForTechnician
+              value={description}
+              onChangeText={setDescription}
+            />
+
+            <TotalPaymentCard />
+          </ScrollView>
+
+          <AddressBar />
+          <View style={{paddingBottom:isKeyboardVisible ? insets?.bottom:2}}>
+            <PrimaryButton
+              title={Loading ? 'Booking...' : 'Confirm & Book'}
+              onPress={handleConfirmBooking}
+              disabled={Loading}
+            />
+          </View>
+
+
+        </KeyboardAvoidingView>
       </SafeAreaView>
     </>
   );

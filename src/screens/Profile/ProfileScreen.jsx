@@ -15,10 +15,12 @@ import Feather from "react-native-vector-icons/Feather";
 import Octicons from "react-native-vector-icons/Octicons";
 import { StatusBar } from "react-native";
 import { removeAuth } from "../../utils/authStorage";
-import CommonBottomSheet from '../../components/BottomSheet/CustomBottomSheet';
-import EditProfileSheet from './EditProfileBottomSheet';
+// import CommonBottomSheet from '../../components/BottomSheet/CustomBottomSheet';
+// import EditProfileSheet from './EditProfileBottomSheet';
 import { getUser, onAuthChanged } from "../../utils/authStorage";
 import { navigate } from "../../navigation/navigationService";
+import CustomBottomSheet from "../BookingServices/components/bottomSheet/CustomBottomSheet";
+import EditProfileBottomSheet from './EditProfileBottomSheet'
 // agar expo use nahi kar rahe ho to react-native-vector-icons use kar lena
 
 
@@ -45,13 +47,14 @@ const ProfileScreen = () => {
     }, []);
 
 
-
+    // Open Bootom Sheet 
+    const [sheetVisible, setSheetVisible] = useState(false);
 
     return (
 
         <>
-          <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
- 
+            <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
+
 
 
             {/* 🔵 TOP SAFE AREA (Status bar background for iOS) */}
@@ -89,7 +92,7 @@ const ProfileScreen = () => {
 
                                 {/* User Info */}
                                 <View>
-                                    <View style={{ maxWidth: '70%' }}>
+                                    <View style={{ maxWidth: '70%' }} >
                                         <Text
                                             className="font-heading text-base text-gray-900"
                                             numberOfLines={1}
@@ -98,19 +101,36 @@ const ProfileScreen = () => {
                                             {user?.firstName} {user?.lastName}
                                         </Text>
                                     </View>
-                                    <Text className="font-body text-sm text-gray-500">
-                                        {user?.email}
-                                    </Text>
-                                    <Text className="font-body text-sm text-gray-500">
-                                        {user?.phone}
-                                    </Text>
+
+
+                                    <View style={{ maxWidth: '70%' }} >
+
+
+                                        <Text
+                                            numberOfLines={1}
+                                            ellipsizeMode="tail"
+
+                                            className="font-body text-sm text-gray-500">
+                                            {user?.email}
+                                        </Text>
+
+                                    </View>
+
+
+                                    <View style={{ maxWidth: '70%' }} >
+                                        <Text className="font-body text-sm text-gray-500" numberOfLines={1}
+                                            ellipsizeMode="tail">
+                                            {user?.phone}
+                                        </Text>
+                                    </View>
+
                                 </View>
                             </View>
 
                             {/* Edit Button */}
                             <TouchableOpacity
                                 // onPress={() => editSheetRef.current?.open(user)}
-                                onPress={() => sheetRef.current?.open()}
+                                onPress={() => { setSheetVisible(true) }}
                             >
                                 <Text className="text-blue-600 font-heading text-[14px]">
                                     Edit
@@ -209,6 +229,8 @@ const ProfileScreen = () => {
                             </Text>
                         </TouchableOpacity>
                     </View>
+
+
                 </ScrollView>
 
 
@@ -216,21 +238,52 @@ const ProfileScreen = () => {
             </SafeAreaView>
 
 
-            <CommonBottomSheet
+
+
+            {/* //==================== edit profile ======================= */}
+
+
+
+
+
+
+
+
+
+
+            <CustomBottomSheet
                 ref={sheetRef}
-                snapPoints={['60%', '70%']} // 👈 2 levels
-                defaultIndex={1}
-
+                visible={sheetVisible}
+                onClose={() => setSheetVisible(false)}
             >
-                <EditProfileSheet
+                <EditProfileBottomSheet
                     user={user}
-                    onSave={(updatedUser) => {
+                    onSave={() => {
+                        setSheetVisible(false)
+                    }} />
+
+                {/* <ProfessionalSheetCard
+            loadingTechs={loadingTechs}
+            technicians={technicians}
+
+            onConfirm={(tech) => {
+              sheetRef.current?.close(); // 👈 PROPER MANAGEMENT
+
+              navigate("confirm-booking", {
+                ServiceDetails,
+                technician: tech,
+                date: selectedDate,
+                time: selectedTime,
+                workId: workId
+              });
+            }}
+          /> */}
+
+            </CustomBottomSheet>
 
 
-                        sheetRef.current?.close();
-                    }}
-                />
-            </CommonBottomSheet>
+
+
         </>
 
     );
