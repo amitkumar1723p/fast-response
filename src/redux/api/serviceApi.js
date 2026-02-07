@@ -12,6 +12,7 @@ getHomeServices: builder.query({
     url: '/serviceCard/show',
     params,
   }),
+   providesTags: ['HomeServices'], // ✅
   keepUnusedDataFor: 300,
     refetchOnFocus: false,
 }),

@@ -36,7 +36,7 @@ const ServiceCard = ({ item }) => {
               price: item.price,
               serviceType: item.serviceType,
               specialization: item.specialization,
-            cardIcon : item.cardIcon
+              cardIcon : item.cardIcon
 
             }
           });

@@ -12,8 +12,10 @@ import { useGetHomeServicesQuery } from '../../../redux/api/serviceApi';
 const CARD_WIDTH = 160;
 
 /* ---------------- Card (NO UI CHANGE) ---------------- */
+import { TouchableOpacity } from 'react-native';
+import { navigate } from '../../../navigation/navigationService';
+
 const Card = ({ item, index, scrollX }) => {
-   console.log(item ,"item")
   const rStyle = useAnimatedStyle(() => {
     const scale = interpolate(
       scrollX.value,
@@ -27,52 +29,99 @@ const Card = ({ item, index, scrollX }) => {
   return (
     <Animated.View
       style={rStyle}
-      className="w-[134px] bg-[#fff] rounded-xl mr-3 p-2 shadow-md py-[2px]"
+      className="w-[134px] h-[220px] bg-white rounded-xl mr-3 p-2 shadow-md"
     >
-      <Image
-        source={{ uri: item.image }}
-        className="w-[120px] h-[80px] rounded-[8px] my-[8px]"
-        resizeMode="cover"
-      />
+      {/* CONTENT */}
+      <View className="flex-1">
+        {/* IMAGE */}
+        <Image
+          source={{ uri: item?.cardIcon }}
+          className="w-[120px] h-[80px] rounded-[8px] mt-[6px] mb-[6px] self-center"
+          resizeMode="cover"
+        />
 
-      <Text className="text-[14px] font-[500] text-[#000000]">
-        {item.title}
-      </Text>
+        {/* TITLE */}
+        <Text
+          numberOfLines={2}
+          className="text-[14px] font-[500] text-black leading-[18px]"
+        >
+          {item?.title}
+        </Text>
 
-      <Text className="text-[12px] text-[#0000008A] mt-1">
-        ⭐ {item.rating}
-      </Text>
+        {/* PRICE */}
+        <Text className="text-[14px] font-[600] text-[#4A63FF] mt-[4px]">
+          ₹ {item.price}
+        </Text>
+      </View>
 
-      <Text className="text-[14px] font-[600] text-[#4A63FF] mt-1 mb-[8px]">
-        {item.price}
-      </Text>
+      {/* 🔵 BOOK NOW – FIXED AT BOTTOM */}
+      <TouchableOpacity
+        activeOpacity={0.8}
+        onPress={() =>{
+           console.log({
+            _id: item._id,
+              title: item.title,
+              price: item.price,
+              serviceType: item.serviceType,
+              specialization: item.specialization,
+              cardIcon: item.cardIcon,
+           })
+            navigate('book-now', {
+            ServiceDetails: {
+              _id: item._id,
+              title: item.title,
+              price: item.price,
+              serviceType: item.serviceType,
+              specialization: item.specialization,
+              cardIcon: item.cardIcon,
+            },
+          })
+        }
+
+        
+        }
+        className="bg-blue-600 rounded-lg py-[6px] mt-auto"
+      >
+        <Text className="text-white text-center text-[12px] font-[600]">
+          Book Now
+        </Text>
+      </TouchableOpacity>
     </Animated.View>
   );
 };
+
+
+
+
+
+const SkeletonCard = () => {
+  return (
+    <View className="w-[134px] mr-3">
+      <View className="bg-gray-200 rounded-xl p-2 py-[2px]">
+        <View className="w-[120px] h-[80px] bg-gray-300 rounded-[8px] my-[8px]" />
+
+        <View className="h-4 bg-gray-300 rounded w-3/4 mb-2" />
+        <View className="h-3 bg-gray-300 rounded w-1/2 mb-2" />
+        <View className="h-4 bg-gray-300 rounded w-1/3" />
+      </View>
+    </View>
+  );
+};
+
+
+
 
 /* ---------------- Section ---------------- */
 export default function NewLaunch() {
   const scrollX = useSharedValue(0);
 
   const {
-   data: { services = [] } = {},
+    data: { services = [] } = {},
     isLoading,
     isError,
   } = useGetHomeServicesQuery({
     isNewLaunched: true,
   });
-
-  if (isLoading) {
-    return (
-      <View className="h-[160px] justify-center items-center">
-        <ActivityIndicator size="small" color="#4A63FF" />
-      </View>
-    );
-  }
-
-  if (isError || services.length === 0) {
-    return null;
-  }
 
   return (
     <View className="mt-4 bg-[#EDEEF1] py-[24px] overflow-hidden">
@@ -80,29 +129,37 @@ export default function NewLaunch() {
         New Launched Services
       </Text>
 
-      <Animated.FlatList
-        data={services}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyExtractor={(item) => item._id}
-        contentContainerStyle={{ paddingHorizontal: 16 }}
-        scrollEventThrottle={16}
-        onScroll={(e) => {
-          scrollX.value = e.nativeEvent.contentOffset.x;
-        }}
-        renderItem={({ item, index }) => (
-          <Card
-            item={{
-              title: item.title,
-              image: item.cardIcon,
-              rating: item.rating > 0 ? item.rating : 'New',
-              price: `₹${item.price}`,
-            }}
-            index={index}
-            scrollX={scrollX}
-          />
-        )}
-      />
+      {/* 🔥 SKELETON */}
+      {isLoading ? (
+        <Animated.FlatList
+          data={[1, 2, 3, 4]}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(i) => i.toString()}
+          contentContainerStyle={{ paddingHorizontal: 16 }}
+          renderItem={() => <SkeletonCard />}
+        />
+      ) : isError || services.length === 0 ? null : (
+        <Animated.FlatList
+          data={services}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          keyExtractor={(item) => item._id}
+          contentContainerStyle={{ paddingHorizontal: 16 }}
+          scrollEventThrottle={16}
+          onScroll={(e) => {
+            scrollX.value = e.nativeEvent.contentOffset.x;
+          }}
+          renderItem={({ item, index }) => (
+            <Card
+              item={ item}
+              index={index}
+              scrollX={scrollX}
+            />
+          )}
+        />
+      )}
     </View>
   );
 }
+

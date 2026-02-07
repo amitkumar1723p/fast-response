@@ -164,7 +164,7 @@ const BannerSection = () => {
   }, []);
 
   return (
-    <View className="mt-[12px] pb-[10px]">
+    <View className="pt-[12px] pb-[10px] bg-[#EDEEF1]">
       {/* ================= HORIZONTAL BANNER LIST ================= */}
       <FlatList
         ref={listRef}
@@ -200,7 +200,7 @@ const BannerSection = () => {
         }}
 
         renderItem={({ item }) => (
-          <View style={{ width }} className="px-[24px]">
+          <View style={{ width }} className="px-[24px] ">
             <View className="bg-blue-600 rounded-2xl h-[160px] flex-row overflow-hidden">
               {/* LEFT CONTENT */}
               <View className="flex-1 px-4 justify-center">
