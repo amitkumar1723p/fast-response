@@ -75,10 +75,11 @@ const CategoriesScreen = () => {
    * ====================================================== */
   const { data: categoriesData = [] } = useGetCategoriesQuery();
   const allCategories = useMemo(
-    () => [{ category: 'all' }, ...categoriesData],
+    () => [{ category: 'all'  ,page:2}, ...categoriesData],
     [categoriesData]
   );
-
+  console.log(categoriesData ,"cattegoryData")
+  
   /**
    * 🔑 Decide API query params
    * - Search se aaye ho → search params use honge

@@ -59,8 +59,8 @@ const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
 
           {/* Pagination */}
           <View
-            className="flex-row items-center"
-            style={{ marginTop: isTablet ? 24 : 'auto' }}
+            className="flex-row items-center   mt-10  pb-2 pt-3" 
+            style={{ marginTop: isTablet ? 24 : 'auto'  }}
           >
             <View className="w-5 h-2 rounded-full bg-blue-600 mx-1" />
             <View className="w-2 h-2 rounded-full bg-gray-300 mx-1" />
