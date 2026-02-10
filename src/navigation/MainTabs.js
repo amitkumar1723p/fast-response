@@ -23,7 +23,7 @@ export default function MainTabs() {
         >
             <Tab.Screen name="HomeTab" component={HomeScreen}   />
             <Tab.Screen name="Categories" component={Categories}   />
-            <Tab.Screen name="Tracking" component={Tracking} />
+            {/* <Tab.Screen name="Tracking" component={Tracking} /> */}
             <Tab.Screen name="Trending" component={Trending} />
             <Tab.Screen name="More" component={ProfileScreen}  />
         </Tab.Navigator>
