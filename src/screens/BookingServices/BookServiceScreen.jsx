@@ -75,11 +75,11 @@ export default function BookServiceScreen({ navigation, route }) {
       specialization: ServiceDetails.specialization,
       description: ServiceDetails.title,
       serviceCharge: ServiceDetails.price,
-      lat: 28.6315,   // Connaught Place, New Delhi
-      lng: 77.2167,   // Connaught Place, New Delhi
+      // lat: 28.6315,   // Connaught Place, New Delhi
+      // lng: 77.2167,   // Connaught Place, New Delhi
 
-      // lat: latitude,   // Connaught Place, New Delhi
-      // lng: longitude,
+        lat: latitude,   // Connaught Place, New Delhi
+     lng: longitude,
       // Connaught Place, New Delhi
 
       date: selectedDate,

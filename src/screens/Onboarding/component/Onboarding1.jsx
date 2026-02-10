@@ -20,12 +20,12 @@ const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
       contentContainerStyle={{
         flexGrow: 1,
         alignItems: 'center',
-        paddingHorizontal: 24,
+
       }}
     >
       <View
         style={{
-        
+
           maxWidth: 520,
           alignItems: 'center',
         }}
@@ -38,56 +38,59 @@ const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
           />
         </View>
 
-        {/* 🔹 TEXT */}
-        <Text className="text-[24px] leading-[32px] text-black font-heading mt-8 mb-2 text-center">
-          Welcome to Fast Response
-        </Text>
+        <View className='flex-1 justify-between items-center px-3' >
 
-        <Text className="text-[14px] leading-[18px] text-gray-500 font-body text-center px-2">
-          Make smart decisions! Set clear timelines for projects and celebrate
-          your achievements!
-        </Text>
+          {/* 🔹 TEXT */}
+          <View>
 
-        {/* 🔹 PAGINATION */}
-        <View className="flex-row items-center mt-10 mb-6">
-          <View className="w-5 h-2 rounded-full bg-blue-600 mx-1" />
-          <View className="w-2 h-2 rounded-full bg-gray-300 mx-1" />
-          <View className="w-2 h-2 rounded-full bg-gray-300 mx-1" />
-        </View>
-
-        {/* 🔹 BUTTONS */}
-        <View className="w-full items-center mt-4 mb-6">
-          <TouchableOpacity
-            onPress={onNext}
-            style={{ width: isTablet ? 420 : width * 0.88 }}
-            className={`${
-              isActiveBtn ? 'bg-blue-600' : 'border border-blue-600'
-            } py-4 rounded-full items-center mb-4`}
-          >
-            <Text
-              className={`${
-                isActiveBtn ? 'text-white' : 'text-blue-600'
-              } text-[15px] font-body`}
-            >
-              Next
+            <Text className="text-[24px] leading-[32px] text-black font-heading mt-8 mb-2 text-center">
+              Welcome to Fast Response
             </Text>
-          </TouchableOpacity>
 
-          <TouchableOpacity
-            onPress={onFinish}
-            style={{ width: isTablet ? 420 : width * 0.88 }}
-            className={`${
-              isActiveBtn ? 'border border-blue-600' : 'bg-blue-600'
-            } py-4 rounded-full items-center`}
-          >
-            <Text
-              className={`${
-                isActiveBtn ? 'text-blue-600' : 'text-white'
-              } text-[15px] font-body`}
-            >
-              Skip
+            <Text className="text-[14px] leading-[18px] text-gray-500 font-body text-center px-2">
+              Make smart decisions! Set clear timelines for projects and celebrate
+              your achievements!
             </Text>
-          </TouchableOpacity>
+
+          </View>
+
+          {/* 🔹 PAGINATION */}
+          <View className="flex-row items-center mt-10 mb-6">
+            <View className="w-5 h-2 rounded-full bg-blue-600 mx-1" />
+            <View className="w-2 h-2 rounded-full bg-gray-300 mx-1" />
+            <View className="w-2 h-2 rounded-full bg-gray-300 mx-1" />
+          </View>
+
+          {/* 🔹 BUTTONS */}
+          <View className="w-full items-center mt-4 mb-6">
+            <TouchableOpacity
+              onPress={onNext}
+              style={{ width: isTablet ? 420 : width * 0.88 }}
+              className={`${isActiveBtn ? 'bg-blue-600' : 'border border-blue-600'
+                } py-4 rounded-full items-center mb-4`}
+            >
+              <Text
+                className={`${isActiveBtn ? 'text-white' : 'text-blue-600'
+                  } text-[15px] font-body`}
+              >
+                Next
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={onFinish}
+              style={{ width: isTablet ? 420 : width * 0.88 }}
+              className={`${isActiveBtn ? 'border border-blue-600' : 'bg-blue-600'
+                } py-4 rounded-full items-center`}
+            >
+              <Text
+                className={`${isActiveBtn ? 'text-blue-600' : 'text-white'
+                  } text-[15px] font-body`}
+              >
+                Skip
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </ScrollView>

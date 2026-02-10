@@ -117,7 +117,7 @@ const ProfileScreen = () => {
                                     </View>
 
 
-                                    <View style={{ maxWidth: '70%' }} >
+                                    <View style={{ maxWidth: '100%' }} >
                                         <Text className="font-body text-sm text-gray-500" numberOfLines={1}
                                             ellipsizeMode="tail">
                                             {user?.phone}

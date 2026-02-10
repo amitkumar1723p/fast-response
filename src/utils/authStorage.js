@@ -1,78 +1,83 @@
-    // src/utils/authStorage.js
+// src/utils/authStorage.js
 
-    import { getToken, removeToken } from "./keychainStorage";
-    import mmkvStorage from "./mmkvstorage";
- 
-    const USER_KEY = "user";
+import { getToken, removeToken } from "./keychainStorage";
+import mmkvStorage from "./mmkvstorage";
+import { store } from "../redux/store";
+import { baseApi } from "../redux/api/baseApi";
+import { googlePlacesApi } from "../redux/api/googlePlacesApi";
 
+const USER_KEY = "user";
 
-    export const authChangeListeners = [];
+export const authChangeListeners = [];
 
-    export const triggerAuthChanged = () => {
-      authChangeListeners.forEach(cb => cb());
-    };
+export const triggerAuthChanged = () => {
+  authChangeListeners.forEach(cb => cb());
+};
 
-    export const onAuthChanged = (cb) => {
-      authChangeListeners.push(cb);
-    };
+export const onAuthChanged = (cb) => {
+  authChangeListeners.push(cb);
+};
 
+/* ---------------------------- */
+/* 🔐 SAVE AUTH DATA             */
+/* ---------------------------- */
+export async function saveAuth({ user }) {
+  try {
+    mmkvStorage.setItem(USER_KEY, user);
+    triggerAuthChanged();
+    return true;
+  } catch (e) {
+    console.log("saveAuth error:", e);
+    return false;
+  }
+}
 
+/* ---------------------------- */
+/* 🔓 GET AUTH DATA              */
+/* ---------------------------- */
+export async function getAuth() {
+  try {
+    const token = await getToken();
+    const user = mmkvStorage.getItem(USER_KEY);
+    return { token, user };
+  } catch (e) {
+    console.log("getAuth error:", e);
+    return { token: null, user: null };
+  }
+}
 
-    // ----------------------------
-    // 🔐 SAVE AUTH DATA
-    // ----------------------------
-    export async function saveAuth({ user }) {
-      try {
+/* ---------------------------- */
+/* ❌ REMOVE AUTH DATA (LOGOUT)  */
+/* ---------------------------- */
+export async function removeAuth() {
+  try {
+    // 🔐 Secure storage
+    await removeToken();
 
-    
-        // Save token securely
-        mmkvStorage.setItem(USER_KEY, user); // Save user fast in MMKV
+    // 🧹 MMKV clear
+    mmkvStorage.clearAll();
 
-        triggerAuthChanged(); // 🧠 Notify AppNavigator
-        return true;
-      } catch (e) {
-        console.log("saveAuth error:", e);
-        return false;
-      }
-    }
+    // 🔥 RTK Query cache reset
+    store.dispatch(baseApi.util.resetApiState());
+    store.dispatch(googlePlacesApi.util.resetApiState());
 
-    // ----------------------------
-    // 🔓 GET AUTH DATA
-    // ----------------------------
-    export async function getAuth() {
-      try {
+    // 🔥 Redux slices full reset
+    store.dispatch({ type: "LOGOUT" });
 
-        const token = await getToken();
-        const user = mmkvStorage.getItem(USER_KEY);
+    // 🔁 Notify navigator
+    triggerAuthChanged();
 
+    return true;
+  } catch (e) {
+    console.log("removeAuth error:", e);
+    return false;
+  }
+}
 
-        return { token, user };
-      } catch (e) {
-        console.log("getAuth error:", e);
-        return { token: null, user: null };
-      }
-    }
-
-    // ----------------------------
-    // ❌ REMOVE AUTH DATA (LOGOUT)
-    // ----------------------------
-    export async function removeAuth() {
-      try {
-        
-        await removeToken();                    // remove secure token
-       mmkvStorage.clearAll()  // remove user
-          triggerAuthChanged();   
-        return true;
-      } catch (e) {
-        console.log("removeAuth error:", e);
-        return false;
-      }
-    }
-
-    export function getUser() {
-      const user = mmkvStorage.getItem(USER_KEY);
-      return user
-    }
-
-
+/* ---------------------------- */
+/* 👤 GET USER (MMKV)            */
+/* ---------------------------- */
+export function getUser() {
+  return mmkvStorage.getItem(USER_KEY);
+}
 
