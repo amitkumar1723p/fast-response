@@ -26,7 +26,7 @@ const STEP_ORDER = [
   'dispatch',
   'inprogress',
   'confirm',
-  'completed', // ✅ VERY IMPORTANT
+  'completed',   // ✅ VERY IMPORTANT
 ];
 
 const TrackingStatusStepper = () => {

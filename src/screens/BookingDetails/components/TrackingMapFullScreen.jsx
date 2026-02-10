@@ -27,7 +27,7 @@ const workId = route?.params?.workId || MainScreenWorkId;
 const technicianId = route?.params?.technicianId  || MainScreenTechnicianId;
   const insets = useSafeAreaInsets();
 
-  // ✅ Live technician location
+  // ✅ Live technician locationa
   const [liveTechnician, setLiveTechnician] = React.useState(null);
 
   // ✅ RTK query for initial data (polyline + ETA + distance)

@@ -17,12 +17,14 @@ export default function FloatingBookingPill() {
 
   return (
     <Animated.View
+
       style={[
         {
           position: "absolute",
           bottom: 95,
           alignSelf: "center",
           zIndex: 100,
+          backgroundColor:"red"
         },
         rStyle,
       ]}
