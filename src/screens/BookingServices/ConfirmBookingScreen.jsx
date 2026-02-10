@@ -58,8 +58,10 @@ const insets = useSafeAreaInsets();
       // TODO (future):
       // addressId / location string
     };
+   
+     console.log(payload ,"handleConfirmBooking")
 
-
+ 
     const res = await handleMutation({
       apiFunc: confrimBooking,
       params: payload,

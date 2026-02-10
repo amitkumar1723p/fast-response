@@ -8,6 +8,9 @@ export default function BookingSummaryCard({
   date,
   time,
 }) {
+
+
+  
   return (
     <View className="border border-gray-200 rounded-xl p-4 bg-white">
       {/* 🔹 Service Title */}

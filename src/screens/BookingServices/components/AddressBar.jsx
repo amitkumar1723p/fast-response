@@ -1,17 +1,24 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useSelector } from 'react-redux';
 import CustomBottomSheet from './bottomSheet/CustomBottomSheet';
 import ManualyFetch from '../../LocationScreen/Component/ManualyFetch'
-const AddressBar = () => {
+const AddressBar = ({ OpenSheet }) => {
 
   const sheetRef = useRef(null);
   const [sheetVisible, setSheetVisible] = useState(false);
   const fetchCurrentLocation = useSelector(
     state => state.location.userLocation
   );
-  console.log(fetchCurrentLocation ,"fetchCurrentLocation")
+  useEffect(() => {
+    console.log(OpenSheet, "OpenSeet")
+    if (OpenSheet == true) {
+      setSheetVisible(true)
+    } 
+  }, [OpenSheet])
+  // console.log(fetchCurrentLocation, "fetchCurrentLocation")
+
 
 
   return (
@@ -68,20 +75,20 @@ const AddressBar = () => {
 
       </CustomBottomSheet> */}
       <CustomBottomSheet
-  sheetBg="bg-[#F4F7FB]"
-  ref={sheetRef}
-  showHeader={false}
-  heightPercent={0.65}
-  visible={sheetVisible}
-  onClose={() => setSheetVisible(false)}
->
-  {({ sheetHeight }) => (
-    <ManualyFetch
-      sheetHeight={sheetHeight}
-      onClose={() => setSheetVisible(false)}
-    />
-  )}
-</CustomBottomSheet>
+        sheetBg="bg-[#F4F7FB]"
+        ref={sheetRef}
+        showHeader={false}
+        heightPercent={0.65}
+        visible={sheetVisible}
+        onClose={() => setSheetVisible(false)}
+      >
+        {({ sheetHeight }) => (
+          <ManualyFetch
+            sheetHeight={sheetHeight}
+            onClose={() => setSheetVisible(false)}
+          />
+        )}
+      </CustomBottomSheet>
 
 
     </>

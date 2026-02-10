@@ -1,34 +1,88 @@
 import { View, Text, TouchableOpacity } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
- 
+import { useSelector } from "react-redux";
 
+export default function ShowTechnision({ onPress ,Technician }) {
+  // const technician = useSelector(
+  //   state => state?.selectedTechnician?.confrimBookingScreenData?.technician
+  // );
+    const technician =  Technician
 
-export default function ShowTechnision({ onPress ,loadingTechs }) {
+  const technician4 = useSelector(
+    state => state.selectedTechnician)
+        console.log(technician4 ,'technician4')
+  const isSelected = !!technician;
+   
+
   return (
     <TouchableOpacity
-      activeOpacity={0.8}
+      activeOpacity={0.85}
       onPress={onPress}
-      className="mx-4 mb-3 p-4 rounded-xl bg-blue-50 border border-blue-200"
+      className={`mx-4 mb-3 p-4 rounded-xl border
+        ${isSelected ? "bg-green-50 border-green-300" : "bg-blue-50 border-blue-200"}
+      `}
     >
       <View className="flex-row items-center justify-between">
-        {/* Left Info */}
+
+        {/* LEFT */}
         <View className="flex-row items-center flex-1">
-          <View className="w-12 h-12 bg-blue-200 rounded-full items-center justify-center">
-            <Ionicons name="people-outline" size={22} color="#2563EB" />
+          <View
+            className={`w-12 h-12 rounded-full items-center justify-center
+              ${isSelected ? "bg-green-600" : "bg-blue-600"}
+            `}
+          >
+            <Ionicons name="person-outline" size={22} color="#fff" />
           </View>
 
           <View className="ml-3 flex-1">
-            <Text className="font-heading text-sm text-gray-900">
-              View all professionals
-            </Text>
-            <Text className="text-xs text-gray-500 mt-1">
-              Compare ratings, ETA & jobs before choosing
-            </Text>
+            {isSelected ? (
+              <>
+                {/* ✅ FULL NAME */}
+                <Text className="font-heading text-sm text-gray-900">
+                  {technician.firstName} {technician.lastName } 
+                </Text>
+
+                {/* ✅ CONTACT */}
+                {technician.phone && (
+                  <Text className="text-xs text-gray-600 mt-1">
+                    📞 {technician.phone}
+                  </Text>
+                )}
+
+                <Text className="text-xs text-green-700 mt-1">
+                  You selected this technician
+                </Text>
+              </>
+            ) : (
+              <>
+                <Text className="font-heading text-sm text-gray-900">
+                  Select a Technician
+                </Text>
+
+                <Text className="text-xs text-gray-500 mt-1">
+                  Choose a professional for this job
+                </Text>
+              </>
+            )}
           </View>
         </View>
 
-        {/* Right Arrow */}
-        <Ionicons name="chevron-forward" size={20} color="#2563EB" />
+        {/* RIGHT CTA */}
+        <View className="flex-row items-center">
+          <Text
+            className={`text-xs mr-1 font-medium
+              ${isSelected ? "text-green-700" : "text-blue-600"}
+            `}
+          >
+            {isSelected ? "Change" : "Select"}
+          </Text>
+
+          <Ionicons
+            name="chevron-forward-circle"
+            size={22}
+            color={isSelected ? "#15803D" : "#2563EB"}
+          />
+        </View>
       </View>
     </TouchableOpacity>
   );

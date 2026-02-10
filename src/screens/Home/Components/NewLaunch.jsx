@@ -91,7 +91,15 @@ const Card = ({ item, index, scrollX }) => {
 };
 
 
-
+const NotFound = ({ text = 'No services found' }) => {
+  return (
+    <View className="h-[180px] justify-center items-center">
+      <Text className="text-gray-500 text-[14px]">
+        {text}
+      </Text>
+    </View>
+  );
+};
 
 
 const SkeletonCard = () => {
@@ -139,7 +147,7 @@ export default function NewLaunch() {
           contentContainerStyle={{ paddingHorizontal: 16 }}
           renderItem={() => <SkeletonCard />}
         />
-      ) : isError || services.length === 0 ? null : (
+      ) : isError   ?   <NotFound text="Something went wrong" />: services.length === 0 ?   <NotFound text="No services available right now" /> : (
         <Animated.FlatList
           data={services}
           horizontal

@@ -2,7 +2,7 @@
 
     import { getToken, removeToken } from "./keychainStorage";
     import mmkvStorage from "./mmkvstorage";
-
+ 
     const USER_KEY = "user";
 
 
@@ -24,7 +24,7 @@
     export async function saveAuth({ user }) {
       try {
 
-   console.log( user ,"user" )
+    
         // Save token securely
         mmkvStorage.setItem(USER_KEY, user); // Save user fast in MMKV
 
@@ -58,8 +58,9 @@
     // ----------------------------
     export async function removeAuth() {
       try {
+        
         await removeToken();                    // remove secure token
-        mmkvStorage.removeItem(USER_KEY);       // remove user
+       mmkvStorage.clearAll()  // remove user
           triggerAuthChanged();   
         return true;
       } catch (e) {

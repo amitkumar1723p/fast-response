@@ -62,8 +62,8 @@ const Card = ({ item, index, scrollX }) => {
         {/* BOOK NOW BUTTON */}
         <TouchableOpacity
           onPress={() => {
-  console.log(item ,'item')
-           
+            console.log(item, 'item')
+
 
             navigate('book-now', {
               ServiceDetails: {
@@ -78,17 +78,17 @@ const Card = ({ item, index, scrollX }) => {
 
 
             });
-              navigate('book-now', {
-                        ServiceDetails: {
-                          _id: item._id,
-                          title: item.title,
-                          price: item.price,
-                          serviceType: item.serviceType,
-                          specialization: item.specialization,
-                          cardIcon : item.cardIcon
+            navigate('book-now', {
+              ServiceDetails: {
+                _id: item._id,
+                title: item.title,
+                price: item.price,
+                serviceType: item.serviceType,
+                specialization: item.specialization,
+                cardIcon: item.cardIcon
 
-                        }
-                      });
+              }
+            });
           }}
           activeOpacity={0.8}
           className="mt-auto bg-blue-600 rounded-lg py-2"
@@ -102,7 +102,15 @@ const Card = ({ item, index, scrollX }) => {
   );
 };
 
-
+const NotFound = ({ text = 'No services found' }) => {
+  return (
+    <View className="h-[180px] justify-center items-center">
+      <Text className="text-gray-500 text-[14px]">
+        {text}
+      </Text>
+    </View>
+  );
+};
 
 const SkeletonCard = () => {
   return (
@@ -134,7 +142,7 @@ export default function MostBookedSection({ trendingScreen }) {
   } = useGetHomeServicesQuery({
     isMostBooked: true,
   });
-   console.log(services ,"data")
+  console.log(services, "data")
 
   return (
     <View className="mt-6">
@@ -155,7 +163,10 @@ export default function MostBookedSection({ trendingScreen }) {
             <SkeletonCard key={i} />
           ))}
         </ScrollView>
-      ) : isError || services.length === 0 ? null : (
+      ) : isError ? <NotFound text="Something went wrong" /> : services.length === 0 ? <NotFound text="No services available right now" /> : (
+
+
+
         <Animated.FlatList
           data={services}
           horizontal
@@ -168,7 +179,7 @@ export default function MostBookedSection({ trendingScreen }) {
           }}
           renderItem={({ item, index }) => (
             <Card
-              item={ item}
+              item={item}
               index={index}
               scrollX={scrollX}
             />

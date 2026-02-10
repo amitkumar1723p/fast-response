@@ -24,40 +24,40 @@
                 {state.routes.map((route, index) => {
                     const isFocused = state.index === index;
 
-                    if (route.name === "Tracking") {
-                        return (
-                            <TouchableOpacity
-                                key={route.key}
-                                onPress={() => navigation.navigate(route.name)}
-                                activeOpacity={0.8}
-                                style={{
-                                    width: 90,
-                                    height: 90,
-                                    backgroundColor: "#fff",
-                                    borderRadius: 45,
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    marginTop: -60,
-                                    elevation: 12,
-                                }}
-                            >
-                                <Icon
-                                    name="git-compare-outline"
-                                    size={28}
-                                    color={isFocused ? "#2563EB" : "#6B7280"}
-                                />
-                                <Text
-                                    style={{
-                                        fontSize: 12,
-                                        marginTop: 4,
-                                        color: isFocused ? "#2563EB" : "#6B7280",
-                                    }}
-                                >
-                                    Tracking
-                                </Text>
-                            </TouchableOpacity>
-                        );
-                    }
+                    // if (route.name === "Tracking") {
+                    //     return (
+                    //         <TouchableOpacity
+                    //             key={route.key}
+                    //             onPress={() => navigation.navigate(route.name)}
+                    //             activeOpacity={0.8}
+                    //             style={{
+                    //                 width: 90,
+                    //                 height: 90,
+                    //                 backgroundColor: "#fff",
+                    //                 borderRadius: 45,
+                    //                 alignItems: "center",
+                    //                 justifyContent: "center",
+                    //                 marginTop: -60,
+                    //                 elevation: 12,
+                    //             }}
+                    //         >
+                    //             <Icon
+                    //                 name="git-compare-outline"
+                    //                 size={28}
+                    //                 color={isFocused ? "#2563EB" : "#6B7280"}
+                    //             />
+                    //             <Text
+                    //                 style={{
+                    //                     fontSize: 12,
+                    //                     marginTop: 4,
+                    //                     color: isFocused ? "#2563EB" : "#6B7280",
+                    //                 }}
+                    //             >
+                    //                 Tracking
+                    //             </Text>
+                    //         </TouchableOpacity>
+                    //     );
+                    // }
 
                     const iconName = {
                         HomeTab: "home-outline",

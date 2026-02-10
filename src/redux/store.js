@@ -7,11 +7,13 @@ import searchReducer from "./slices/searchSlice.js";
 // import authReducer from './slices/authSlice.js';
 import locationReducer from "./slices/locationSlice.js";
 import { googlePlacesApi } from "./api/googlePlacesApi";
+import selectedTechnicianReducer from "./slices/selectedTechnicianSlice";
 export const store = configureStore({
   reducer: {
     // auth: alertReducer,
     search: searchReducer,
     technicians: techniciansReducer,
+    selectedTechnician: selectedTechnicianReducer, // ✅ ADD THIS
     alert: alertReducer,
     location: locationReducer, // 👈 ADD THIS
     [baseApi.reducerPath]: baseApi.reducer,

@@ -74,19 +74,19 @@ const BookingCard = ({ item, numColumns }) => {
           <Text className="text-xs text-gray-500">
             
             {
-              formatDate(item?.createdAt)
+              formatDate(item?.date)
             }
           </Text>
         </View>
 
-        <View className="flex-row items-center gap-1">
+        {/* <View className="flex-row items-center gap-1">
           <Ionicons name="time-outline" size={14} color="#9CA3AF" />
           <Text className="text-xs text-gray-500">
           {
               formatTime(item?.createdAt)
             }
           </Text>
-        </View>
+        </View> */}
       </View>
 
       {/* 🔹 Progress */}
