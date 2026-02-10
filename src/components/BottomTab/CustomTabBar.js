@@ -7,7 +7,7 @@ import FloatingBookingCarousel from "../BottomTab/FloatingBookingCarousel";
 export default function CustomTabBar({ state, navigation }) {
     const insets = useSafeAreaInsets();
     const [enableborderRadius, setenableborderRadius] = useState(true)
-    console.log(enableborderRadius ,"enableborderRadius" )
+     
 
     return (
         <>

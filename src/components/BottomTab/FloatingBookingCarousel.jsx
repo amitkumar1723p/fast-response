@@ -108,7 +108,7 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
   useEffect(() => {
 
     if (works?.length>0) {
-      setenableborderRadius(false)
+      setenableborderRadius(false )
     }
 
     if (!works?.length) {
