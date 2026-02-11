@@ -101,6 +101,8 @@ export default function AppStack() {
         name="book-now"
         component={BookServiceScreen}
       />
+        
+
 
       <Stack.Screen name="confirm-booking" component={ConfirmBookingScreen}   />
 

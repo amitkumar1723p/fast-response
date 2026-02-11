@@ -6,10 +6,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { navigate } from '../../../navigation/navigationService';
 import { getSocket } from '../../../utils/socket';
+import CancelBookingModal from "../../../components/modal/CancelBookingModal";
+
 const TrackingFooterContent = ({ workId, technicianId, data }) => {
 
   const [DistanceTime, setDistanceTime] = useState({})
-
+const [showCancelModal, setShowCancelModal] = useState(false);
   useEffect(() => {
     setDistanceTime({ etaMinutes: data?.eta, distance: data?.distance })
   }, [data])
@@ -38,6 +40,7 @@ const TrackingFooterContent = ({ workId, technicianId, data }) => {
 
   const insets = useSafeAreaInsets(); // 👈 bottom safe area
   return (
+     <> 
     <View className="px-5"
 
       style={{
@@ -85,7 +88,28 @@ const TrackingFooterContent = ({ workId, technicianId, data }) => {
         </Text>
         <Ionicons name="chevron-forward" size={18} color="#fff" />
       </TouchableOpacity>
+ <TouchableOpacity
+  onPress={() => setShowCancelModal(true)}
+  activeOpacity={0.85}
+  className="bg-red-500 py-4 rounded-2xl flex-row items-center justify-center gap-2 mt-3"
+>
+  <Text className="text-white font-heading text-base">
+    Cancel Booking
+  </Text>
+  <Ionicons name="close-circle-outline" size={18} color="#fff" />
+</TouchableOpacity>
     </View>
+
+    <CancelBookingModal
+  visible={showCancelModal}
+  onClose={() => setShowCancelModal(false)}
+  onConfirm={() => {
+    setShowCancelModal(false);
+    navigate("cancel-booking", { workId });
+  }}
+/>
+
+    </>
   );
 };
 

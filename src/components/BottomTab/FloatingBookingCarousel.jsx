@@ -9,8 +9,6 @@ import LinearGradient from "react-native-linear-gradient";
 import { useMyBookingQuery, useMyBookingStatusQuery } from "../../redux/api/bookingApi";
 import { useNavigation } from "@react-navigation/native";
 import { getSocket } from "../../utils/socket";
-import { navigate } from "../../navigation/navigationService";
-import { retry } from "@reduxjs/toolkit/query";
 
 const { width } = Dimensions.get("window");
 const AUTO_SLIDE_TIME = 3000;
@@ -21,19 +19,10 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
   /* ---------------------------------------------------
      1️⃣ API DATA
   --------------------------------------------------- */
-  // const { data } = useMyBookingQuery();
-  // const works =
-  //   (data?.works ?? []).filter(work =>
-  //     ALLOWED_STATUSES.includes(work.status)
-  //   );
-  const { data } = useMyBookingStatusQuery({
+  const { data } = useMyBookingStatusQuery ({
   status: ["approved", "dispatch"],
 });
-   console.log(data ,"user booking")
-  const works =
-    (data?.works ?? []).filter(work =>
-      ALLOWED_STATUSES.includes(work.status)
-    );
+  const works = data?.works ?? [];
 
   /* ---------------------------------------------------
      2️⃣ REALTIME STORE (KEY = workId)
@@ -74,21 +63,16 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
       }));
     });
 
-
+    // 🔴 WORK STATUS realtime
     socket.on("work_status_update", payload => {
+      /**
+       * payload = {
+       *   workId,
+       *   status, // open | dispatch | inprogress | confirm | completed
+       * }
+       */
       if (!payload?.workId || !payload?.status) return;
 
-      // ❌ agar allowed nahi hai → card remove
-      if (!ALLOWED_STATUSES.includes(payload.status)) {
-        setRealtimeMap(prev => {
-          const copy = { ...prev };
-          delete copy[payload.workId];
-          return copy;
-        });
-        return;
-      }
-
-      // ✅ allowed hai → update
       setRealtimeMap(prev => ({
         ...prev,
         [payload.workId]: {
@@ -97,7 +81,6 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
         },
       }));
     });
-
 
     // 🧹 cleanup
     return () => {
@@ -114,8 +97,7 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
   const translateY = useSharedValue(0);
 
   useEffect(() => {
-
-    if (works?.length>0) {
+     if (works?.length>0) {
       setenableborderRadius(false )
     }
 
@@ -141,7 +123,7 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
   /* ---------------------------------------------------
      5️⃣ UI
   --------------------------------------------------- */
-  if (works?.length == 0) {
+    if (works?.length == 0) {
     return <></>
   }
   return (
@@ -339,4 +321,5 @@ function PremiumBookingCard({ item, realtime, navigation }) {
     </View>
   );
 }
+
 

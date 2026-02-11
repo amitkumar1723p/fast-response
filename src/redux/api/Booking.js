@@ -18,16 +18,9 @@ export const trackBooking = baseApi.injectEndpoints({
         method: 'POST',
         body,
       }),
-      invalidatesTags: ['MyBookings'], // ✅ yahan hona chahiye
+      invalidatesTags: ['MyBookings' ,'myBookingStatus'], // ✅ yahan hona chahiye
     }),
-    // Trakcing: builder.mutation({
-    //   query: body => ({
-    //     url: 'api/work/book-technician',
-    //     method: 'POST',
-    //     body,
-    //   }),
-    // }),
-
+    
       getTracking: builder.query({
       query: (workId) => `/api/track-technician/${workId}`,
     }),
