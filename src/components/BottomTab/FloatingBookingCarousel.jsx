@@ -6,7 +6,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { FlatList } from "react-native-gesture-handler";
 import LinearGradient from "react-native-linear-gradient";
-import { useMyBookingQuery } from "../../redux/api/bookingApi";
+import { useMyBookingQuery, useMyBookingStatusQuery } from "../../redux/api/bookingApi";
 import { useNavigation } from "@react-navigation/native";
 import { getSocket } from "../../utils/socket";
 import { navigate } from "../../navigation/navigationService";
@@ -21,7 +21,15 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
   /* ---------------------------------------------------
      1️⃣ API DATA
   --------------------------------------------------- */
-  const { data } = useMyBookingQuery();
+  // const { data } = useMyBookingQuery();
+  // const works =
+  //   (data?.works ?? []).filter(work =>
+  //     ALLOWED_STATUSES.includes(work.status)
+  //   );
+  const { data } = useMyBookingStatusQuery({
+  status: ["approved", "dispatch"],
+});
+   console.log(data ,"user booking")
   const works =
     (data?.works ?? []).filter(work =>
       ALLOWED_STATUSES.includes(work.status)

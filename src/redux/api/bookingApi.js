@@ -11,42 +11,35 @@ export const bookingApi = baseApi.injectEndpoints({
                 url: '/api/getAllWork',
                 params,
             }),
-             providesTags: ['MyBookings'], // ✅ ADD THIS
+            providesTags: ['MyBookings'], // ✅ ADD THIS
             keepUnusedDataFor: 60,
             refetchOnFocus: false,
         }),
- 
-
-   // ✅ NEW: Tracking API (GET)
-    getSingleBooking: builder.query({
-      query: (workId) => `/api/client-work/${workId}`,
-    }),
 
 
-    }),
-    endpoints: (builder) => ({
-        myBooking: builder.query({
+        // ✅ NEW: Tracking API (GET)
+        getSingleBooking: builder.query({
+            query: (workId) => `/api/client-work/${workId}`,
+        }),
+
+
+        myBookingStatus: builder.query({
             query: (params) => ({
                 url: '/api/getAllWork',
                 params,
             }),
-             providesTags: [''], // ✅ ADD THIS
-            keepUnusedDataFor: 60,
+             providesTags: ['myBookingStatus'], // ✅ ADD THIS
+            keepUnusedDataFor: 20,
             refetchOnFocus: false,
         }),
- 
-
-   // ✅ NEW: Tracking API (GET)
-    getSingleBooking: builder.query({
-      query: (workId) => `/api/client-work/${workId}`,
-    }),
-
 
     }),
+
 });
 
 export const {
     useMyBookingQuery,
+    useMyBookingStatusQuery,
     useGetSingleBookingQuery,
 } = bookingApi;
 
