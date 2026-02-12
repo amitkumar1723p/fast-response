@@ -9,6 +9,7 @@ import LinearGradient from "react-native-linear-gradient";
 import { useMyBookingQuery, useMyBookingStatusQuery } from "../../redux/api/bookingApi";
 import { useNavigation } from "@react-navigation/native";
 import { getSocket } from "../../utils/socket";
+import { navigate } from "../../navigation/navigationService";
 
 const { width } = Dimensions.get("window");
 const AUTO_SLIDE_TIME = 3000;
@@ -187,9 +188,11 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
 ===================================================== */
 function PremiumBookingCard({ item, realtime, navigation }) {
   const status = realtime?.status || item.status;
+    console.log(status  ,"status")
   const eta = realtime?.eta;
   const distance = realtime?.distance;
 
+   console.log(status ,"status")
   const showDispatchButton = status === "dispatch";
   const showApprovedButton = status === "approved";
 

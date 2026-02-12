@@ -260,6 +260,7 @@ export default function BookServiceScreen({ navigation, route }) {
         </CustomBottomSheet>
 
 
+
       </SafeAreaView>
 
       {/* // Booking Exit  Popup start */}
