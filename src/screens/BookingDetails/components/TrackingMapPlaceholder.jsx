@@ -9,7 +9,8 @@ import { getSocket } from "../../../utils/socket";
 
 const TrackingMapPlaceholder = () => {
   const route = useRoute();
-  const { workId, technicianId } = route.params || {};
+  const { workId, technicianId ,bookingData } = route.params || {};
+  
   const { height, width } = useWindowDimensions();
   const isLandscape = width > height;
 
@@ -116,9 +117,9 @@ const TrackingMapPlaceholder = () => {
             }}
           />
         </View>
-
+ { console.log(bookingData ,"bookingData")}
         {/* 👇 Content */}
-        <TrackingFooterContent workId={workId} technicianId={technicianId} data={data} />
+        <TrackingFooterContent workId={workId} technicianId={technicianId} data={data} bookingData ={bookingData}  />
       </View>
 
     </View>

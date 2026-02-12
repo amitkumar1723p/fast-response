@@ -44,7 +44,7 @@ export const formatBookingDate = (date) => {
 //   }
 // };
 
- export const getStatusStyle = (status) => {
+export const getStatusStyle = (status) => {
   switch (status) {
 
     // 🔵 OPEN & APPROVED (same meaning + same UI)
@@ -88,7 +88,7 @@ export const formatBookingDate = (date) => {
     case 'inprogress':
       return {
         label: 'In Progress',
-          bg: 'bg-yellow-100',
+        bg: 'bg-yellow-100',
         text: 'text-yellow-700',
         progress: '70%',
       };
@@ -101,11 +101,19 @@ export const formatBookingDate = (date) => {
         text: 'text-green-600',
         progress: '100%',
       };
+    case 'cancelled':
+      return {
+        label: 'Cancelled',
+        bg: 'bg-red-100',
+        text: 'text-red-600',
+        progress: '0%',
+      };
+
 
     // 🧯 FALLBACK
     default:
       return {
-        label: 'Open',
+        label: status,
         bg: 'bg-blue-100',
         text: 'text-blue-600',
         progress: '10%',

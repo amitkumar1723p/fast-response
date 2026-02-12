@@ -17,7 +17,7 @@ import { useSelector } from 'react-redux';
 const MyBookingsScreen = () => {
   const { data, isLoading, isFetching, isError } = useMyBookingQuery();
   const works = data?.works ?? [];
-   
+    console.log(data ,"data")
 
   /** 🔹 Track first API load */
   const [initialLoadDone, setInitialLoadDone] = useState(false);
@@ -144,7 +144,7 @@ const apiCache = useSelector(state => state.api.queries);
           </View>
         )}
 
-        <MyBookingsHeader onClose={onClose} />
+        <MyBookingsHeader onClose={onClose}  workLength = {works?.length || 0}/>
         <Animated.View
           style={{ flex: 1, opacity: listOpacity }}
           onLayout={() => setListReady(true)}

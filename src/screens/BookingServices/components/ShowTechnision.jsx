@@ -8,9 +8,7 @@ export default function ShowTechnision({ onPress ,Technician }) {
   // );
     const technician =  Technician
 
-  const technician4 = useSelector(
-    state => state.selectedTechnician)
-        console.log(technician4 ,'technician4')
+ 
   const isSelected = !!technician;
    
 

@@ -54,7 +54,7 @@ const TrackingStatusStepper = () => {
     skip: !workId, // ⛔ workId na ho to API mat chalao
   });
 
-  console.log(trackingData, "trackingData")
+   
 
   /**
    * ✅ API se jo status aaya

@@ -188,11 +188,11 @@ export default function FloatingBookingCarousel({ setenableborderRadius }) {
 ===================================================== */
 function PremiumBookingCard({ item, realtime, navigation }) {
   const status = realtime?.status || item.status;
-    console.log(status  ,"status")
+   
   const eta = realtime?.eta;
   const distance = realtime?.distance;
 
-   console.log(status ,"status")
+  
   const showDispatchButton = status === "dispatch";
   const showApprovedButton = status === "approved";
 

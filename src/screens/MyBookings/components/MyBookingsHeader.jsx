@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
-const MyBookingsHeader = ({ onClose }) => {
+const MyBookingsHeader = ({ onClose ,workLength }) => {
   return (
     <View className="px-4 pt-3 pb-4 rounded-b-3xl">
       <View className="flex-row items-center justify-between">
@@ -15,7 +15,7 @@ const MyBookingsHeader = ({ onClose }) => {
 
         {/* Title */}
         <Text className="text-black font-heading text-lg">
-          My Bookings
+          My Bookings {workLength}
         </Text>
 
         {/* ❌ Close */}

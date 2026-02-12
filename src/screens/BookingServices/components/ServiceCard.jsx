@@ -28,11 +28,11 @@ export default function ServiceCard({ ServiceDetails = {} }) {
       {/* Service Info */}
       <View className="flex-1 ml-3">
         <Text className="font-heading">
-          {title || "Electrician – Fan Repair"}
+          {title  }
         </Text>
 
         <Text className="text-xs text-gray-500">
-          {serviceType || "Electrician"}
+          {serviceType  }
           {specialization?.length
             ? ` · ${specialization.join(", ")}`
             : " · Most booked"}
@@ -42,7 +42,7 @@ export default function ServiceCard({ ServiceDetails = {} }) {
       {/* Price + Rating */}
       <View className="items-end">
         <Text className="font-heading">
-          ₹{price ?? 299}
+          ₹{price }
         </Text>
 
         {/* <View className="flex-row items-center">

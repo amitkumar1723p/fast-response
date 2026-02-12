@@ -14,6 +14,7 @@ import TrackingMapFullScreen from '../screens/BookingDetails/components/Tracking
 import BookServiceScreen from '../screens/BookingServices/BookServiceScreen';
 import ConfirmBookingScreen from '../screens/BookingServices/ConfirmBookingScreen.jsx';
 import AboutUsScreen from '../screens/About/About.jsx';
+import CancleSuccessScreen from '../screens/BookingDetails/components/CancelSuccessScreen.jsx'
 const Stack = createNativeStackNavigator();
 
 export default function AppStack() {
@@ -51,16 +52,6 @@ export default function AppStack() {
       <Stack.Screen
         name="MainTabs"
         component={MainTabs}
-        // options={({ route }) => {
-        //   const routeName = getFocusedRouteNameFromRoute(route) ?? 'HomeTab';
-
-        //   const hideHeaderTabs = [ 'HomeTab', 'Categories' ,'More' ,'Tracking'];
-
-        //   return {
-        //     headerShown: !hideHeaderTabs.includes(routeName),
-        //     headerBackVisible: false,
-        //   };
-        // }}
       />
 
       {/* ❌ Bottom Tabs hidden */}
@@ -73,8 +64,12 @@ export default function AppStack() {
         name="booking"
         component={MyBookingsScreen}
          
+      /> 
+       <Stack.Screen
+        name="cancel-booking-success"
+        component={CancleSuccessScreen}
+         
       />
-
  
       <Stack.Screen
         name="about-screen"

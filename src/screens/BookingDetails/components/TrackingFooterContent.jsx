@@ -9,7 +9,7 @@ import { getSocket } from '../../../utils/socket';
 import CancelBookingModal from "../../../components/modal/CancelBookingModal";
 import CustomBottomSheet from '../../BookingServices/components/bottomSheet/CustomBottomSheet';
 import CancelReasonSheet from '../components/CancelReasonSheet'
-const TrackingFooterContent = ({ workId, technicianId, data }) => {
+const TrackingFooterContent = ({ workId, technicianId, data  ,bookingData}) => {
   const sheetRef = useRef()
   const [sheetVisible, setSheetVisible] = useState(false)
   const [DistanceTime, setDistanceTime] = useState({})
@@ -17,7 +17,7 @@ const TrackingFooterContent = ({ workId, technicianId, data }) => {
   useEffect(() => {
     setDistanceTime({ etaMinutes: data?.eta, distance: data?.distance })
   }, [data])
-
+   
 
   useEffect(() => {
 
@@ -102,19 +102,29 @@ const TrackingFooterContent = ({ workId, technicianId, data }) => {
         </TouchableOpacity>
       </View>
 
-    <CancelBookingModal
-  visible={showCancelModal}
-  onClose={() => setShowCancelModal(false)}
-  onReschedule={() => {
-    setShowCancelModal(false);
-    navigate("reschedule-booking", { workId });
-  }}
-  onCancelBookingConfirm={() => {
-    setShowCancelModal(false);
-    setSheetVisible(true)
-    // navigate("cancel-booking", { workId });
-  }}
-/>
+      <CancelBookingModal
+        visible={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        onReschedule={() => {
+
+          setShowCancelModal(false);
+  { console.log(bookingData ,"bookingData")}
+          navigate('book-now', {
+            
+            ResuduleBookingData: {
+              workId: workId,
+              previousBookingDate : bookingData?.date ,
+               previousBookingserviceType :  bookingData?.serviceType ,
+               previousBookingPrice :bookingData?.price 
+            }
+          });
+        }}
+        onCancelBookingConfirm={() => {
+          setShowCancelModal(false);
+          setSheetVisible(true)
+          // navigate("cancel-booking", { workId });
+        }}
+      />
 
 
       {/* Custom Bottom Sheet */}
@@ -124,10 +134,13 @@ const TrackingFooterContent = ({ workId, technicianId, data }) => {
         visible={sheetVisible}
         onClose={() => setSheetVisible(false)}
       >
-
-        <CancelReasonSheet 
-         workId={workId}
-  onClose={() => setSheetVisible(false)}
+         
+        <CancelReasonSheet
+          workId={workId}
+          onClose={() => {
+            
+            setSheetVisible(false)
+          }}
         />
         {/* <ProfessionalSheetCard
           loadingTechs={loadingTechs}

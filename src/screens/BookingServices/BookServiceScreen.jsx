@@ -13,46 +13,69 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import ShowTechnision from './components/ShowTechnision.jsx'
 import { goBack, navigate } from "../../navigation/navigationService.js";
 import useHandleMutation from "../../hooks/useHandleMutation.js";
-import { useGetMatchTechniciansMutation } from "../../redux/api/Booking.js";
+import { useGetMatchTechniciansMutation, useRescheduleBookingMutation } from "../../redux/api/Booking.js";
 import ProfessionalSheetCard from "./components/bottomSheet/ProfessionalSheetCard.jsx";
 import { selectTechnician } from "../../redux/slices/selectedTechnicianSlice.js";
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import { useMyBookingStatusQuery } from "../../redux/api/bookingApi.js";
 export default function BookServiceScreen({ navigation, route }) {
+
+  // ===============================
+  // 🔹 Bottom sheet & API handling
+  // ===============================
   const [sheetVisible, setSheetVisible] = useState(false);
   const { handleMutation, Loading } = useHandleMutation();
   const [getMatchTechnicians] = useGetMatchTechniciansMutation();
-  const { ServiceDetails = {} } = route.params || {};
-  const dispatch = useDispatch();
+  const [rescheduleBooking] = useRescheduleBookingMutation();
+
   const sheetRef = useRef(null);
 
+  // ===============================
+  // 🔹 Route params (Service Details)
+  // ===============================
+  const { ServiceDetails = {}, ResuduleBookingData = null } = route.params || {};
 
-  // api call state 
+  // ===============================
+  // 🔹 Date & Time selection state
+  // ===============================
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedTime, setSelectedTime] = useState(null);
 
+  // ===============================
+  // 🔹 Technician & Work states
+  // ===============================
   const [technicians, setTechnicians] = useState([]);
   const [loadingTechs, setLoadingTechs] = useState(false);
-  const [workId, setWorkId] = useState("")
+  const [workId, setWorkId] = useState("");
+  const [TechnicianData, setTechnicianData] = useState(null);
 
+  // ===============================
+  // 🔹 Location from Redux
+  // ===============================
   const userLocation = useSelector(state => state?.location?.userLocation);
   const latitude = userLocation?.latitude || null;
   const longitude = userLocation?.longitude || null;
 
-  const [OpenSheet, setOpenSheet] = useState(false)
+  const [OpenSheet, setOpenSheet] = useState(false);
 
-
-
+  // ===============================
+  // 🔹 Fetch existing bookings (approved/dispatch)
+  // ===============================
   const { data } = useMyBookingStatusQuery({
     status: ["approved", "dispatch"],
   });
-  const works = data?.works ?? [];  // bad way to filter check user allready booked this services (fetch  work status in backend ki user book this services all ready ya not)
-  console.log(works, "works")
+
+  const works = data?.works ?? [];
+ console.log(selectedDate ,"selectedDate")
+  // ====================================================
+  // 🔹 Open Professionals Bottom Sheet + Fetch Technicians
+  // ====================================================
   const openProfessionalsSheet = async () => {
 
+    // 🚨 Location validation
     if (!latitude || !longitude) {
-      setOpenSheet(false)
+      setOpenSheet(false);
       Alert.alert(
         "Location required",
         "Please choose your location first to find nearby technicians.",
@@ -61,121 +84,148 @@ export default function BookServiceScreen({ navigation, route }) {
           {
             text: "Choose Location",
             onPress: () => {
-
-              // 👇 YAHAN APNA LOCATION BOTTOM SHEET / SCREEN OPEN KARO
-              setOpenSheet(true)
-              // OR
-              // setLocationSheetVisible(true);
+              setOpenSheet(true);
             },
           },
         ]
       );
-      return; // ⛔ yahin stop
+      return;
     }
 
-
+    // 🔽 Open bottom sheet
     setSheetVisible(true);
     setLoadingTechs(true);
 
-    const payload = {
-      serviceType: ServiceDetails.serviceType,
-      specialization: ServiceDetails.specialization,
-      description: "",
-      serviceCharge: ServiceDetails.price,
-        lat: 28.6315,   // Connaught Place, New Delhi
-        lng: 77.2167,   // Connaught Place, New Delhi
 
-      //     lat: latitude,   // Connaught Place, New Delhi
-      //  lng: longitude,
-      // Connaught Place, New Delhi
+    // 🚀 Call API only if technicians not already loaded
+    if (technicians?.length <= 0) {
+      let res;
+      if (ResuduleBookingData) {
+        const payload = {
+          workId: ResuduleBookingData?.workId,
+          lat: 28.6315,
+          lng: 77.2167,
+          date: selectedDate,
 
-      date: selectedDate,
-    };
+        };
+
+        res = await handleMutation({
+
+          apiFunc: rescheduleBooking,
+          params: payload,
+        });
+      }
 
 
-    // 👇 agar data already hai to dobara API mat call karo
-    if (technicians.length <= 0) {
-      const res = await handleMutation({
-        apiFunc: getMatchTechnicians, // actually createWork API
-        params: payload,
-      });
+      else {
+        // 📦 API Payload
+        const payload = {
+          serviceType: ServiceDetails?.serviceType || ResuduleBookingData?.serviceType,
+          specialization: ServiceDetails.specialization || ,
+          description: "",
+          serviceCharge: ServiceDetails.price,
+          lat: 28.6315,
+          lng: 77.2167,
+          //     lat: latitude,   // Connaught Place, New Delhi
+          //  lng: longitude,
+          date: selectedDate,
+        };
+
+        res = await handleMutation({
+          apiFunc: getMatchTechnicians,
+          params: payload,
+        });
+      }
+
 
 
 
       if (res?.matchingTechnicians) {
-        setWorkId(res?.work?._id || "")
+        setWorkId(res?.work?._id || "");
         setTechnicians(res.matchingTechnicians);
       }
     }
 
-
     setLoadingTechs(false);
   };
 
-
-
-  const [TechnicianData, setTechnicianData] = useState(null)
-
-  //   bookng Tab Logic 
-
-
-
-  const [BookingTab, setBookingTab] = useState('schedule')
-
-
-
-
-  useEffect(() => {
-
-  }, [])
-
-
+  // ===============================
+  // 🔹 Booking Modal State
+  // ===============================
   const [bookingModalVisible, setBookingModalVisible] = useState(false);
   const [matchedBookings, setMatchedBookings] = useState([]);
 
 
+
+  // ===================== ResuduleBooking =========
+  // useEffect(() => {
+  //   console.log(ResuduleBookingData)
+  //    if(ResuduleBookingData?.previousBookingDate){
+  //     setSelectedDate(ResuduleBookingData?.previousBookingDate || "")
+  //    }
+    
+  // }, [ResuduleBookingData])
   return (
-
     <>
-
+      {/* 🔹 Status Bar */}
       <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
-      {/* Top safe area */}
+
+      {/* 🔹 Top Safe Area */}
       <SafeAreaView edges={['top']} className="bg-[#2563EB]" />
 
-
       <SafeAreaView className="flex-1 bg-white" edges={['left', 'right', 'bottom']}>
-        <BookingHeader title="Book Service" step="Step 1 of 2" onPress={() => {
-          navigation.goBack()
-        }} />
-        <BookingTabs active={'schedule'} onPress={() => {
-          if (TechnicianData) {
 
-            const booking = {
-              ServiceDetails,
-              technician: TechnicianData,
-              date: selectedDate,
-              time: selectedTime,
-              workId: workId
+        {/* 🔹 Header */}
+        <BookingHeader
+          title="Book Service"
+          step="Step 1 of 2"
+          onPress={() => navigation.goBack()}
+        />
+
+        {/* 🔹 Tabs (Navigate to confirm if technician selected) */}
+        <BookingTabs
+          active={'schedule'}
+          onPress={() => {
+            if (TechnicianData) {
+              const booking = {
+                serviceCharge :ServiceDetails?.price ?? 0, 
+                serviceType: ServiceDetails?.serviceType, 
+                technician: TechnicianData,
+                date: selectedDate,
+                time: selectedTime,
+                workId: workId
+              };
+
+              navigate("confirm-booking", booking);
             }
-            console.log(booking, "booking")
-            navigate("confirm-booking", booking);
-          }
+          }}
+        />
 
-        }} />
-
+        {/* 🔹 Main Scroll Content */}
         <ScrollView className="px-4" showsVerticalScrollIndicator={false}>
-          <ServiceCard ServiceDetails={ServiceDetails} />
-          <DateSelector onChange={setSelectedDate} />
+          {/* Service Info */}
+          {Object.keys(ServiceDetails)?.length > 0 && (
+            <ServiceCard ServiceDetails={ServiceDetails} />
+          )}
+
+
+
+          {/* Date & Time Selection */}
+          <DateSelector onChange={setSelectedDate}  initialDate={ResuduleBookingData?.previousBookingDate}/>
           <TimeSelector onChange={setSelectedTime} />
 
+          {/* 🔹 Show Technician Section */}
           <View className="mt-4">
-
             <ShowTechnision
-
               onPress={() => {
-                console.log(ServiceDetails, "ServiceDetails")
+
+                // 📅 Get today's date
                 const today = new Date().toISOString().split("T")[0];
+
+                // 🔎 Check if user already booked same service today
                 const result = works.filter((item) => {
+
+
                   const createdDate = new Date(item.createdAt)
                     .toISOString()
                     .split("T")[0];
@@ -185,11 +235,11 @@ export default function BookServiceScreen({ navigation, route }) {
                     : "";
 
                   const isServiceMatch =
-                    item?.serviceType === ServiceDetails.serviceType;
+                    item?.serviceType === ServiceDetails?.serviceType;
 
                   const isSpecializationMatch =
                     item?.specialization?.some((spec) =>
-                      ServiceDetails.specialization.includes(spec)
+                      ServiceDetails?.specialization?.includes(spec)
                     );
 
                   const isToday =
@@ -197,46 +247,36 @@ export default function BookServiceScreen({ navigation, route }) {
 
                   return isServiceMatch && isSpecializationMatch && isToday;
                 });
-                console.log(result)
-                console.log("")
+                console.log(result, "professnal sheet")
+
+                // 🚨 If booking exists → show modal
                 if (result?.length > 0) {
                   setMatchedBookings(result);
                   setBookingModalVisible(true);
                 } else {
                   openProfessionalsSheet();
                 }
-
-
-
-
-
-
-
               }}
-              // onPress={openProfessionalsSheet} 
-
-              loadingTechs={loadingTechs} Technician={TechnicianData || null} />
-
-
+              loadingTechs={loadingTechs}
+              Technician={TechnicianData || null}
+            />
           </View>
+
         </ScrollView>
 
+        {/* 🔹 Address Section */}
         <AddressBar OpenSheet={OpenSheet} />
 
-
-        {/* Custom Bottom Sheet */}
+        {/* 🔹 Bottom Sheet for Technician Selection */}
         <CustomBottomSheet
           sheetheading={'Best professional for your slot'}
           ref={sheetRef}
           visible={sheetVisible}
           onClose={() => setSheetVisible(false)}
         >
-
-
           <ProfessionalSheetCard
             loadingTechs={loadingTechs}
             technicians={technicians}
-
             onConfirm={(tech) => {
 
               const booking = {
@@ -245,32 +285,28 @@ export default function BookServiceScreen({ navigation, route }) {
                 date: selectedDate,
                 time: selectedTime,
                 workId: workId
-              }
-              setTechnicianData(tech)
+              };
 
-
-
-
-              sheetRef.current?.close(); // 👈 PROPER MANAGEMENT
+              setTechnicianData(tech);
+              sheetRef.current?.close();
 
               navigate("confirm-booking", booking);
             }}
           />
-
         </CustomBottomSheet>
-
-
 
       </SafeAreaView>
 
-      {/* // Booking Exit  Popup start */}
-
+      {/* =========================================
+         🔹 Booking Already Exists Modal
+         ========================================= */}
       <Modal
         transparent
         visible={bookingModalVisible}
         animationType="fade"
         onRequestClose={() => setBookingModalVisible(false)}
       >
+        {/* Background Overlay */}
         <Pressable
           style={{
             flex: 1,
@@ -280,6 +316,7 @@ export default function BookServiceScreen({ navigation, route }) {
           }}
           onPress={() => setBookingModalVisible(false)}
         >
+          {/* Modal Content */}
           <Pressable
             style={{
               width: "95%",
@@ -290,32 +327,28 @@ export default function BookServiceScreen({ navigation, route }) {
             }}
             onPress={(e) => e.stopPropagation()}
           >
-            <Text
-              style={{
-                fontSize: 18,
-                fontWeight: "600",
-                marginBottom: 10,
-                textAlign: "center",
-              }}
-            >
+            {/* Title */}
+            <Text style={{
+              fontSize: 18,
+              fontWeight: "600",
+              marginBottom: 10,
+              textAlign: "center",
+            }}>
               {matchedBookings.length === 1
                 ? "Booking Already Exists"
                 : "Multiple bookings detected for today."}
             </Text>
 
-            <Text
-              style={{
-                fontSize: 14,
-                color: "#555",
-                textAlign: "center",
-                marginBottom: 20,
-              }}
-            >
+            {/* Description */}
+            <Text style={{
+              fontSize: 14,
+              color: "#555",
+              textAlign: "center",
+              marginBottom: 20,
+            }}>
               {matchedBookings.length === 1
                 ? `You have already booked this service today.\n\nBooking ID: ${matchedBookings[0]?.token}`
                 : `You already have ${matchedBookings.length} bookings for this service today.\n\nPlease review them before continuing.`}
-
-
             </Text>
 
             {/* Continue Button */}
@@ -331,18 +364,16 @@ export default function BookServiceScreen({ navigation, route }) {
                 openProfessionalsSheet();
               }}
             >
-              <Text
-                style={{
-                  color: "#fff",
-                  textAlign: "center",
-                  fontWeight: "600",
-                }}
-              >
+              <Text style={{
+                color: "#fff",
+                textAlign: "center",
+                fontWeight: "600",
+              }}>
                 Continue & Proceed
               </Text>
             </TouchableOpacity>
 
-            {/* Secondary Action */}
+            {/* Check Status / My Bookings */}
             <TouchableOpacity
               style={{
                 borderWidth: 1,
@@ -355,26 +386,21 @@ export default function BookServiceScreen({ navigation, route }) {
                 setBookingModalVisible(false);
 
                 if (matchedBookings.length === 1) {
-                  navigation.navigate("booking-details", {
-                    bookingId: matchedBookings[0]?.id,
-                  });
-
-
                   navigate('booking-details', {
-                    workId: matchedBookings[0]?.id, technicianId: matchedBookings[0]?.assignedTechnician?.technicianId, bookingData: matchedBookings[0]
-                  })
+                    workId: matchedBookings[0]?.id,
+                    technicianId: matchedBookings[0]?.assignedTechnician?.technicianId,
+                    bookingData: matchedBookings[0]
+                  });
                 } else {
                   navigation.navigate("booking");
                 }
               }}
             >
-              <Text
-                style={{
-                  color: "#2563EB",
-                  textAlign: "center",
-                  fontWeight: "600",
-                }}
-              >
+              <Text style={{
+                color: "#2563EB",
+                textAlign: "center",
+                fontWeight: "600",
+              }}>
                 {matchedBookings.length === 1
                   ? "Check Status"
                   : "Go to My Bookings"}
@@ -389,11 +415,11 @@ export default function BookServiceScreen({ navigation, route }) {
                 Cancel
               </Text>
             </TouchableOpacity>
+
           </Pressable>
         </Pressable>
       </Modal>
-      {/* // Booking Exit  Popup end */}
     </>
-
   );
 }
+
