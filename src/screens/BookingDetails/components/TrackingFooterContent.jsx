@@ -13,7 +13,7 @@ const TrackingFooterContent = ({ workId, technicianId, data }) => {
   const sheetRef = useRef()
   const [sheetVisible, setSheetVisible] = useState(false)
   const [DistanceTime, setDistanceTime] = useState({})
-  const [showCancelModal, setShowCancelModal] = useState(true);
+  const [showCancelModal, setShowCancelModal] = useState(false);
   useEffect(() => {
     setDistanceTime({ etaMinutes: data?.eta, distance: data?.distance })
   }, [data])
@@ -125,7 +125,10 @@ const TrackingFooterContent = ({ workId, technicianId, data }) => {
         onClose={() => setSheetVisible(false)}
       >
 
-        <CancelReasonSheet />
+        <CancelReasonSheet 
+         workId={workId}
+  onClose={() => setSheetVisible(false)}
+        />
         {/* <ProfessionalSheetCard
           loadingTechs={loadingTechs}
           technicians={technicians}

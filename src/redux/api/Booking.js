@@ -34,6 +34,23 @@ export const trackBooking = baseApi.injectEndpoints({
       ],
     }),
 
+     getTrackingStatus: builder.query({
+      query: (workId) => `/api/work/status/${workId}`,
+      providesTags: (result, error, workId) => [
+        { type: 'Tracking', id: workId },
+      ],
+    }),
+
+    CancleBooking: builder.mutation({
+  query: ({ workId, cancelReason }) => ({
+    url: `/api/cancel-order/${workId}`,
+    method: 'POST',
+    body: { cancelReason },
+  }),
+  invalidatesTags: ['MyBookings', 'myBookingStatus'],
+}),
+
+
   }),
 });
 export const {
@@ -41,7 +58,7 @@ export const {
   useGetMatchTechniciansMutation,
   useConfrimBookingMutation,
     useGetTrackingStatusQuery, // ✅ correct hook
-  // ✅ export tracking hook
+  useCancleBookingMutation,
   useGetTrackingQuery,
 
 

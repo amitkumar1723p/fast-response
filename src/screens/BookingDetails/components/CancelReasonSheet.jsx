@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, TextInput } from "react-native";
 
 const reasons = [
   "Wait time is too long",
@@ -11,6 +11,20 @@ const reasons = [
 
 export default function CancelReasonSheet({ onConfirm, onKeep }) {
   const [selected, setSelected] = useState(null);
+  const [otherText, setOtherText] = useState("");
+
+  const isOther = selected === "Other";
+
+  const handleConfirm = () => {
+    if (isOther) {
+      onConfirm({
+        reason: "Other",
+        description: otherText.trim(),
+      });
+    } else {
+      onConfirm(selected);
+    }
+  };
 
   return (
     <View className="px-4 pb-6">
@@ -53,12 +67,29 @@ export default function CancelReasonSheet({ onConfirm, onKeep }) {
         );
       })}
 
+      {/* 📝 OTHER DESCRIPTION */}
+      {isOther && (
+        <View className="mt-2 mb-3">
+          <TextInput
+            value={otherText}
+            onChangeText={setOtherText}
+            placeholder="Please describe your reason"
+            placeholderTextColor="#9CA3AF"
+            multiline
+            className="border border-gray-200 rounded-xl px-4 py-3 text-gray-800"
+            style={{ minHeight: 80, textAlignVertical: "top" }}
+          />
+        </View>
+      )}
+
       {/* CONFIRM */}
       <TouchableOpacity
-        disabled={!selected}
-        onPress={() => onConfirm(selected)}
+        disabled={!selected || (isOther && !otherText.trim())}
+        onPress={handleConfirm}
         className={`mt-4 rounded-xl py-4 ${
-          selected ? "bg-red-500" : "bg-red-300"
+          selected && (!isOther || otherText.trim())
+            ? "bg-red-500"
+            : "bg-red-300"
         }`}
       >
         <Text className="text-white text-center font-semibold text-base">
