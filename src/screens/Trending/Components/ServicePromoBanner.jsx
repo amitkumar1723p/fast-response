@@ -9,7 +9,7 @@ const ServicePromoBanner = () => {
       {/* BACKGROUND IMAGE */}
       <ImageBackground
         source={{
-          uri: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c',
+            uri: 'https://images.unsplash.com/photo-1621905252472-943afaa20e20',
         }}
         className="h-[260px] rounded-[18px] overflow-hidden"
         resizeMode="cover"

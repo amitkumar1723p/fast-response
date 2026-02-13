@@ -12,8 +12,10 @@ import RankedTrendingRow from './Components/RankedTrendingRow';
 import AdditionalOfferCard from './Components/AdditionalOfferCard';
 import MostDemandingWrapper from './Components/MostDemandingWrapper';
 import ServicePromoBanner from './Components/ServicePromoBanner';
-
+import TopHeroBanner from './Components/TopHeroBanner';
 const SECTIONS = [
+  
+  { id: 'top-banner', component: <TopHeroBanner /> },
   { id: 'banner', component: <TrendingBanner /> },
   { id: 'offer', component: <AdditionalOfferCard /> },
   { id: 'mostDemanding', component: <MostDemandingWrapper /> },
@@ -38,6 +40,7 @@ const TrendingScreen = () => {
       >
      
         <FlatList
+        
           data={SECTIONS}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => item.component}

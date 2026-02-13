@@ -80,6 +80,71 @@ const { width } = Dimensions.get("window");
 //     ),
 //   },
 // ];
+// const BANNERS = [
+//   {
+//     id: "1",
+//     title: "Expert Electrical\nservices at home",
+//     subtitle: "Wiring, Switches, Repairs",
+//     image: (
+//       <Image
+//         source={{ uri: "https://images.unsplash.com/photo-1581092160562-40aa08e78837" }}
+//         resizeMode="cover"
+//         style={{ width: "100%", height: "100%", borderRadius: 12 }}
+//       />
+//     ),
+//   },
+//   {
+//     id: "2",
+//     title: "Professional Plumbing\nsolutions",
+//     subtitle: "Leakage, Fittings, Bathroom",
+//     image: (
+//       <Image
+//         source={{ uri: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39" }}
+//         resizeMode="cover"
+//         style={{ width: "100%", height: "100%", borderRadius: 12 }}
+//       />
+//     ),
+//   },
+//   {
+//     id: "3",
+//     title: "Skilled Carpentry\nwork",
+//     subtitle: "Furniture, Doors, Repairs",
+//     image: (
+//       <Image
+//         source={{ uri: "https://images.unsplash.com/photo-1600585152220-90363fe7e115" }}
+//         resizeMode="cover"
+//         style={{ width: "100%", height: "100%", borderRadius: 12 }}
+//       />
+//     ),
+//   },
+//   {
+//     id: "4",
+//     title: "Automobile\nassistance",
+//     subtitle: "Car Repair, Service",
+//     image: (
+//       <Image
+//         source={{ uri: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e" }}
+//         resizeMode="cover"
+//         style={{ width: "100%", height: "100%", borderRadius: 12 }}
+//       />
+//     ),
+//   },
+//   {
+//     id: "5",
+//     title: "Home & Office\nSecurity",
+//     subtitle: "CCTV, Locks, Safety",
+//     image: (
+//       <Image
+//         source={{ uri: "https://images.unsplash.com/photo-1581090700227-1e37b190418e" }}
+//         resizeMode="cover"
+//         style={{ width: "100%", height: "100%", borderRadius: 12 }}
+//       />
+//     ),
+//   },
+// ];
+
+
+
 const BANNERS = [
   {
     id: "1",
@@ -87,7 +152,7 @@ const BANNERS = [
     subtitle: "Wiring, Switches, Repairs",
     image: (
       <Image
-        source={{ uri: "https://images.unsplash.com/photo-1581092160562-40aa08e78837" }}
+        source={{ uri: "https://images.unsplash.com/photo-1621905252507-b35492cc74b4" }}
         resizeMode="cover"
         style={{ width: "100%", height: "100%", borderRadius: 12 }}
       />
@@ -99,7 +164,7 @@ const BANNERS = [
     subtitle: "Leakage, Fittings, Bathroom",
     image: (
       <Image
-        source={{ uri: "https://images.unsplash.com/photo-1607472586893-edb57bdc0e39" }}
+       source={{ uri: "https://images.unsplash.com/photo-1581578731548-c64695cc6952" }}
         resizeMode="cover"
         style={{ width: "100%", height: "100%", borderRadius: 12 }}
       />
@@ -111,7 +176,7 @@ const BANNERS = [
     subtitle: "Furniture, Doors, Repairs",
     image: (
       <Image
-        source={{ uri: "https://images.unsplash.com/photo-1600585152220-90363fe7e115" }}
+        source={{ uri: "https://images.unsplash.com/photo-1562259949-e8e7689d7828" }}
         resizeMode="cover"
         style={{ width: "100%", height: "100%", borderRadius: 12 }}
       />
@@ -123,7 +188,7 @@ const BANNERS = [
     subtitle: "Car Repair, Service",
     image: (
       <Image
-        source={{ uri: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e" }}
+        source={{ uri: "https://images.unsplash.com/photo-1503376780353-7e6692767b70" }}
         resizeMode="cover"
         style={{ width: "100%", height: "100%", borderRadius: 12 }}
       />
@@ -135,13 +200,14 @@ const BANNERS = [
     subtitle: "CCTV, Locks, Safety",
     image: (
       <Image
-        source={{ uri: "https://images.unsplash.com/photo-1581090700227-1e37b190418e" }}
+        source={{ uri: "https://images.unsplash.com/photo-1558002038-1055907df827" }}
         resizeMode="cover"
         style={{ width: "100%", height: "100%", borderRadius: 12 }}
       />
     ),
   },
 ];
+
 
 
 const AUTO_PLAY_INTERVAL = 3000;
