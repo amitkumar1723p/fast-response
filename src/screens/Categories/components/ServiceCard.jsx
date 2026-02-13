@@ -3,9 +3,9 @@ import { View, Text, Image, TouchableOpacity } from 'react-native';
 import { navigate } from '../../../navigation/navigationService';
 
 const ServiceCard = ({ item }) => {
-   
+   console.log(item.cardIcon ,"item.cardIcon")
   return (
-     
+      
     <View className="bg-white rounded-2xl w-[48%] shadow-sm overflow-hidden">
       {/* Image */}
       <Image
