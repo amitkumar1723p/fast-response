@@ -1,10 +1,20 @@
- 
+
 
 // screens/Trending/Components/TrendingRow.js
 
 import React from 'react';
-import { View, Text, FlatList } from 'react-native';
+import { View, Text, FlatList, Image } from 'react-native';
 import Ionicons from 'react-native-vector-icons/Ionicons'
+import Automobile from '../Components/images/Automobile.jpeg'
+import Carpentry from '../Components/images/carpentry.jpeg'
+import Construction from '../Components/images/construction.jpeg'
+ 
+import Fabrication from '../Components/images/fabrication.jpeg'
+import HVAC from '../Components/images/HVAC.jpeg'
+import Interior from '../Components/images/interior.jpeg'
+import Security from '../Components/images/Security.jpeg'
+import Electric from '../Components/images/electric.jpeg'
+import Plumber from '../Components/images/plumber.jpeg'
 /* 🔥 SERVICE BASED TRENDING (NO API) */
 const TRENDING_SERVICES = [
   'Electrical',
@@ -17,24 +27,26 @@ const TRENDING_SERVICES = [
   'Interior',
   'Construction',
 ];
-const SERVICE_ICONS = {
-  Electrical: 'flash-outline',
-  Plumbing: 'water-outline',
-  Carpentry: 'hammer-outline',
-  Automobile: 'car-outline',
-  Security: 'shield-checkmark-outline',
-  HVAC: 'thermometer-outline',
-  Fabrication: 'construct-outline',
-  Interior: 'home-outline',
-  Construction: 'business-outline',
-};
+ 
 
+// 🔥 SERVICE IMAGES MAP
+const SERVICE_IMAGES = {
+  Electrical: Electric,
+  Plumbing: Plumber, // agar plumbing image nahi hai to temp same rakh lo
+  Carpentry: Carpentry,
+  Automobile: Automobile,
+  Security: Security,
+  HVAC: HVAC,
+  Fabrication: Fabrication,
+  Interior: Interior,
+  Construction: Construction,
+};
 const CARD_WIDTH = 140;
 
 const RankedTrendingRow = ({ title = 'Trending in your city' }) => {
   return (
     <View className="mt-6">
-      
+
       {/* TITLE */}
       <Text className="text-[18px] font-semibold text-gray-900 px-[24px] mb-4">
         {title}
@@ -54,7 +66,7 @@ const RankedTrendingRow = ({ title = 'Trending in your city' }) => {
 
         renderItem={({ item, index }) => (
           <View style={{ width: CARD_WIDTH }} className="mr-[16px]">
-            
+
             {/* CARD */}
             <View className="bg-white rounded-[14px] p-3">
 
@@ -68,13 +80,14 @@ const RankedTrendingRow = ({ title = 'Trending in your city' }) => {
               </View>
 
               {/* ICON PLACEHOLDER */}
-           <View className="h-[80px] bg-gray-100 rounded-[10px] mb-3 items-center justify-center">
-  <Ionicons
-    name={SERVICE_ICONS[item] || 'apps-outline'}
-    size={34}
-    color="#2563EB"
-  />
-</View>
+              <View className="h-[80px] bg-gray-100 rounded-[10px] mb-3 overflow-hidden">
+                <Image
+                  source={SERVICE_IMAGES[item]}
+                  resizeMode="cover"
+                  className="w-full h-full"
+                />
+              </View>
+
 
               {/* SERVICE NAME */}
               <Text

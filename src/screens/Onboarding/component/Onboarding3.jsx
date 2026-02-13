@@ -59,7 +59,7 @@ const Onboarding3 = ({ onFinish, isActiveBtn }) => {
           </View>
 
           {/* 🔹 BUTTONS */}
-          <View className="w-full items-center mt-4 mb-6">
+          {/* <View className="w-full items-center mt-4 mb-6">
             <TouchableOpacity
               onPress={() => navigate('login')}
               style={{ width: isTablet ? 420 : width * 0.88 }}
@@ -87,7 +87,7 @@ const Onboarding3 = ({ onFinish, isActiveBtn }) => {
                 Skip
               </Text>
             </TouchableOpacity>
-          </View>
+          </View> */}
 
         </View>
 

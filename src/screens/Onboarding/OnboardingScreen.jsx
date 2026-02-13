@@ -6,6 +6,8 @@ import {
   BackHandler,
   Alert,
   StatusBar,
+  Text,
+  TouchableOpacity,
 } from "react-native";
 
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -20,6 +22,7 @@ import { ScrollView } from "react-native-gesture-handler";
 const { width } = Dimensions.get("window");
 
 const OnboardingScreen = () => {
+  const isTablet = width >= 768;
   const [page, setPage] = useState(0);
   const scrollRef = useRef(null);
   const [isActiveBtn, setIsActiveBtn] = useState(true);
@@ -42,6 +45,9 @@ const OnboardingScreen = () => {
       scrollRef.current?.scrollTo({ x: nextPage * width, animated: true });
       setPage(nextPage);
     }
+       else{
+        onFinish()
+       }
   };
 
   useEffect(() => {
@@ -89,6 +95,8 @@ const OnboardingScreen = () => {
               onScroll={handleScroll}
               scrollEventThrottle={16}
             >
+
+            
               <View style={styles.page}>
                 <Onboarding1
                   onNext={onNext}
@@ -112,6 +120,37 @@ const OnboardingScreen = () => {
                 />
               </View>
             </ScrollView>
+            {/* ----------- */}
+               <View className="w-full items-center mt-4 mb-6">
+            <TouchableOpacity
+              onPress={onNext}
+              style={{ width: isTablet ? 420 : width * 0.88 }}
+              className={`${isActiveBtn ? 'bg-blue-600' : 'border border-blue-600'
+                } py-4 rounded-full items-center mb-4`}
+            >
+              <Text
+                className={`${isActiveBtn ? 'text-white' : 'text-blue-600'
+                  } text-[15px] font-body`}
+              >
+                Next
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={onFinish}
+              style={{ width: isTablet ? 420 : width * 0.88 }}
+              className={`${isActiveBtn ? 'border border-blue-600' : 'bg-blue-600'
+                } py-4 rounded-full items-center`}
+            >
+              <Text
+                className={`${isActiveBtn ? 'text-blue-600' : 'text-white'
+                  } text-[15px] font-body`}
+              >
+                Skip
+              </Text>
+            </TouchableOpacity>
+          </View>
+            {/* ____ */}
           </View>
         </SafeAreaView>
       </LinearGradient>

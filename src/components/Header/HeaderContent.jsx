@@ -10,7 +10,7 @@ const HeaderContent = () => {
     state => state.location.userLocation
   );
 
- 
+
 
   return (
     <View
@@ -21,8 +21,14 @@ const HeaderContent = () => {
       }}
     >
       {/* LEFT : LOCATION */}
-      <View style={{ flexDirection: "row", flex: 1, alignItems: "center" }}>
-        <Icon name="location-outline" size={22} color="white" />
+      <View style={{ flexDirection: "row", flex: 1, alignItems: "flex-start" }} >
+
+        <Icon
+          name="location-outline"
+          size={22}
+          color="white"
+          style={{ marginTop:2 }} // 👈 yahi magic hai
+        />
 
         <View style={{ marginLeft: 8, flex: 1 }}>
           <Text
@@ -41,6 +47,7 @@ const HeaderContent = () => {
             {fetchCurrentLocation?.address || "Location not selected"}
           </Text>
         </View>
+
       </View>
 
       {/* RIGHT : ICONS */}
@@ -49,10 +56,10 @@ const HeaderContent = () => {
           <Icon name="notifications-outline" size={22} color="white" />
         </TouchableOpacity>
 
-        <TouchableOpacity 
-        // onPress={() => navigation.toggleDrawer()}
+        <TouchableOpacity
+          // onPress={() => navigation.toggleDrawer()}
 
-          onPress={()=>{
+          onPress={() => {
             navigation.navigate("profile")
           }}
         >

@@ -62,35 +62,7 @@ const Onboarding1 = ({ onNext, isActiveBtn, onFinish }) => {
           </View>
 
           {/* 🔹 BUTTONS */}
-          <View className="w-full items-center mt-4 mb-6">
-            <TouchableOpacity
-              onPress={onNext}
-              style={{ width: isTablet ? 420 : width * 0.88 }}
-              className={`${isActiveBtn ? 'bg-blue-600' : 'border border-blue-600'
-                } py-4 rounded-full items-center mb-4`}
-            >
-              <Text
-                className={`${isActiveBtn ? 'text-white' : 'text-blue-600'
-                  } text-[15px] font-body`}
-              >
-                Next
-              </Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={onFinish}
-              style={{ width: isTablet ? 420 : width * 0.88 }}
-              className={`${isActiveBtn ? 'border border-blue-600' : 'bg-blue-600'
-                } py-4 rounded-full items-center`}
-            >
-              <Text
-                className={`${isActiveBtn ? 'text-blue-600' : 'text-white'
-                  } text-[15px] font-body`}
-              >
-                Skip
-              </Text>
-            </TouchableOpacity>
-          </View>
+       
         </View>
       </View>
     </ScrollView>
