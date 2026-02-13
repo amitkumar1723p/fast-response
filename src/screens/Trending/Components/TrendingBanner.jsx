@@ -3,28 +3,52 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { View, Text, Dimensions, FlatList } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-
+import { Image } from 'react-native';
 const { width } = Dimensions.get('window');
 
 /* 🔥 FAKE BANNER DATA */
+// const BANNERS = [
+//   {
+//     id: '1',
+//     title: 'Home repairs at\naffordable prices',
+//     subtitle: 'Electricians, plumbers, carpenters',
+//     button: 'Book now',
+//   },
+//   {
+//     id: '2',
+//     title: 'Trusted professionals\nat your doorstep',
+//     subtitle: 'AC, Cleaning, Electrical',
+//     button: 'Explore',
+//   },
+//   {
+//     id: '3',
+//     title: 'Fast & reliable\nhome services',
+//     subtitle: 'Verified experts',
+//     button: 'Get Started',
+//   },
+// ];
+
 const BANNERS = [
   {
     id: '1',
     title: 'Home repairs at\naffordable prices',
     subtitle: 'Electricians, plumbers, carpenters',
     button: 'Book now',
+    imageUrl: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837',
   },
   {
     id: '2',
     title: 'Trusted professionals\nat your doorstep',
     subtitle: 'AC, Cleaning, Electrical',
     button: 'Explore',
+    imageUrl: 'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39',
   },
   {
     id: '3',
     title: 'Fast & reliable\nhome services',
     subtitle: 'Verified experts',
     button: 'Get Started',
+    imageUrl: 'https://images.unsplash.com/photo-1600585152220-90363fe7e115',
   },
 ];
 
@@ -94,11 +118,23 @@ const TrendingBanner = () => {
               </View>
 
               {/* RIGHT FAKE IMAGE */}
-              <View className="w-[120px] h-full bg-white/20 items-center justify-center">
+              {/* <View className="w-[120px] h-full bg-white/20 items-center justify-center">
                 <Text className="text-white text-xs opacity-70">
                   Image
                 </Text>
+              </View> */}
+              <View className="w-[120px] h-full p-2">
+                <Image
+                   source={{ uri: item.imageUrl }}
+                  resizeMode="cover"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: 12,
+                  }}
+                />
               </View>
+
             </LinearGradient>
           </View>
         )}
@@ -109,11 +145,10 @@ const TrendingBanner = () => {
         {BANNERS.map((_, i) => (
           <View
             key={i}
-            className={`h-1.5 rounded-full mx-1 ${
-              activeIndex === i
+            className={`h-1.5 rounded-full mx-1 ${activeIndex === i
                 ? 'w-6 bg-blue-600'
                 : 'w-2 bg-gray-300'
-            }`}
+              }`}
           />
         ))}
       </View>
