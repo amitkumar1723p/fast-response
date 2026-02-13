@@ -75,10 +75,9 @@ const CategoriesScreen = () => {
    * ====================================================== */
   const { data: categoriesData = [] } = useGetCategoriesQuery();
   const allCategories = useMemo(
-    () => [{ category: 'all'  ,page:2}, ...categoriesData],
+    () => [{ category: 'all'}, ...categoriesData],
     [categoriesData]
   );
-  console.log(categoriesData ,"cattegoryData")
   
   /**
    * 🔑 Decide API query params
@@ -111,6 +110,7 @@ const CategoriesScreen = () => {
     isFetching,
   } = useGetServicesWithFiltersQuery(queryParams, {
     refetchOnMountOrArgChange: false,
+    
   });
   console.log(servicesData, "servicesData")
 

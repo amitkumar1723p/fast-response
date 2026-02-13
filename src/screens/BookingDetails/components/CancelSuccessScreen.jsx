@@ -5,11 +5,14 @@ import Animated, {
   useAnimatedStyle,
   withSpring,
   withTiming,
-  withDelay,
+  withRepeat,
+  withSequence,
+  Easing,
 } from "react-native-reanimated";
 import Icon from "react-native-vector-icons/Ionicons";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { CommonActions } from "@react-navigation/native";
+import { resetAndNavigate } from "../../../navigation/navigationService";
 
 const CancelSuccessScreen = ({ navigation }) => {
   const insets = useSafeAreaInsets();
@@ -20,28 +23,27 @@ const CancelSuccessScreen = ({ navigation }) => {
   const glowScale = useSharedValue(1);
 
   useEffect(() => {
-    // Background fade
-    opacity.value = withTiming(1, { duration: 300 });
+    // Fade in background
+    opacity.value = withTiming(1, { duration: 400 });
 
-    // Circle bounce
+    // Bounce in circle
     scale.value = withSpring(1, {
-      damping: 5,
+      damping: 6,
       stiffness: 120,
     });
 
-    // Glow pulse
-    glowScale.value = withDelay(
-      300,
-      withSpring(1.15, { damping: 4 }, () => {
-        glowScale.value = withSpring(1);
-      })
+    // Continuous glow pulse 🔥
+    glowScale.value = withRepeat(
+      withSequence(
+        withTiming(1.15, { duration: 1000, easing: Easing.inOut(Easing.ease) }),
+        withTiming(1, { duration: 1000, easing: Easing.inOut(Easing.ease) })
+      ),
+      -1, // infinite
+      true
     );
 
     // Text fade up
-    textOpacity.value = withDelay(
-      500,
-      withTiming(1, { duration: 600 })
-    );
+    textOpacity.value = withTiming(1, { duration: 700 });
   }, []);
 
   const circleStyle = useAnimatedStyle(() => ({
@@ -55,70 +57,72 @@ const CancelSuccessScreen = ({ navigation }) => {
 
   const textStyle = useAnimatedStyle(() => ({
     opacity: textOpacity.value,
-    transform: [
-      {
-        translateY: textOpacity.value ? 0 : 20,
-      },
-    ],
+    transform: [{ translateY: textOpacity.value ? 0 : 20 }],
   }));
 
-  const goHome = () => {
-    navigation.dispatch(
-      CommonActions.reset({
-        index: 0,
-        routes: [{ name: "home-tabs" }], // 🔥 replace with your main home route
-      })
-    );
+const goHome = () => {
+  resetAndNavigate("MainTabs", {
+    screen: "HomeTab",
+  });
+};
+const goCategories = () => {
+  resetAndNavigate("MainTabs", {
+    screen: "Categories",
+  });
+};
+useEffect(() => {
+  return () => {
+    resetAndNavigate("MainTabs", {
+      screen: "HomeTab",
+    });
   };
+}, []);
 
   return (
-       
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: "#F5F6F5",
-         
-      }}
-    >
-      {/* Close Button */}
+    <SafeAreaView className="flex-1 bg-[#F5F6F5]">
+
+      {/* ✅ FIXED CROSS BUTTON */}
       <TouchableOpacity
         onPress={goHome}
         style={{
           position: "absolute",
-           
+          top: insets.top + 10,
           right: 20,
           backgroundColor: "#E5E7EB",
-          height: 40,
-          width: 40,
-          borderRadius: 20,
+          height: 42,
+          width: 42,
+          borderRadius: 21,
           alignItems: "center",
           justifyContent: "center",
-          zIndex: 10,
+          zIndex: 50,
         }}
       >
         <Icon name="close" size={22} color="#111" />
       </TouchableOpacity>
 
-      <View className="flex-1 items-center justify-center px-6">
-        {/* Animated Success Circle */}
-        <Animated.View
-          style={circleStyle}
-          className="items-center justify-center mb-10 border"
-        >
-          {/* Outer Glow */}
+      <View className="flex-1 items-center justify-evenly  px-6 " >
+
+        {/* Success Circle Wrapper */}
+        <View className="items-center justify-center mb-12">
+
+          {/* 🔥 Glow Behind (zIndex low) */}
           <Animated.View
-            style={glowStyle}
-            className="absolute h-56 w-56 rounded-full bg-green-500/20"
+            style={[glowStyle]}
+            className="absolute h-60 w-60 rounded-full bg-green-500/20"
           />
 
-          {/* Inner Circle */}
-          <View className="h-40 w-40 rounded-full bg-green-500 items-center justify-center shadow-lg">
+          {/* Main Circle */}
+          <Animated.View
+            style={circleStyle}
+            className="h-40 w-40 rounded-full bg-green-500 items-center justify-center shadow-lg"
+          >
             <Icon name="checkmark" size={55} color="#fff" />
-          </View>
-        </Animated.View>
+          </Animated.View>
+
+        </View>
 
         {/* Text Section */}
-        <Animated.View style={textStyle} className="items-center px-2 border">
+        <Animated.View style={textStyle} className="items-center px-4">
           <Text className="text-3xl font-heading text-black mb-4">
             Booking Cancelled
           </Text>
@@ -141,20 +145,14 @@ const CancelSuccessScreen = ({ navigation }) => {
       {/* Bottom Buttons */}
       <View
         style={{
-          paddingBottom: insets.bottom  ,
+          paddingBottom: insets.bottom + 10,
           paddingHorizontal: 24,
         }}
       >
         <TouchableOpacity
           onPress={goHome}
           activeOpacity={0.9}
-          style={{
-            backgroundColor: "#22C55E",
-            paddingVertical: 18,
-            borderRadius: 999,
-            alignItems: "center",
-            marginBottom: 14,
-          }}
+          className="bg-green-500 py-5 rounded-full items-center mb-4"
         >
           <Text className="font-heading text-lg text-black">
             Go to Home
@@ -162,20 +160,16 @@ const CancelSuccessScreen = ({ navigation }) => {
         </TouchableOpacity>
 
         <TouchableOpacity
-          onPress={goHome}
+         onPress={goCategories}
           activeOpacity={0.9}
-          style={{
-            backgroundColor: "#E5E7EB",
-            paddingVertical: 18,
-            borderRadius: 999,
-            alignItems: "center",
-          }}
+          className="bg-gray-200 py-5 rounded-full items-center"
         >
           <Text className="font-heading text-lg text-black">
             Book Again
           </Text>
         </TouchableOpacity>
       </View>
+
     </SafeAreaView>
   );
 };

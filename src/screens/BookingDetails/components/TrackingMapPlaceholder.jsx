@@ -9,8 +9,8 @@ import { getSocket } from "../../../utils/socket";
 
 const TrackingMapPlaceholder = () => {
   const route = useRoute();
-  const { workId, technicianId ,bookingData } = route.params || {};
-  
+  const { workId, technicianId, bookingData } = route.params || {};
+
   const { height, width } = useWindowDimensions();
   const isLandscape = width > height;
 
@@ -65,15 +65,8 @@ const TrackingMapPlaceholder = () => {
     );
   }
 
-  // if (isError) {
-  //   console.log(isError, "isError")
-  //   return (
-  //     <View style={{ height: mapHeight }} className="bg-gray-200 rounded-2xl items-center justify-center">
-  //       <Text>Tracking Error</Text>
-  //     </View>
-  //   );
-  // }
- 
+
+
 
 
   return (
@@ -117,9 +110,9 @@ const TrackingMapPlaceholder = () => {
             }}
           />
         </View>
- { console.log(bookingData ,"bookingData")}
+
         {/* 👇 Content */}
-        <TrackingFooterContent workId={workId} technicianId={technicianId} data={data} bookingData ={bookingData}  />
+        <TrackingFooterContent workId={workId} technicianId={technicianId} data={data} bookingData={bookingData} />
       </View>
 
     </View>

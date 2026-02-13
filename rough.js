@@ -1,177 +1,175 @@
- exports.cancelOrder = async (req, res) => {
-  try {
-    const clientId = req.user._id;
-    const { workId } = req.params;
-    const { cancelReason } = req.body;
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  Image,
+  FlatList,
+  useWindowDimensions,
+} from 'react-native';
 
-    if (!cancelReason) {
-      return res.status(400).json({
-        success: false,
-        message: "Cancel reason is required",
-      });
-    }
+import { navigate } from '../../../navigation/navigationService';
+import { useGetCategoriesQuery } from '../../../redux/api/categoryApi';
 
-    const work = await Work.findById(workId);
+const DEFAULT_COUNT = 2;
 
-    if (!work) {
-      return res.status(404).json({
-        success: false,
-        message: "Work not found",
-      });
-    }
+///////////////////////////////////////////////////////////////
+// 🔥 GRID SERVICE CARD
+///////////////////////////////////////////////////////////////
+const GridServiceCard = ({ item, cardWidth }) => {
 
-    
-    if (work.client.toString() !== clientId.toString()) {
-      return res.status(403).json({
-        success: false,
-        message: "You are not allowed to cancel this order",
-      });
-    }
+  const imageSource =
+    typeof item?.cardIcon === "string"
+      ? { uri: item.cardIcon }
+      : item.cardIcon;
 
-  
-    work.status = "cancelled";
-    work.cancelReason = cancelReason;
-    work.cancelledBy = "client";
-    work.cancelledAt = new Date();
-      emitWorkStatus(work);
-    await work.save();
-
-    
-
-    // await sendNotification(
-    //   work.technician,
-    //   "technician",
-    //   "Order Cancelled",
-    //   `Client has cancelled the order. Reason: ${cancelReason}`,
-    //   "order_cancelled",
-    //   `work-${work._id}`
-    // );
-
-    // const technicianUser = await User.findById(work.technician).select(
-    //   "fcmToken"
-    // );
-
-    // if (technicianUser?.fcmToken) {
-    //   await admin.messaging().send({
-    //     token: technicianUser.fcmToken,
-    //     notification: {
-    //       title: "Order Cancelled",
-    //       body: `Client cancelled the order. Reason: ${cancelReason}`,
-    //     },
-    //     data: {
-    //       type: "ORDER_CANCELLED",
-    //       link: `work-${work._id}`,
-    //     },
-    //   });
-    // }
-
-    return res.status(200).json({
-      success: true,
-      message: "Order cancelled successfully",
-    });
-
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
-};
-
-
-https://3c9c-2401-4900-8842-428-b8a3-1cc0-513b-68f0.ngrok-free.app/api/cancel-order
-
-/re-order/:workId
-exports.rescheduleOrder = async (req, res) => {
-  try {
-    const clientId = req.user._id;
-    const { workId } = req.params;
-    const { date } = req.body;
-
-    const work = await Work.findById(workId);
-
-    if (!work) {
-      return res.status(404).json({
-        success: false,
-        message: "Work not found",
-      });
-    }
-
-    if (work.client.toString() !== clientId.toString()) {
-      return res.status(403).json({
-        success: false,
-        message: "You are not allowed to reschedule this order",
-      });
-    }
-
-    const oldTechnicianId = work.technician || work.assignedTechnician;
-
-    // ✅ Update same work
-    work.status = "rescheduled";
-    work.rescheduledAt = new Date();
-    work.date = new Date(date); // 👈 new selected date
-    work.technician = null; // 👈 remove old technician
-    work.assignedTechnician = null;
-
-    await work.save();
-
-    // ✅ Notify old technician
-    if (oldTechnicianId) {
-      const message =
-        "Client has rescheduled this job. This job is no longer active.";
-
-      await sendNotification(
-        oldTechnicianId,
-        "technician",
-        "Job Rescheduled",
-        message,
-        "job_rescheduled",
-        `work-${work._id}`
-      );
-
-      const technicianUser = await User.findById(oldTechnicianId).select(
-        "fcmToken"
-      );
-
-      if (technicianUser?.fcmToken) {
-        await admin.messaging().send({
-          token: technicianUser.fcmToken,
-          notification: {
-            title: "Job Rescheduled",
-            body: message,
-          },
-          data: {
-            type: "JOB_RESCHEDULED",
-            workId: work._id.toString(),
-          },
-        });
+  return (
+    <TouchableOpacity
+      activeOpacity={0.8}
+      onPress={() =>
+        navigate("category-services", {
+          service: item,
+        })
       }
-    }
+      style={{ width: cardWidth, marginBottom: 20 }}
+      className="items-center"
+    >
 
-    // ✅ Return same work (NO redirect)
-    return res.status(200).json({
-      success: true,
-      message: "Work rescheduled successfully",
-      workId: work._id,
-      workData: {
-        serviceType: work.serviceType,
-        specialization: work.specialization,
-        description: work.description,
-        serviceCharge: work.serviceCharge,
-        lat: work.coordinates?.lat,
-        lng: work.coordinates?.lng,
-        manualLocation: work.manualLocation,
-        date: work.date,
-        status: work.status,
-      },
-    });
+      {/* Card */}
+      <View
+        style={{ width: cardWidth, height: 90 }}
+        className="bg-gray-200 rounded-2xl border border-blue-300 items-center justify-center"
+      >
+        <Image
+          source={imageSource}
+          resizeMode="contain"
+          className="w-10 h-10"
+        />
+      </View>
 
-  } catch (err) {
-    console.error("Reschedule Error:", err);
-    res.status(500).json({
-      success: false,
-      message: "Server error",
-    });
-  }
+      {/* Title */}
+      <Text className="text-center text-[13px] font-semibold mt-2">
+        {item.title}
+      </Text>
+
+    </TouchableOpacity>
+  );
 };
+
+///////////////////////////////////////////////////////////////
+// 🔥 CATEGORY ROW
+///////////////////////////////////////////////////////////////
+const CategoryRow = ({ category }) => {
+
+  const { width, height } = useWindowDimensions();
+
+  // 📱 Tablet detect
+  const isTablet = width >= 600;
+
+  // 🔥 Columns Fix
+  const numColumns = isTablet ? 5 : 3;
+
+  // 🔥 CARD WIDTH CALCULATION
+  // Padding = 24 + 24 = 48
+  // Gap between = 8px
+  const cardWidth =
+    (width - 48 - (numColumns - 1) * 8) / numColumns;
+
+  return (
+    <View className="mb-6 px-[24px]">
+
+      {/* Category Title */}
+      <Text className="text-base font-bold mb-3">
+        {category.title}
+      </Text>
+
+      {/* GRID */}
+      <FlatList
+        data={category.services}
+
+        key={numColumns} // 🔥 IMPORTANT FOR ROTATION
+
+        numColumns={numColumns}
+
+        keyExtractor={(item) => item._id}
+
+        columnWrapperStyle={{
+          justifyContent: "space-between",
+        }}
+
+        renderItem={({ item }) => (
+          <GridServiceCard
+            item={item}
+            cardWidth={cardWidth}
+          />
+        )}
+
+        scrollEnabled={false}
+      />
+    </View>
+  );
+};
+
+///////////////////////////////////////////////////////////////
+// 🔥 MAIN COMPONENT
+///////////////////////////////////////////////////////////////
+const CategoriesList = () => {
+
+  const [showAll, setShowAll] = useState(false);
+
+  const { data = [] } = useGetCategoriesQuery();
+
+  const visibleData = showAll
+    ? data
+    : data.slice(0, DEFAULT_COUNT);
+
+  return (
+    <FlatList
+      data={visibleData}
+      keyExtractor={(item) => item._id}
+      showsVerticalScrollIndicator={false}
+
+      ListHeaderComponent={
+        <>
+          {/* Banner */}
+          <View className="m-[24px] rounded-2xl overflow-hidden">
+            <Image
+              source={{
+                uri: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4',
+              }}
+              className="w-full h-36"
+            />
+            <View className="absolute top-3 left-3 bg-[#6C6FF5] px-4 py-1.5 rounded-full">
+              <Text className="text-white font-semibold">
+                Top Categories
+              </Text>
+            </View>
+          </View>
+
+          {/* Header */}
+          <View className="flex-row justify-between items-center px-[24px] mb-4">
+            <Text className="text-lg font-bold">
+              All Categories
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => setShowAll(!showAll)}
+            >
+              <Text className="text-blue-600 font-semibold">
+                {showAll ? 'Show Less' : 'Show More'}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      }
+
+      renderItem={({ item }) => (
+        <CategoryRow category={item} />
+      )}
+
+      contentContainerStyle={{ paddingBottom: 24 }}
+    />
+  );
+};
+
+export default CategoriesList;

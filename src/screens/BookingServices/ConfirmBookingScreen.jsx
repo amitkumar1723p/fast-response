@@ -25,16 +25,17 @@ const insets = useSafeAreaInsets();
   const date = route?.params?.date || null;
   const time = route?.params?.time || null;
   const workId = route?.params?.workId || null;
+  const serviceType = route?.params?.serviceType || null;
+  const serviceCharge = route?.params?.serviceCharge || null;
 
-
-
+  console.log(route?.params ,'route?.params')
 
   const [description, setDescription] = React.useState('');
   //   const [bookNow, { isLoading }] = useBookNowMutation();
   const { handleMutation, Loading } = useHandleMutation();
   const [confrimBooking] = useConfrimBookingMutation();
 
-
+ String()
 
 
   const handleConfirmBooking = async () => {
@@ -50,9 +51,14 @@ const insets = useSafeAreaInsets();
       date,                                        // "20-01-2026"
       time,                                        // "08:00 AM"
 
-      serviceType: ServiceDetails?.serviceType,    // e.g. Solar
-      serviceCharge: ServiceDetails?.price ?? 0,   // number
+      serviceType: serviceType,    // e.g. Solar
+     // serviceCharge:  String(serviceCharge) ,   // number
 
+      //  serviceCharge: `${serviceCharge}`,   // number
+serviceCharge: serviceCharge != null 
+    ? String(serviceCharge) 
+    : "0",
+      
       description,                                 // Notes for technician
 
       // TODO (future):

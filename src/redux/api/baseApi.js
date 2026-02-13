@@ -6,8 +6,8 @@ import { removeAuth } from '../../utils/authStorage';
 
 const baseQuery = fetchBaseQuery({
      //baseUrl: 'https://469456e36ad3.ngrok-free.app/',
-     //  baseUrl: 'https://react-native-pz5p.onrender.com/'  ,
-      baseUrl: 'https://3c9c-2401-4900-8842-428-b8a3-1cc0-513b-68f0.ngrok-free.app',
+      baseUrl: 'https://react-native-pz5p.onrender.com/'  ,
+    //  baseUrl: 'https://3c9c-2401-4900-8842-428-b8a3-1cc0-513b-68f0.ngrok-free.app',
     
   prepareHeaders: async headers => {
     const token = await getToken();

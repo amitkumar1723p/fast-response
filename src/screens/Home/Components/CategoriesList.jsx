@@ -8,8 +8,8 @@ import {
   FlatList,
 } from 'react-native';
 
- 
- import { useGetCategoriesQuery } from '../../../redux/api/categoryApi';
+
+import { useGetCategoriesQuery } from '../../../redux/api/categoryApi';
 
 
 const { width } = Dimensions.get('window');
@@ -17,20 +17,38 @@ const { width } = Dimensions.get('window');
 const DEFAULT_COUNT = 2;
 
 /* ---------------- Service Card (UNCHANGED UI) ---------------- */
-const ServiceCard = ({ title }) => {
+const ServiceCard = ({ title, Image: ServiceImage }) => {
+
+  const imageSource =
+    typeof ServiceImage === "string"
+      ? { uri: ServiceImage }
+      : ServiceImage;
+
   return (
     <TouchableOpacity
       activeOpacity={0.8}
       className="mr-4 items-center"
       style={{ width: width * 0.28 }}
     >
-      <View className="w-full h-[90px] bg-white rounded-2xl mb-2 shadow-lg shadow-black/10" />
+      <View className="w-full h-[90px] bg-white rounded-2xl mb-2 shadow-lg shadow-black/10 items-center justify-center">
+
+        <Image
+          source={imageSource}
+          resizeMode="contain"
+          className="w-full h-full"
+        />
+
+      </View>
+
       <Text className="text-center text-[13px] font-semibold">
         {title}
       </Text>
+
     </TouchableOpacity>
   );
 };
+
+
 
 /* ---------------- Category Row ---------------- */
 const CategoryRow = ({ category }) => {
@@ -47,7 +65,7 @@ const CategoryRow = ({ category }) => {
         showsHorizontalScrollIndicator={false}
         keyExtractor={(item) => item._id}
         renderItem={({ item }) => (
-          <ServiceCard title={item.title} />
+          <ServiceCard title={item.title} Image={item?.cardIcon} />
         )}
         windowSize={3}
         initialNumToRender={3}

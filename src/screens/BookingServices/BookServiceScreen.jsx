@@ -67,7 +67,7 @@ export default function BookServiceScreen({ navigation, route }) {
   });
 
   const works = data?.works ?? [];
- console.log(selectedDate ,"selectedDate")
+  console.log(selectedDate, "selectedDate")
   // ====================================================
   // 🔹 Open Professionals Bottom Sheet + Fetch Technicians
   // ====================================================
@@ -120,8 +120,8 @@ export default function BookServiceScreen({ navigation, route }) {
       else {
         // 📦 API Payload
         const payload = {
-          serviceType: ServiceDetails?.serviceType || ResuduleBookingData?.serviceType,
-          specialization: ServiceDetails.specialization || ,
+          serviceType: ServiceDetails?.serviceType,
+          specialization: ServiceDetails.specialization,
           description: "",
           serviceCharge: ServiceDetails.price,
           lat: 28.6315,
@@ -163,7 +163,7 @@ export default function BookServiceScreen({ navigation, route }) {
   //    if(ResuduleBookingData?.previousBookingDate){
   //     setSelectedDate(ResuduleBookingData?.previousBookingDate || "")
   //    }
-    
+
   // }, [ResuduleBookingData])
   return (
     <>
@@ -188,8 +188,8 @@ export default function BookServiceScreen({ navigation, route }) {
           onPress={() => {
             if (TechnicianData) {
               const booking = {
-                serviceCharge :ServiceDetails?.price ?? 0, 
-                serviceType: ServiceDetails?.serviceType, 
+                          serviceType: ServiceDetails?.serviceType || ResuduleBookingData?.previousBookingserviceType ,
+                serviceCharge: ServiceDetails.price || ResuduleBookingData?.previousBookingPrice,
                 technician: TechnicianData,
                 date: selectedDate,
                 time: selectedTime,
@@ -211,7 +211,7 @@ export default function BookServiceScreen({ navigation, route }) {
 
 
           {/* Date & Time Selection */}
-          <DateSelector onChange={setSelectedDate}  initialDate={ResuduleBookingData?.previousBookingDate}/>
+          <DateSelector onChange={setSelectedDate} initialDate={ResuduleBookingData?.previousBookingDate} />
           <TimeSelector onChange={setSelectedTime} />
 
           {/* 🔹 Show Technician Section */}
@@ -263,7 +263,7 @@ export default function BookServiceScreen({ navigation, route }) {
           </View>
 
         </ScrollView>
-
+{ console.log(ResuduleBookingData ,'ResuduleBookingData')}
         {/* 🔹 Address Section */}
         <AddressBar OpenSheet={OpenSheet} />
 
@@ -280,7 +280,8 @@ export default function BookServiceScreen({ navigation, route }) {
             onConfirm={(tech) => {
 
               const booking = {
-                ServiceDetails,
+                  serviceType: ServiceDetails?.serviceType || ResuduleBookingData?.previousBookingserviceType ,
+                serviceCharge: ServiceDetails.price || ResuduleBookingData?.previousBookingPrice,
                 technician: tech,
                 date: selectedDate,
                 time: selectedTime,

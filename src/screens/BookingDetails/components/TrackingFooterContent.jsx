@@ -108,14 +108,13 @@ const TrackingFooterContent = ({ workId, technicianId, data  ,bookingData}) => {
         onReschedule={() => {
 
           setShowCancelModal(false);
-  { console.log(bookingData ,"bookingData")}
+ 
           navigate('book-now', {
-            
             ResuduleBookingData: {
               workId: workId,
               previousBookingDate : bookingData?.date ,
                previousBookingserviceType :  bookingData?.serviceType ,
-               previousBookingPrice :bookingData?.price 
+               previousBookingPrice :bookingData?.serviceCharge 
             }
           });
         }}
@@ -138,7 +137,6 @@ const TrackingFooterContent = ({ workId, technicianId, data  ,bookingData}) => {
         <CancelReasonSheet
           workId={workId}
           onClose={() => {
-            
             setSheetVisible(false)
           }}
         />

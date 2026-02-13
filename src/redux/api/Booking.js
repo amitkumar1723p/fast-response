@@ -34,14 +34,12 @@ export const trackBooking = baseApi.injectEndpoints({
       ],
     }),
 
-    getTrackingStatus: builder.query({
-      query: (workId) => `/api/work/status/${workId}`,
-      providesTags: (result, error, workId) => [
-        { type: 'Tracking', id: workId },
-      ],
+    getWorkDetails: builder.query({
+      query: (workId) => `/client-work/${workId}`,
     }),
 
-    CancleBooking: builder.mutation({
+    // single Detail workId detail  routes 
+    CancleBooking: builder.mutation({ 
       query: ({ workId, cancelReason }) => {
 
         console.log("🔥 Cancel Booking API Called");
