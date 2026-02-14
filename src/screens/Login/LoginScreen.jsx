@@ -11,6 +11,7 @@ import {
   Keyboard,
   Alert,
   KeyboardAvoidingView,
+  TouchableOpacity,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
@@ -32,7 +33,7 @@ const LoginScreen = () => {
   const { handleMutation, Loading } = useHandleMutation();
 
   const insets = useSafeAreaInsets();
- console.log(phone ,"phone")
+  console.log(phone, "phone")
 
   const handleContinue = async () => {
     if (Loading) return;
@@ -62,9 +63,9 @@ const LoginScreen = () => {
 
   // {console.log(isKeyboardVisible ,"isKeyboardVisible")}
 
-const isKeyboardVisible = useKeyboardVisible()
-  console.log(isKeyboardVisible ,"isKeyboardVisible")
-  
+  const isKeyboardVisible = useKeyboardVisible()
+  console.log(isKeyboardVisible, "isKeyboardVisible")
+
 
   // const [isKeyboardVisible, setKeyboardVisible] = useState(false);
 
@@ -82,14 +83,14 @@ const isKeyboardVisible = useKeyboardVisible()
   //   };
   // }, []);
 
-   
+
   return (
     <SafeAreaView className="flex-1 bg-white px-6 pt-4 border" >
       <StatusBar backgroundColor="transparent" barStyle="dark-content" />
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === "ios" ? "padding" : isKeyboardVisible ? 'height' : ""}
-         keyboardVerticalOffset={5}   // ✅ yaha
+        keyboardVerticalOffset={5}   // ✅ yaha
 
       >
         {/* ================= SCROLLABLE CONTENT ================= */}
@@ -127,6 +128,10 @@ const isKeyboardVisible = useKeyboardVisible()
             />
           </View>
 
+           <TouchableOpacity  onPress={()=>{
+            navigate('technician-login')
+           }}> <Text>Technisian Login</Text></TouchableOpacity>   {/*{  Technisian Login Pannel  } */}
+
           {/* Terms */}
           <Text className="text-[12px] text-gray-500 mb-6">
             By clicking, I accept the{" "}
@@ -142,7 +147,7 @@ const isKeyboardVisible = useKeyboardVisible()
 
         {/* ================= FIXED BOTTOM BUTTON ================= */}
         <View
-        className="pb-2"
+          className="pb-2"
 
         >
           <OutlineButton
@@ -152,6 +157,8 @@ const isKeyboardVisible = useKeyboardVisible()
             onPress={handleContinue}
           />
         </View>
+
+
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

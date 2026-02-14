@@ -27,8 +27,7 @@ export default function AppStack() {
 
     <Stack.Navigator
       screenOptions={{
-      
-       headerShown: false
+        headerShown: false
       }}
     >
 
@@ -37,7 +36,7 @@ export default function AppStack() {
         <Stack.Screen
           name="location"
           component={LocationScreen}
-           
+
         />
       )}
 
@@ -51,34 +50,34 @@ export default function AppStack() {
       <Stack.Screen
         name="profile"
         component={ProfileScreen}
-       
+
       />
       <Stack.Screen
         name="booking"
         component={MyBookingsScreen}
-         
-      /> 
-       <Stack.Screen
+
+      />
+      <Stack.Screen
         name="cancel-booking-success"
         component={CancleSuccessScreen}
-         
+
       />
- 
+
       <Stack.Screen
         name="about-screen"
         component={AboutUsScreen}
-       
+
       />
       <Stack.Screen
         name="booking-details"
         component={TrackingScreen}
-        
+
       />
-      
+
       <Stack.Screen
         name="tracking-map-full"
         component={TrackingMapFullScreen}
-         
+
       />
       <Stack.Screen
         name="search-screen"
@@ -89,10 +88,10 @@ export default function AppStack() {
         name="book-now"
         component={BookServiceScreen}
       />
-        
 
 
-      <Stack.Screen name="confirm-booking" component={ConfirmBookingScreen}   />
+
+      <Stack.Screen name="confirm-booking" component={ConfirmBookingScreen} />
 
 
 

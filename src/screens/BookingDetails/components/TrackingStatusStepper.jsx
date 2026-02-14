@@ -7,93 +7,65 @@ import { getSocket } from '../../../utils/socket';
 import { useGetTrackingStatusQuery } from '../../../redux/api/Booking';
 
 /**
- * UI steps (⚠️ DO NOT CHANGE – UI depends on this)
+ * UI Steps (Technician Flow)
  */
 const STEPS = [
-  { label: 'OPEN', icon: 'checkmark' },
+  { label: 'APPROVED', icon: 'checkmark' },
   { label: 'DISPATCH', icon: 'car' },
-  { label: 'IN PROGRESS', icon: 'ellipsis-horizontal' },
-  { label: 'CONFIRM', icon: 'checkmark-done' },
-   { label: 'Complete', icon: 'checkmark-done' }, //abi add kiya hai
+  { label: 'IN PROGRESS', icon: 'time' },
+  { label: 'COMPLETE', icon: 'checkmark-done' },
+  { label: 'PAYMENT', icon: 'wallet' },
 ];
 
 /**
- * Backend → UI status mapping order
- * (⚠️ backend se jo status aata hai wahi use hoga)
+ * Backend Status Mapping
  */
 const STEP_ORDER = [
-  'open',
+  'approved',
   'dispatch',
   'inprogress',
-  'confirm',
-  'completed',   // ✅ VERY IMPORTANT
+  'complete',
+  'payment',
 ];
 
 const TrackingStatusStepper = () => {
+
   const route = useRoute();
   const { workId } = route.params || {};
 
-  /**
-   * 🔹 Current status shown in UI
-   * Default = 'open'
-   */
-  const [currentStatus, setCurrentStatus] = useState('open');
-  console.log(workId, "workId")
+  const [currentStatus, setCurrentStatus] = useState('approved');
 
   /**
-   * ======================================================
-   * 1️⃣ RTK QUERY → INITIAL STATUS (SOURCE OF TRUTH)
-   * ======================================================
-   * App open / refresh / resume pe
-   * → yahin se correct status milega
+   * 1️⃣ Initial API Status
    */
-  const {
-    data: trackingData,
-    isSuccess,
-  } = useGetTrackingStatusQuery(workId, {
-    skip: !workId, // ⛔ workId na ho to API mat chalao
+  const { data, isSuccess } = useGetTrackingStatusQuery(workId, {
+    skip: !workId,
   });
 
-   
-
-  /**
-   * ✅ API se jo status aaya
-   * → usko UI state me set karo
-   */
   useEffect(() => {
-    if (isSuccess && trackingData?.status) {
-      if (STEP_ORDER.includes(trackingData.status)) {
-        setCurrentStatus(trackingData.status);
+    if (isSuccess && data?.status) {
+      if (STEP_ORDER.includes(data.status)) {
+        setCurrentStatus(data.status);
       }
     }
-  }, [isSuccess, trackingData]);
+  }, [isSuccess, data]);
 
   /**
-   * ======================================================
-   * 2️⃣ SOCKET → REALTIME STATUS UPDATE
-   * ======================================================
-   * Backend emit karta hai:
-   *   io.to(work-${workId}).emit("work_status_update", {...})
+   * 2️⃣ Realtime Socket Update
    */
   useEffect(() => {
     if (!workId) return;
 
     const socket = getSocket();
 
-    // 🔌 join work specific room
     socket.emit('join_room', `work-${workId}`);
 
-    // 👂 listen realtime status
     socket.on('work_status_update', payload => {
-      if (
-        payload?.status &&
-        STEP_ORDER.includes(payload.status)
-      ) {
-        setCurrentStatus(payload.status); // 🔥 realtime overwrite
+      if (STEP_ORDER.includes(payload?.status)) {
+        setCurrentStatus(payload.status);
       }
     });
 
-    // 🧹 cleanup (VERY IMPORTANT)
     return () => {
       socket.emit('leave_room', `work-${workId}`);
       socket.off('work_status_update');
@@ -101,80 +73,74 @@ const TrackingStatusStepper = () => {
   }, [workId]);
 
   /**
-   * 🔹 current step index
+   * Current Index
    */
-  const currentIndex = (() => {
-    if (currentStatus === 'approved') return 0; // 👈 SAME AS OPEN
-      console.log(currentStatus ,"currentStatus")
-    return STEP_ORDER.indexOf(currentStatus);
-  })();
+  const currentIndex = STEP_ORDER.indexOf(currentStatus);
 
   /**
-   * ======================================================
-   * UI (⚠️ EXACT SAME – NOTHING CHANGED)
-   * ======================================================
+   * UI
    */
   return (
-    <View className="bg-white rounded-2xl px-4 py-5 border border-gray-200">
-      <View className="flex-row items-center">
+    <View className="bg-white mx-4 rounded-2xl px-3 py-5 border border-gray-200 mt-3">
+
+      <View className="flex-row justify-between items-center">
+
         {STEPS.map((step, index) => {
+
           const isCompleted = index < currentIndex;
           const isActive = index === currentIndex;
 
           return (
-            <React.Fragment key={step.label}>
-              {/* STEP */}
-              <View className="items-center">
-                {/* CIRCLE */}
-                <View
-                  className={[
-                    'h-10 w-10 rounded-full items-center justify-center',
-                    isCompleted && 'bg-green-100',
-                    isActive && 'bg-blue-600',
-                    !isCompleted && !isActive && 'bg-gray-200',
-                  ].join(' ')}
-                >
-                  <Ionicons
-                    name={isCompleted ? 'checkmark' : step.icon}
-                    size={18}
-                    color={
-                      isCompleted
-                        ? '#22C55E'
-                        : isActive
-                          ? '#FFFFFF'
-                          : '#9CA3AF'
-                    }
-                  />
-                </View>
+            <View key={step.label} className="flex-1 items-center">
 
-                {/* LABEL */}
-                <Text
-                  className={[
-                    'text-[11px] mt-2 text-center',
-                    isActive && 'text-blue-600 font-heading',
-                    isCompleted && 'text-gray-500 font-heading',
-                    !isCompleted && !isActive && 'text-gray-400',
-                  ].join(' ')}
-                >
-                  {step.label}
-                </Text>
-              </View>
-
-              {/* CONNECTOR LINE */}
-              {index !== STEPS.length - 1 && (
+              {/* CONNECTOR */}
+              {index !== 0 && (
                 <View
-                  className={[
-                    'flex-1 h-[2px] mx-2',
-                    index < currentIndex
-                      ? 'bg-green-400'
-                      : 'bg-gray-200',
-                  ].join(' ')}
+                  className={`absolute top-5 left-[-50%] h-[2px] w-full
+                  ${index <= currentIndex ? 'bg-green-500' : 'bg-gray-300'}`}
                 />
               )}
-            </React.Fragment>
+
+              {/* CIRCLE */}
+              <View
+                className={`
+                h-10 w-10 rounded-full items-center justify-center z-10
+                ${isCompleted && 'bg-green-100'}
+                ${isActive && 'bg-blue-600'}
+                ${!isCompleted && !isActive && 'bg-gray-200'}
+                `}
+              >
+                <Ionicons
+                  name={isCompleted ? 'checkmark' : step.icon}
+                  size={18}
+                  color={
+                    isCompleted
+                      ? '#22C55E'
+                      : isActive
+                      ? '#FFFFFF'
+                      : '#9CA3AF'
+                  }
+                />
+              </View>
+
+              {/* LABEL */}
+              <Text
+                className={`
+                text-[10px] mt-2 text-center
+                ${isActive && 'text-blue-600 font-heading'}
+                ${isCompleted && 'text-gray-500 font-heading'}
+                ${!isCompleted && !isActive && 'text-gray-400'}
+                `}
+              >
+                {step.label}
+              </Text>
+
+            </View>
           );
         })}
+
       </View>
+
     </View>
   );
 };
