@@ -19,7 +19,7 @@ import { useKeyboardVisible } from '../../hooks/useKeyboard';
 export default function ConfirmBookingScreen({ navigation, route }) {
 
   const isKeyboardVisible = useKeyboardVisible()
-const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
   const ServiceDetails = route?.params?.ServiceDetails || {};
   const technician = route?.params?.technician || {};
   const date = route?.params?.date || null;
@@ -28,14 +28,14 @@ const insets = useSafeAreaInsets();
   const serviceType = route?.params?.serviceType || null;
   const serviceCharge = route?.params?.serviceCharge || null;
 
-  console.log(route?.params ,'route?.params')
+  console.log(route?.params, 'route?.params')
 
   const [description, setDescription] = React.useState('');
   //   const [bookNow, { isLoading }] = useBookNowMutation();
   const { handleMutation, Loading } = useHandleMutation();
   const [confrimBooking] = useConfrimBookingMutation();
 
- String()
+  String()
 
 
   const handleConfirmBooking = async () => {
@@ -52,22 +52,22 @@ const insets = useSafeAreaInsets();
       time,                                        // "08:00 AM"
 
       serviceType: serviceType,    // e.g. Solar
-     // serviceCharge:  String(serviceCharge) ,   // number
+      // serviceCharge:  String(serviceCharge) ,   // number
 
       //  serviceCharge: `${serviceCharge}`,   // number
-serviceCharge: serviceCharge != null 
-    ? String(serviceCharge) 
-    : "0",
-      
+      serviceCharge: serviceCharge != null
+        ? String(serviceCharge)
+        : "0",
+
       description,                                 // Notes for technician
 
       // TODO (future):
       // addressId / location string
     };
-   
-     console.log(payload ,"handleConfirmBooking")
 
- 
+    console.log(payload, "handleConfirmBooking")
+
+
     const res = await handleMutation({
       apiFunc: confrimBooking,
       params: payload,
@@ -114,10 +114,13 @@ serviceCharge: serviceCharge != null
 
 
           <BookingTabs active="confirm" />
-
+ {/* { console.log(ServiceDetails ,"ServiceDetails")} */}
           <ScrollView className="px-4 m-2">
             {/* Summary Card */}
-            <BookingSummeryCard ServiceDetails={ServiceDetails}
+            <BookingSummeryCard 
+            serviceType={serviceType}
+            
+            ServiceDetails={ServiceDetails}
               technician={technician}
               date={date}
               time={time} />
@@ -133,7 +136,7 @@ serviceCharge: serviceCharge != null
           </ScrollView>
 
           <AddressBar />
-          <View style={{paddingBottom:isKeyboardVisible ? insets?.bottom:2}}>
+          <View style={{ paddingBottom: isKeyboardVisible ? insets?.bottom : 2 }}>
             <PrimaryButton
               title={Loading ? 'Booking...' : 'Confirm & Book'}
               onPress={handleConfirmBooking}

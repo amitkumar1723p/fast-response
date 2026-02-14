@@ -32,7 +32,7 @@ const LoginScreen = () => {
   const { handleMutation, Loading } = useHandleMutation();
 
   const insets = useSafeAreaInsets();
-
+ console.log(phone ,"phone")
 
   const handleContinue = async () => {
     if (Loading) return;

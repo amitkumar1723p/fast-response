@@ -27,14 +27,7 @@ export default function AppStack() {
 
     <Stack.Navigator
       screenOptions={{
-        // headerStyle: {
-        //   backgroundColor: "#2563EB",
-        //   borderBottomLeftRadius: 16,
-        //   borderBottomRightRadius: 16,
-        // },
-        // headerTitle: () => <StackHeader />,
-        // headerTintColor: "#fff",
-        // headerShadowVisible: false,
+      
        headerShown: false
       }}
     >

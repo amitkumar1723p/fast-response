@@ -100,6 +100,7 @@ const OtpVerifyScreen = ({ route }) => {
     if (!res) return;
 
     storeToken(res?.token);
+     console.log(res?.user ,"optverify")
 
     if (res?.isProfileCompleted === false) {
       navigate("CompleteProfile");
@@ -110,7 +111,7 @@ const OtpVerifyScreen = ({ route }) => {
 
   useEffect(() => {
     if (isOtpComplete) {
-      submitOtp(); // 🔥 AUTO LOGIN
+      submitOtp(); // 🔥 AUTO LOGINb
     }
   }, [isOtpComplete]);
 

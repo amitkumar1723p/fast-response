@@ -7,15 +7,16 @@ export default function BookingSummaryCard({
   technician = {},
   date,
   time,
+  serviceType,
 }) {
 
-
-  
+ { console.log(ServiceDetails ,"")}
+   
   return (
     <View className="border border-gray-200 rounded-xl p-4 bg-white">
       {/* 🔹 Service Title */}
       <Text className="font-heading text-base mb-3">
-        {ServiceDetails?.title || "Electrician – Fan Repair"}
+       Service -  {serviceType ||  ""}
       </Text>
 
       {/* 🔹 Date & Time */}
@@ -35,23 +36,23 @@ export default function BookingSummaryCard({
             : "Technician not selected"}
         </Text>
 
-        {technician?.ratings !== undefined && (
+        {/* {technician?.ratings !== undefined && (
           <View className="flex-row items-center ml-2">
             <Ionicons name="star" size={12} color="#FACC15" />
             <Text className="ml-1 text-xs text-gray-700">
               {technician.ratings || 0}
             </Text>
           </View>
-        )}
+        )} */}
       </View>
 
       {/* 🔹 Address (static for now) */}
-      <View className="flex-row items-center">
+      {/* <View className="flex-row items-center">
         <Ionicons name="location-outline" size={14} color="#6B7280" />
         <Text className="ml-2 text-sm text-gray-700">
           Home Address
         </Text>
-      </View>
+      </View> */}
     </View>
   );
 }

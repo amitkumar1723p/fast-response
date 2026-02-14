@@ -18,7 +18,7 @@ export default function DrawerNavigator() {
     gestureEnabled: false,   // ❌ back / gesture se bhi nahi
   }}
         >
-            <Drawer.Screen name="AppStack" component={AppStack} />
+            <Drawer.Screen name="AppStack" component={AppStack} /> 
         </Drawer.Navigator>
     );
 }
