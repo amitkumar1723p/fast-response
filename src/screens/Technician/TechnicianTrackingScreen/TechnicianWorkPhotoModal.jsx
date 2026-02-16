@@ -11,7 +11,8 @@ import {
     Image,
     PermissionsAndroid,
     Platform,
-    Alert
+    Alert,
+    Linking
 } from "react-native";
 
 import Ionicons from "react-native-vector-icons/Ionicons";
@@ -19,6 +20,7 @@ import {
     launchCamera,
     launchImageLibrary
 } from "react-native-image-picker";
+import { checkAndRequestCameraPermission } from "./cameraPermission";
 
 const TechnicianWorkPhotoModal = ({
     visible,
@@ -28,6 +30,7 @@ const TechnicianWorkPhotoModal = ({
 }) => {
 
     const [images, setImages] = useState([]);
+      console.log(images ,"images")
     const translateY = useRef(new Animated.Value(400)).current;
 
     /**
@@ -54,48 +57,8 @@ const TechnicianWorkPhotoModal = ({
     }, [visible]);
 
 
-    const requestPermission = async (permission) => {
 
-        if (Platform.OS !== "android") return true;
 
-        try {
-
-            const result = await PermissionsAndroid.request(permission);
-
-            if (result === PermissionsAndroid.RESULTS.GRANTED) {
-                return true;
-            }
-
-            if (result === PermissionsAndroid.RESULTS.DENIED) {
-                Alert.alert(
-                    "Permission Required",
-                    "This permission is required to continue."
-                );
-                return false;
-            }
-
-            if (result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
-                Alert.alert(
-                    "Permission Blocked",
-                    "Permission has been blocked. Please enable it from settings.",
-                    [
-                        { text: "Cancel", style: "cancel" },
-                        {
-                            text: "Open Settings",
-                            onPress: () => Linking.openSettings()
-                        }
-                    ]
-                );
-                return false;
-            }
-
-            return false;
-
-        } catch (error) {
-            console.log("Permission error:", error);
-            return false;
-        }
-    };
 
 
 
@@ -103,12 +66,13 @@ const TechnicianWorkPhotoModal = ({
      * Open Camera
      */
     const openCamera = async () => {
-
-        const granted = await requestPermission(
-            PermissionsAndroid.PERMISSIONS.CAMERA
-        );
-
+        const granted = await checkAndRequestCameraPermission();
         if (!granted) return;
+
+
+
+
+
 
         launchCamera(
             {
@@ -118,7 +82,7 @@ const TechnicianWorkPhotoModal = ({
             },
             (response) => {
                 if (response.assets?.length > 0) {
-                    setImages(response.assets);
+                    setImages(prev => [...prev, ...response.assets]);
                 }
             }
         );
@@ -130,28 +94,21 @@ const TechnicianWorkPhotoModal = ({
      */
     const openGallery = async () => {
 
-        const permission =
-            Platform.Version >= 33
-                ? PermissionsAndroid.PERMISSIONS.READ_MEDIA_IMAGES
-                : PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE;
-
-        const granted = await requestPermission(permission);
-
-        if (!granted) return;
-
         launchImageLibrary(
             {
                 mediaType: "photo",
                 selectionLimit: 5,
-                quality: 0.8,
             },
             (response) => {
+                if (response.didCancel) return;
+
                 if (response.assets?.length > 0) {
-                    setImages(response.assets);
+                    setImages(prev => [...prev, ...response.assets]);
                 }
             }
         );
     };
+
 
 
     /**
@@ -164,6 +121,87 @@ const TechnicianWorkPhotoModal = ({
             useNativeDriver: true
         }).start(() => onClose());
     };
+
+
+
+
+    //  Video Section  ============= start
+
+    /**
+  * 🎥 Record Video
+  */
+    const recordVideo = async () => {
+
+        const granted = await checkAndRequestCameraPermission();
+        if (!granted) return;
+
+        launchCamera(
+            {
+                mediaType: "video",
+                videoQuality: "high",
+                durationLimit: 60, // 60 sec max
+            },
+            (response) => {
+                if (response.assets?.length > 0) {
+                    setImages(prev => [...prev, ...response.assets]);
+                }
+            }
+        );
+    };
+
+
+    /**
+     * 🎬 Choose Video From Gallery
+     */
+    // const chooseVideo = async () => {
+
+    //     const permission =
+    //         Platform.Version >= 33
+    //             ? PermissionsAndroid.PERMISSIONS.READ_MEDIA_VIDEO
+    //             : PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE;
+
+    //     const granted = await requestPermission(permission);
+
+    //     if (!granted) return;
+
+    //     launchImageLibrary(
+    //         {
+    //             mediaType: "video",
+    //             selectionLimit: 1,
+    //         },
+    //         (response) => {
+    //             if (response.assets?.length > 0) {
+    //                 setImages(prev => [...prev, ...response.assets]);
+    //             }
+    //         }
+    //     );
+    // };
+    /**
+     * 🎬 Choose Video From Gallery
+     * No manual permission required for Android 13+
+     */
+    const chooseVideo = async () => {
+
+        launchImageLibrary(
+            {
+                mediaType: "video",
+                selectionLimit: 1,
+            },
+            (response) => {
+                if (response.didCancel) return;
+
+                if (response.assets?.length > 0) {
+                    setImages(prev => [...prev, ...response.assets]);
+                }
+            }
+        );
+    };
+    /**
+     * 🎥 Record Video
+     */
+
+
+    //  Video Section  ============= end 
 
     return (
         <Modal visible={visible} transparent animationType="fade">
@@ -221,92 +259,134 @@ const TechnicianWorkPhotoModal = ({
                     </View> */}
                     <View className="w-full mb-4">
 
-  {images.length === 0 ? (
+                        {images.length === 0 ? (
 
-    // Empty State
-    <View className="h-52 bg-gray-100 rounded-2xl items-center justify-center">
-      <Ionicons
-        name="camera-outline"
-        size={40}
-        color="#9CA3AF"
-      />
-      <Text className="text-gray-400 mt-2">
-        No image selected
-      </Text>
-    </View>
+                            <View className="h-52 bg-gray-100 rounded-2xl items-center justify-center">
+                                <Ionicons
+                                    name="camera-outline"
+                                    size={40}
+                                    color="#9CA3AF"
+                                />
+                                <Text className="text-gray-400 mt-2">
+                                    No media selected
+                                </Text>
+                            </View>
 
-  ) : images.length === 1 ? (
+                        ) : images.length === 1 ? (
 
-    // 🔥 Single Image Full Preview
-    <Image
-      source={{ uri: images[0].uri }}
-      style={{
-        width: "100%",
-        height: 220,
-        borderRadius: 16,
-      }}
-      resizeMode="cover"
-    />
+                            // 🔥 Single Item
+                            images[0].type?.includes("video") ? (
 
-  ) : (
+                                <View
+                                    style={{
+                                        width: "100%",
+                                        height: 220,
+                                        borderRadius: 16,
+                                        backgroundColor: "#000",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                    }}
+                                >
+                                    <Ionicons name="play-circle" size={60} color="#fff" />
+                                    <Text style={{ color: "#fff", marginTop: 8 }}>
+                                        Video Selected
+                                    </Text>
+                                </View>
 
-    // 🔥 Multiple Images Layout
-    <View>
+                            ) : (
 
-      {/* Main Big Image */}
-      <Image
-        source={{ uri: images[0].uri }}
-        style={{
-          width: "100%",
-          height: 180,
-          borderRadius: 16,
-          marginBottom: 8,
-        }}
-        resizeMode="cover"
-      />
+                                <Image
+                                    source={{ uri: images[0].uri }}
+                                    style={{
+                                        width: "100%",
+                                        height: 220,
+                                        borderRadius: 16,
+                                    }}
+                                    resizeMode="cover"
+                                />
 
-      {/* Thumbnails Row */}
-      <View className="flex-row">
+                            )
 
-        {images.slice(1, 5).map((img, index) => (
-          <Image
-            key={index}
-            source={{ uri: img.uri }}
-            style={{
-              width: 70,
-              height: 70,
-              borderRadius: 12,
-              marginRight: 8,
-            }}
-            resizeMode="cover"
-          />
-        ))}
+                        ) : (
 
-        {/* If more than 4 images */}
-        {images.length > 5 && (
-          <View
-            style={{
-              width: 70,
-              height: 70,
-              borderRadius: 12,
-              backgroundColor: "#00000080",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ color: "#fff", fontWeight: "bold" }}>
-              +{images.length - 5}
-            </Text>
-          </View>
-        )}
+                            // 🔥 Multiple Items
+                            <View>
 
-      </View>
+                                {/* Main Big Preview */}
+                                {images[0].type?.includes("video") ? (
+                                    <View
+                                        style={{
+                                            width: "100%",
+                                            height: 180,
+                                            borderRadius: 16,
+                                            backgroundColor: "#000",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            marginBottom: 8,
+                                        }}
+                                    >
+                                        <Ionicons name="play-circle" size={50} color="#fff" />
+                                        <Text style={{ color: "#fff", fontSize: 12 }}>
+                                            Video
+                                        </Text>
+                                    </View>
+                                ) : (
+                                    <Image
+                                        source={{ uri: images[0].uri }}
+                                        style={{
+                                            width: "100%",
+                                            height: 180,
+                                            borderRadius: 16,
+                                            marginBottom: 8,
+                                        }}
+                                        resizeMode="cover"
+                                    />
+                                )}
 
-    </View>
+                                {/* Thumbnails */}
+                                <View className="flex-row">
+                                    {images.slice(1, 5).map((item, index) => {
 
-  )}
+                                        const isVideo = item.type?.includes("video");
 
-</View>
+                                        return isVideo ? (
+                                            <View
+                                                key={index}
+                                                style={{
+                                                    width: 70,
+                                                    height: 70,
+                                                    borderRadius: 12,
+                                                    backgroundColor: "#000",
+                                                    alignItems: "center",
+                                                    justifyContent: "center",
+                                                    marginRight: 8,
+                                                }}
+                                            >
+                                                <Ionicons name="play-circle" size={24} color="#fff" />
+                                            </View>
+                                        ) : (
+                                            <Image
+                                                key={index}
+                                                source={{ uri: item.uri }}
+                                                style={{
+                                                    width: 70,
+                                                    height: 70,
+                                                    borderRadius: 12,
+                                                    marginRight: 8,
+                                                }}
+                                                resizeMode="cover"
+                                            />
+                                        );
+
+                                    })}
+                                </View>
+
+                            </View>
+
+                        )}
+
+                    </View>
+
 
 
                     {/* Camera Button */}
@@ -326,6 +406,25 @@ const TechnicianWorkPhotoModal = ({
                     >
                         <Text className="text-gray-800 font-medium">
                             Choose From Gallery
+                        </Text>
+                    </TouchableOpacity>
+                    {/* Record Video */}
+                    <TouchableOpacity
+                        onPress={recordVideo}
+                        className="bg-gray-200 py-3 rounded-xl items-center mb-3"
+                    >
+                        <Text className="text-gray-800 font-medium">
+                            Record Video
+                        </Text>
+                    </TouchableOpacity>
+
+                    {/* Choose Video */}
+                    <TouchableOpacity
+                        onPress={chooseVideo}
+                        className="bg-gray-200 py-3 rounded-xl items-center mb-3"
+                    >
+                        <Text className="text-gray-800 font-medium">
+                            Choose Video From Gallery
                         </Text>
                     </TouchableOpacity>
 
