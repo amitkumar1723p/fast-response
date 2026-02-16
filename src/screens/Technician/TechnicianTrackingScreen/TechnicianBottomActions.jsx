@@ -1,47 +1,124 @@
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
-import  TechnicianIssueModal from './TechnicianIssueModal'
-const TechnicianBottomActions = () => {
-const [issueVisible, setIssueVisible] = useState(false);
+import TechnicianIssueModal from "./TechnicianIssueModal";
+import TechnicianWorkPhotoModal from './TechnicianWorkPhotoModal'
+const TechnicianBottomActions = ({ currentStatus ,setCurrentStatus }) => {
+
+  const [issueVisible, setIssueVisible] = useState(false);
+  const [photoModalVisible, setPhotoModalVisible] = useState(false);
+
+  console.log(photoModalVisible ,"photoModalVisible")
+  /**
+   * 🔥 Decide Button Text + Icon Based On Status
+   */
+  const getPrimaryButtonConfig = () => {
+
+    if (currentStatus === "approved") {
+      return {
+        text: "Start Tracking",
+        icon: "navigate",
+        bgColor: "bg-indigo-600",
+      };
+    }
+
+    if (currentStatus === "dispatch") {
+      return {
+        text: "Upload Work Start Photo",
+        icon: "camera",
+        bgColor: "bg-blue-600",
+      };
+    }
+
+    if (currentStatus === "inprogress") {
+      return {
+        text: "Upload Work Completion Photo",
+        icon: "checkmark-circle",
+        bgColor: "bg-green-600",
+      };
+    }
+
+    return null;
+  };
+
+  const primaryButton = getPrimaryButtonConfig();
+
   return (
+    <>
+      <View className="bg-white rounded-t-[30px] px-5 pt-4 pb-8 shadow-xl">
 
-     <> 
-    <View className="bg-white rounded-t-[30px] px-5 pt-4 pb-8 shadow-xl">
+        {/* Handle Bar */}
+        <View className="items-center mb-4">
+          <View className="w-14 h-[5px] bg-gray-200 rounded-full" />
+        </View>
 
-      <View className="items-center mb-4">
-        <View className="w-14 h-[5px] bg-gray-200 rounded-full"/>
+        {/* 🔥 PRIMARY STATUS BUTTON (Dynamic) */}
+       {primaryButton && (
+  <TouchableOpacity
+    activeOpacity={0.8}
+    onPress={() => {
+
+      if (currentStatus === "approved") {
+        // Direct status change for testing
+        setCurrentStatus("dispatch");
+      } else {
+        // Open photo modal for dispatch / inprogress
+        setPhotoModalVisible(true);
+      }
+
+    }}
+    className={`${primaryButton.bgColor} py-4 rounded-2xl flex-row justify-center items-center mb-3 shadow-lg`}
+  >
+    <Ionicons
+      name={primaryButton.icon}
+      size={20}
+      color="#fff"
+    />
+    <Text className="text-white ml-2 text-base font-semibold">
+      {primaryButton.text}
+    </Text>
+  </TouchableOpacity>
+)}
+
+
+        {/* 🔥 GOT ISSUE BUTTON (Always Visible) */}
+        <TouchableOpacity
+          onPress={() => setIssueVisible(true)}
+          activeOpacity={0.8}
+          className="bg-orange-500 py-4 rounded-2xl flex-row justify-center items-center"
+        >
+          <Ionicons
+            name="alert-circle-outline"
+            size={20}
+            color="#fff"
+          />
+          <Text className="text-white ml-2 text-base font-semibold">
+            Got Issue?
+          </Text>
+        </TouchableOpacity>
+
       </View>
 
-      <TouchableOpacity
-        className="bg-blue-600 py-4 rounded-xl flex-row justify-center items-center mb-3"
-      >
-        <Ionicons name="navigate" size={18} color="#fff"/>
-        <Text className="text-white ml-2 font-heading">
-          Start Tracking
-        </Text>
-      </TouchableOpacity>
+      {/* 🔥 ISSUE MODAL */}
+      <TechnicianIssueModal
+        visible={issueVisible}
+        onClose={() => setIssueVisible(false)}
+      />
 
-   <TouchableOpacity
-  onPress={() => setIssueVisible(true)}
-  className="bg-orange-500 py-4 rounded-xl flex-row justify-center items-center"
->
-  <Ionicons name="alert-circle-outline" size={18} color="#fff"/>
-  <Text className="text-white ml-2 font-heading">
-    Got Issue ?
-  </Text>
-</TouchableOpacity>
-
-    </View>
-
-<TechnicianIssueModal
-  visible={issueVisible}
-  onClose={() => setIssueVisible(false)}
-  onSelect={(issue) => {
-    console.log(issue);
-    setIssueVisible(false);
-  }}
-/>
+        {/* 🔥 PHOTO MODAL UI */}
+        <TechnicianWorkPhotoModal
+          visible={photoModalVisible}
+          onClose={() => setPhotoModalVisible(false)}
+          type={currentStatus}
+          // testing purpose:
+          onFakeStatusChange={() => {
+            if (currentStatus === "dispatch") {
+              setCurrentStatus("inprogress");
+            } else if (currentStatus === "inprogress") {
+              setCurrentStatus("complete");
+            }
+          }}
+        />
     </>
   );
 };

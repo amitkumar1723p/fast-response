@@ -7,11 +7,12 @@ import { useRoute } from "@react-navigation/native";
 
 import TechnicianTrackingHeader from "./TechnicianTrackingScreen/TechnicianTrackingHeader";
 import TechnicianTrackingStatusStepper from "./TechnicianTrackingScreen/TrackingStatusStepper"
- 
+
 import TechnicianLiveMap from "./TechnicianTrackingScreen/TechnicianLiveMap";
 
 import { useGetTrackingQuery } from "../../redux/api/Booking";
 import { getSocket } from "../../utils/socket";
+import TechnicianBottomActions from "./TechnicianTrackingScreen/TechnicianBottomActions";
 
 const TechnicianTrackingScreen = () => {
 
@@ -57,9 +58,15 @@ const TechnicianTrackingScreen = () => {
     }
   }, [technician]);
 
+  // Upload Photo 
+  const [currentStatus, setCurrentStatus] = useState("inprogress");
+  const [photoModalVisible, setPhotoModalVisible] = useState(false);
+
+ 
+
   return (
     <>
-      <StatusBar backgroundColor="#2563EB" barStyle="light-content"/>
+      <StatusBar backgroundColor="#2563EB" barStyle="light-content" />
 
       <SafeAreaView className="flex-1 bg-gray-100">
 
@@ -69,7 +76,7 @@ const TechnicianTrackingScreen = () => {
           time={bookingData?.time}
         />
 
-        <TechnicianTrackingStatusStepper/>
+        <TechnicianTrackingStatusStepper currentStatus={currentStatus} setCurrentStatus={setCurrentStatus} />
 
         <View className="flex-1">
           <TechnicianLiveMap
@@ -80,6 +87,11 @@ const TechnicianTrackingScreen = () => {
           />
         </View>
 
+
+        {/* MOBILE BOTTOM ACTIONS */}
+        <View className="w-full">
+          <TechnicianBottomActions currentStatus={currentStatus} setCurrentStatus={setCurrentStatus}/>
+        </View>
       </SafeAreaView>
     </>
   );

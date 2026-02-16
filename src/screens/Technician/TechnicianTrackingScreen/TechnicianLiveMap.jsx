@@ -20,10 +20,7 @@ const TechnicianLiveMap = ({
         height={mapHeight}
       />
 
-      {/* MOBILE BOTTOM ACTIONS */}
-      <View className="absolute bottom-0 w-full">
-        <TechnicianBottomActions/>
-      </View>
+      
 
     </View>
   );

@@ -28,12 +28,12 @@ const STEP_ORDER = [
   'payment',
 ];
 
-const TrackingStatusStepper = () => {
+const TrackingStatusStepper = ({setCurrentStatus , currentStatus}) => {
 
   const route = useRoute();
   const { workId } = route.params || {};
 
-  const [currentStatus, setCurrentStatus] = useState('approved');
+//   const [currentStatus, setCurrentStatus] = useState('approved');
 
   /**
    * 1️⃣ Initial API Status
