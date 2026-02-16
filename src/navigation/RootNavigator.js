@@ -87,18 +87,18 @@ export default function RootNavigator() {
         )}
 
         {/*  AUTH / APP FLOW */}
-        {/* {!loading && (
+        {!loading && (
           <RootStack.Screen
             name="Main"
             component={loggedIn ? DrawerNavigator : AuthStack}
           />
-        )} */}
-         {true && (
+        )}
+         {/* {true && (
           <RootStack.Screen
             name="Main"
             component={true ? DrawerNavigator : AuthStack}
           />
-        )}
+        )} */}
 
         {/* 🌍 COMMON SCREENS (LOGIN HO YA NA HO) */}
         <RootStack.Screen name="About" component={AboutScreen} />

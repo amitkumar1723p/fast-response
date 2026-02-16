@@ -22,52 +22,60 @@ export default function TechnicianDashboard() {
   const renderItem = useCallback(({ item }) => {
     return <OrderCard item={item} />;
   }, []);
-
+const ListFooter = () => {
+  return (
+    <View className="py-6 items-center">
+      <Text className="text-gray-500 text-[13px]">
+        🎉 You’ve reached the end
+      </Text>
+    </View>
+  );
+};
   const ListHeader = () => (
     <>
       <Text className="text-[18px] font-heading mx-4 mt-4">
         Today's Jobs
       </Text>
 
-<View className="flex-row mt-4 px-2">
+      <View className="flex-row mt-4 px-2">
 
-  <StatCard
-    label="Total Orders"
-    value={stats.totalOrders}
-    border="border-yellow-400"
-    icon="receipt-outline"
-    iconBg="#FEF3C7"
-    iconColor="#F59E0B"
-  />
+        <StatCard
+          label="Total Orders"
+          value={stats.totalOrders}
+          border="border-yellow-400"
+          icon="receipt-outline"
+          iconBg="#FEF3C7"
+          iconColor="#F59E0B"
+        />
 
-  <StatCard
-    label="Active"
-    value={stats.active}
-    border="border-indigo-400"
-    icon="flash-outline"
-    iconBg="#E0E7FF"
-    iconColor="#6366F1"
-  />
+        <StatCard
+          label="Active"
+          value={stats.active}
+          border="border-indigo-400"
+          icon="flash-outline"
+          iconBg="#E0E7FF"
+          iconColor="#6366F1"
+        />
 
-  <StatCard
-    label="Completed"
-    value={stats.completed}
-    border="border-green-400"
-    icon="checkmark-done-outline"
-    iconBg="#DCFCE7"
-    iconColor="#22C55E"
-  />
+        <StatCard
+          label="Completed"
+          value={stats.completed}
+          border="border-green-400"
+          icon="checkmark-done-outline"
+          iconBg="#DCFCE7"
+          iconColor="#22C55E"
+        />
 
-  <StatCard
-    label="Canceled"
-    value={stats.canceled}
-    border="border-red-400"
-    icon="close-circle-outline"
-    iconBg="#FEE2E2"
-    iconColor="#EF4444"
-  />
+        <StatCard
+          label="Canceled"
+          value={stats.canceled}
+          border="border-red-400"
+          icon="close-circle-outline"
+          iconBg="#FEE2E2"
+          iconColor="#EF4444"
+        />
 
-</View>
+      </View>
 
 
       <ProgressCard {...progress} />
@@ -85,13 +93,13 @@ export default function TechnicianDashboard() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#EEF2FF]">
-      
+
       <FlatList
         data={orders}
         renderItem={renderItem}
         keyExtractor={(item) => item.id.toString()}
         ListHeaderComponent={ListHeader}
-
+ListFooterComponent={ListFooter}   // 👈 ADD THIS
         // 🔥 Virtualization tuning
         initialNumToRender={6}
         maxToRenderPerBatch={6}

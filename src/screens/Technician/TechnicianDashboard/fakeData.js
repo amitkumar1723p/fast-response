@@ -1,9 +1,9 @@
 export const dashboardData = {
   stats: {
-    totalOrders: 1,
-    active: 1,
-    completed: 0,
-    canceled: 0,
+    totalOrders: 122233,
+    active: 12233,
+    completed: 2223,
+    canceled: 3333,
   },
   progress: {
     completed: 2,
@@ -19,188 +19,37 @@ export const dashboardData = {
         "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
       assignedBy: "Digidu",
       status: "inprogress",
+      phone: "9876543210" // 👈 ADD THIS
     },
     {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
+      id: "2",
+      service: "Electrical",
+      dueTime: "Today - 11:00 AM",
       address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
+        "Sector 18, Noida, Uttar Pradesh",
+      assignedBy: "Admin",
       status: "inprogress",
+      phone: "9998887776"
     },
     {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
+      id: "3",
+      service: "AC Repair",
+      dueTime: "Tomorrow - 2:00 PM",
       address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
+        "Dwarka Sector 7, Delhi",
       assignedBy: "Digidu",
-      status: "inprogress",
+      status: "pending",
+      phone: "8887776665"
     },
     {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
+      id: "4",
+      service: "Carpentry",
+      dueTime: "Today - 4:00 PM",
       address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-
-    {
-      id: "1",
-      service: "Plumbing",
-      dueTime: "Today - 9:00 AM",
-      address:
-        "Kartavya Path, Chanakya Puri Tehsil, New Delhi, Delhi, 110004",
-      assignedBy: "Digidu",
-      status: "inprogress",
-    },
-    
+        "Rohini Sector 15, Delhi",
+      assignedBy: "Admin",
+      status: "completed",
+      phone: "7776665554"
+    }
   ],
 };

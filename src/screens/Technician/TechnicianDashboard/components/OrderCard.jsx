@@ -7,12 +7,12 @@ export default function OrderCard({ item }) {
 
       <View className="flex-row justify-between items-center">
         <Text className="font-heading text-[15px]">
-          {item.service}
+          {item?.service}
         </Text>
 
         <View className="bg-green-100 px-3 py-1 rounded-full">
           <Text className="text-green-600 text-[10px] font-heading">
-            {item.status}
+            {item?.status}
           </Text>
         </View>
       </View>
@@ -22,7 +22,7 @@ export default function OrderCard({ item }) {
       </Text>
 
       <Text className="font-body text-[12px]">
-        {item.dueTime}
+        {item?.dueTime}
       </Text>
 
       <Text className="text-gray-400 text-[11px] mt-2">
@@ -30,16 +30,16 @@ export default function OrderCard({ item }) {
       </Text>
 
       <Text className="font-body text-[12px]">
-        {item.address}
+        {item?.address}
       </Text>
 
       <View className="flex-row justify-between mt-4 items-center">
         <Text className="text-gray-400 text-[11px]">
-          Assigned by {item.assignedBy}
+          Assigned by {item?.assignedBy}
         </Text>
 
         <TouchableOpacity  className="bg-indigo-600 px-4 py-2 rounded-lg" onPress={()=>{
-         Alert.alert("el")
+     
         
         navigate('technician-tracking')
         }}>

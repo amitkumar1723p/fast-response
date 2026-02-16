@@ -18,7 +18,6 @@ const SECTIONS = [
   { id: 'mostBooked', component: <MostBooked /> },
     { id: 'newLaunch', component: <NewLaunch /> },  
   { id: 'categories', component: <CategoriesList /> },
-  //  { id: 'nearby', component: <NearbyTechnicains /> },
     { id: 'milestone', component: <MileSton /> }
 ];
   

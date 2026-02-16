@@ -6,7 +6,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRoute } from "@react-navigation/native";
 
 import TechnicianTrackingHeader from "./TechnicianTrackingScreen/TechnicianTrackingHeader";
-import TrackingStatusStepper from "../BookingDetails/components/TrackingStatusStepper";
+import TechnicianTrackingStatusStepper from "./TechnicianTrackingScreen/TrackingStatusStepper"
+ 
 import TechnicianLiveMap from "./TechnicianTrackingScreen/TechnicianLiveMap";
 
 import { useGetTrackingQuery } from "../../redux/api/Booking";
@@ -68,7 +69,7 @@ const TechnicianTrackingScreen = () => {
           time={bookingData?.time}
         />
 
-        <TrackingStatusStepper/>
+        <TechnicianTrackingStatusStepper/>
 
         <View className="flex-1">
           <TechnicianLiveMap
