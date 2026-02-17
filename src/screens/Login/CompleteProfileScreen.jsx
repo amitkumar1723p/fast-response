@@ -153,12 +153,9 @@ const CompleteProfileScreen = () => {
                     message: emailError,
                   }))
                 }
-                //  dispatch(
+                
 
-
-                // );
-
-                // if (!isEmailValid()) return;
+                
                 let res = await handleMutation({
                   apiFunc: completeProfile,
                   params: userData,

@@ -10,7 +10,7 @@ const TrendingRow = ({ title, params }) => {
 
   if (isLoading) return null;
   if (isError || !data?.services?.length) return null;
- console.log(data ,"data")
+ 
   return (
     <View className="mt-6">
       <Text className="text-[18px] font-semibold text-gray-900 px-[24px] mb-4">

@@ -26,10 +26,12 @@ export default function RootNavigator() {
   const [saveFcmToken] = useSaveFcmTokenMutation();
   const [loading, setLoading] = useState(true);
   const [loggedIn, setLoggedIn] = useState(false);
+  const [userRole, setuserRole] = useState("")
 
   const checkAuth = async () => {
     const { token, user } = await getAuth();
     setLoggedIn(!!(token && user));
+    setuserRole(user?.role)
     setLoading(false);
   };
 
@@ -88,12 +90,20 @@ export default function RootNavigator() {
 
         {/*  AUTH / APP FLOW */}
         {!loading && (
-          <RootStack.Screen
-            name="Main"
-            component={loggedIn ? DrawerNavigator : AuthStack}
-          />
+
+          <RootStack.Screen name="Main">
+            {() =>
+              loggedIn ? (
+                <DrawerNavigator
+                  role={userRole}
+                />
+              ) : (
+                <AuthStack />
+              )
+            }
+          </RootStack.Screen>
         )}
-         {/* {true && (
+        {/* {true && (
           <RootStack.Screen
             name="Main"
             component={true ? DrawerNavigator : AuthStack}

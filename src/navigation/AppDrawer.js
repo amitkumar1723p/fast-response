@@ -3,10 +3,11 @@ import { createDrawerNavigator } from "@react-navigation/drawer";
 import AppStack from "./AppStack";
 import TechnicianLogin from "./TechnicianLogin";
 import CustomDrawer from "../components/Drawer/CustomDrawer";
+import { getUser } from "../utils/authStorage";
 
 const Drawer = createDrawerNavigator();
 
-export default function DrawerNavigator() {
+export default function DrawerNavigator({role}) {
     return (
         <Drawer.Navigator
             drawerPosition="right"
@@ -19,10 +20,14 @@ export default function DrawerNavigator() {
                 gestureEnabled: false,   // ❌ back / gesture se bhi nahi
             }}
         >
-           <Drawer.Screen name="TechAuthStack" component={TechnicianLogin} />
-             <Drawer.Screen name="AppStack" component={AppStack} />
-             
-            
+            {
+            role === "technician" ? <Drawer.Screen name="TechAuthStack" component={TechnicianLogin} /> : <Drawer.Screen name="AppStack" component={AppStack} />
+            }
+
+
+
+
+
         </Drawer.Navigator>
     );
 }

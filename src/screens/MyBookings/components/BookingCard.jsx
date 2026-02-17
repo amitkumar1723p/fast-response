@@ -66,7 +66,7 @@ const BookingCard = ({ item, numColumns }) => {
           {status.label}
         </Text>
       </View>
-  { console.log()}
+ 
       {/* 🔹 Date & Time */}
       <View className="flex-row items-center gap-4 mt-3">
         <View className="flex-row items-center gap-1">

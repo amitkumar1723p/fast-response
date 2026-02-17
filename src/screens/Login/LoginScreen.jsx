@@ -33,7 +33,6 @@ const LoginScreen = () => {
   const { handleMutation, Loading } = useHandleMutation();
 
   const insets = useSafeAreaInsets();
-  console.log(phone, "phone")
 
   const handleContinue = async () => {
     if (Loading) return;
@@ -61,10 +60,10 @@ const LoginScreen = () => {
   }
   /* ================= KEYBOARD HEIGHT LISTENER ================= */
 
-  // {console.log(isKeyboardVisible ,"isKeyboardVisible")}
+ 
 
   const isKeyboardVisible = useKeyboardVisible()
-  console.log(isKeyboardVisible, "isKeyboardVisible")
+  
 
 
   // const [isKeyboardVisible, setKeyboardVisible] = useState(false);

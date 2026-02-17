@@ -50,28 +50,28 @@ const OnboardingScreen = () => {
        }
   };
 
-  useEffect(() => {
-    const backAction = () => {
-      if (page > 0) {
-        const prevPage = page - 1;
-        scrollRef.current?.scrollTo({ x: prevPage * width, animated: true });
-        setPage(prevPage);
-        return true;
-      } else {
-        Alert.alert("Hold on!", "Do you want to exit the app?", [
-          { text: "Cancel", style: "cancel" },
-          { text: "YES", onPress: () => BackHandler.exitApp() },
-        ]);
-        return true;
-      }
-    };
+  // useEffect(() => {
+  //   const backAction = () => {
+  //     if (page > 0) {
+  //       const prevPage = page - 1;
+  //       scrollRef.current?.scrollTo({ x: prevPage * width, animated: true });
+  //       setPage(prevPage);
+  //       return true;
+  //     } else {
+  //       Alert.alert("Hold on!", "Do you want to exit the app?", [
+  //         { text: "Cancel", style: "cancel" },
+  //         { text: "YES", onPress: () => BackHandler.exitApp() },
+  //       ]);
+  //       return true;
+  //     }
+  //   };
 
-    const backHandler = BackHandler.addEventListener(
-      "hardwareBackPress",
-      backAction
-    );
-    return () => backHandler.remove();
-  }, [page]);
+  //   const backHandler = BackHandler.addEventListener(
+  //     "hardwareBackPress",
+  //     backAction
+  //   );
+  //   return () => backHandler.remove();
+  // }, [page]);
 
   return (
     <SafeAreaProvider>

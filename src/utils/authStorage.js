@@ -23,8 +23,9 @@ export const onAuthChanged = (cb) => {
 /* ---------------------------- */
 export async function saveAuth({ user }) {
   try {
+      triggerAuthChanged(); 
     mmkvStorage.setItem(USER_KEY, user);
-    triggerAuthChanged();
+  
     return true;
   } catch (e) {
     console.log("saveAuth error:", e);
@@ -51,6 +52,7 @@ export async function getAuth() {
 /* ---------------------------- */
 export async function removeAuth() {
   try {
+    triggerAuthChanged();
     // 🔐 Secure storage
     await removeToken();
 
@@ -65,7 +67,7 @@ export async function removeAuth() {
     store.dispatch({ type: "LOGOUT" });
 
     // 🔁 Notify navigator
-    triggerAuthChanged();
+    
 
     return true;
   } catch (e) {

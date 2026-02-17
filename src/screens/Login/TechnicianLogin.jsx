@@ -11,7 +11,7 @@ import {
     Keyboard,
     Alert,
 } from "react-native";
-
+import validator from "validator";
 import { SafeAreaView } from "react-native-safe-area-context";
 import FontAwesome6 from "react-native-vector-icons/FontAwesome6";
 import Ionicons from "react-native-vector-icons/Ionicons";
@@ -23,11 +23,12 @@ import { useTechnicianLoginMutation } from "../../redux/api/authApi";
 
 import LoginILLustration from '../Login/assets/login-illustration.svg'
 import { useKeyboardVisible } from "../../hooks/useKeyboard";
+import { saveAuth } from "../../utils/authStorage";
+import { storeToken } from "../../utils/keychainStorage";
 
 const TechnicianLoginScreen = () => {
-
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
+    const [emailError, setEmailError] = useState("");
+    const [TechnisanData, setTechnisanData] = useState({})
     const [secure, setSecure] = useState(true);
 
     const isKeyboardVisible = useKeyboardVisible();
@@ -35,18 +36,69 @@ const TechnicianLoginScreen = () => {
     const [technicianLogin] = useTechnicianLoginMutation();
     const { handleMutation, Loading } = useHandleMutation();
 
+    // const handleLogin = async () => {
+
+
+    //     navigate("Main", {
+    //         screen: "technician-dashboard",
+    //     });
+
+
+
+
+
+    // };
+
+    const handleEmailChange = (text) => {
+        const email = text.toLowerCase().trim();
+
+        setTechnisanData(prev => ({
+            ...prev,
+            email: email
+        }))
+
+        if (!email) {
+            setEmailError("Email is required");
+        } else if (!validator.isEmail(email)) {
+            setEmailError("Invalid email");
+        } else {
+            setEmailError("");
+        }
+    };
     const handleLogin = async () => {
-       
 
-        navigate("Main", {
-            screen: "technician-dashboard",
+        if (Loading) return;
+
+        if (!TechnisanData?.email) {
+            return Alert.alert("Email is required");
+        }
+
+        if (emailError) {
+            return Alert.alert(emailError);
+        }
+
+        if (!TechnisanData?.password) {
+            return Alert.alert("Password is required");
+        }
+
+        const res = await handleMutation({
+            apiFunc: technicianLogin,
+            params: { ...TechnisanData },
         });
-
-
+        if (!res) return;
+        if (res.token && res.user) {
+            storeToken(res?.token);
+            saveAuth({ user: res.user });
+            Keyboard.dismiss();
+        }
 
 
 
     };
+
+
+
+
 
     return (
         <SafeAreaView className="flex-1 bg-white px-6 pt-4">
@@ -70,19 +122,33 @@ const TechnicianLoginScreen = () => {
                     </Text>
 
                     {/* EMAIL INPUT */}
-                    <View className="flex-row items-center border border-blue-600 rounded-xl px-4 h-[56px] mb-3">
-                        <FontAwesome6 name="envelope" color="#1666E7" size={18} />
+                    {/* EMAIL FIELD WRAPPER */}
+                    <View className="mb-3">
 
-                        <TextInput
-                            placeholder="Enter Email"
-                            placeholderTextColor="#9CA3AF"
-                            keyboardType="email-address"
-                            autoCapitalize="none"
-                            value={email}
-                            onChangeText={setEmail}
-                            className="flex-1 text-[16px] text-black font-body ml-2"
-                        />
+                        {/* INPUT BOX */}
+                        <View className="flex-row items-center border border-blue-600 rounded-xl px-4 h-[56px]">
+                            <FontAwesome6 name="envelope" color="#1666E7" size={18} />
+
+                            <TextInput
+                                placeholder="Enter Email"
+                                placeholderTextColor="#9CA3AF"
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                                value={TechnisanData?.email}
+                                onChangeText={handleEmailChange}
+                                className="flex-1 text-[16px] text-black font-body ml-2"
+                            />
+                        </View>
+
+                        {/* ERROR TEXT */}
+                        {emailError ? (
+                            <Text className="text-red-500 text-[12px] mt-1 ml-1">
+                                {emailError}
+                            </Text>
+                        ) : null}
+
                     </View>
+
 
                     {/* PASSWORD INPUT */}
                     <View className="flex-row items-center border border-blue-600 rounded-xl px-4 h-[56px] mb-3">
@@ -92,8 +158,13 @@ const TechnicianLoginScreen = () => {
                             placeholder="Enter Password"
                             placeholderTextColor="#9CA3AF"
                             secureTextEntry={secure}
-                            value={password}
-                            onChangeText={setPassword}
+                            value={TechnisanData?.password}
+                            onChangeText={(text) =>
+                                setTechnisanData(prev => ({
+                                    ...prev,
+                                    password: text
+                                }))
+                            }
                             className="flex-1 text-[16px] text-black font-body ml-2"
                         />
 
@@ -116,7 +187,7 @@ const TechnicianLoginScreen = () => {
                 {/* LOGIN BUTTON */}
                 <View className="pb-2">
                     <OutlineButton
-                        disabled={!email || !password || Loading}
+                        disabled={!TechnisanData?.email || !TechnisanData?.password || Loading || emailError?true:false}
                         loading={Loading}
                         title="Login"
                         onPress={handleLogin}

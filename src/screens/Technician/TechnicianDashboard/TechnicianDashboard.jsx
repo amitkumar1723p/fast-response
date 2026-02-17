@@ -3,14 +3,16 @@ import {
   View,
   Text,
   FlatList,
+  TouchableOpacity,
 } from "react-native";
-
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import StatCard from "./components/StatCard";
 import ProgressCard from "./components/ProgressCard";
 import OrderCard from "./components/OrderCard";
 import OrderStatusStepper from "./components/OrderStatusStepper";
 import { dashboardData } from "./fakeData";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { removeAuth } from "../../../utils/authStorage";
 
 export default function TechnicianDashboard() {
 
@@ -22,15 +24,15 @@ export default function TechnicianDashboard() {
   const renderItem = useCallback(({ item }) => {
     return <OrderCard item={item} />;
   }, []);
-const ListFooter = () => {
-  return (
-    <View className="py-6 items-center">
-      <Text className="text-gray-500 text-[13px]">
-        🎉 You’ve reached the end
-      </Text>
-    </View>
-  );
-};
+  const ListFooter = () => {
+    return (
+      <View className="py-6 items-center">
+        <Text className="text-gray-500 text-[13px]">
+          🎉 You’ve reached the end
+        </Text>
+      </View>
+    );
+  };
   const ListHeader = () => (
     <>
       <Text className="text-[18px] font-heading mx-4 mt-4">
@@ -93,13 +95,24 @@ const ListFooter = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-[#EEF2FF]">
+      <TouchableOpacity className="bg-white rounded-2xl mt-4 p-4 flex-row items-center shadow-sm" onPress={
 
+        async () => {
+
+          await removeAuth();
+
+        }}>
+        <Ionicons name="log-out-outline" size={20} color="red" />
+        <Text className="ml-3 text-red-600 font-heading text-sm">
+          Logout
+        </Text>
+      </TouchableOpacity>
       <FlatList
         data={orders}
         renderItem={renderItem}
         keyExtractor={(item) => item.id.toString()}
         ListHeaderComponent={ListHeader}
-ListFooterComponent={ListFooter}   // 👈 ADD THIS
+        ListFooterComponent={ListFooter}   // 👈 ADD THIS
         // 🔥 Virtualization tuning
         initialNumToRender={6}
         maxToRenderPerBatch={6}
