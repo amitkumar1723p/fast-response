@@ -36,29 +36,14 @@ const TechnicianLoginScreen = () => {
     const { handleMutation, Loading } = useHandleMutation();
 
     const handleLogin = async () => {
-//   Alert.alert("amit")
+       
 
         navigate("Main", {
             screen: "technician-dashboard",
         });
 
 
-        // navigate('technician-dashboard')
-        // if (Loading) return;
 
-        // if (!email || !password) {
-        //   return Alert.alert("Please Enter Email & Password");
-        // }
-
-        // const res = await handleMutation({
-        //   apiFunc: technicianLogin,
-        //   params: { email, password },
-        // });
-
-        // if (res?.success) {
-        //   Keyboard.dismiss();
-        //   navigate("TechnicianHome");   // 👉 apna technician dashboard route
-        // }
 
 
     };

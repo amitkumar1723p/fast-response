@@ -3,6 +3,8 @@ import { View, Text, TouchableOpacity } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import TechnicianIssueModal from "./TechnicianIssueModal";
 import TechnicianWorkPhotoModal from './TechnicianWorkPhotoModal'
+import { Linking, Alert } from "react-native";
+
 const TechnicianBottomActions = ({ currentStatus ,setCurrentStatus }) => {
 
   const [issueVisible, setIssueVisible] = useState(false);
@@ -43,6 +45,23 @@ const TechnicianBottomActions = ({ currentStatus ,setCurrentStatus }) => {
 
   const primaryButton = getPrimaryButtonConfig();
 
+
+//  Open Goole map seciton 
+const openGoogleMapsNavigation = async (lat, lng) => {
+
+  const googleUrl = `google.navigation:q=${lat},${lng}&mode=d`;
+  const browserUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+
+  const supported = await Linking.canOpenURL(googleUrl);
+
+  if (supported) {
+    await Linking.openURL(googleUrl);
+  } else {
+    await Linking.openURL(browserUrl);
+  }
+};
+
+
   return (
     <>
       <View className="bg-white rounded-t-[30px] px-5 pt-4 pb-8 shadow-xl">
@@ -61,6 +80,11 @@ const TechnicianBottomActions = ({ currentStatus ,setCurrentStatus }) => {
       if (currentStatus === "approved") {
         // Direct status change for testing
         setCurrentStatus("dispatch");
+          const customerLatitude = 28.4595;   // dynamic backend se aayega
+  const customerLongitude = 77.0266;
+
+  openGoogleMapsNavigation(customerLatitude, customerLongitude);
+
       } else {
         // Open photo modal for dispatch / inprogress
         setPhotoModalVisible(true);

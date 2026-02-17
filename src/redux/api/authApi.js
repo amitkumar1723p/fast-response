@@ -47,7 +47,7 @@ export const authApi = baseApi.injectEndpoints({
     }),
       technicianLogin: builder.mutation({
       query: body => ({
-        url: '/phone/sendotp',
+        url: '/auth/login',
         method: 'POST',
         body,
       }),

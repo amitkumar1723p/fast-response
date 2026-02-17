@@ -21,6 +21,8 @@ import {
     launchImageLibrary
 } from "react-native-image-picker";
 import { checkAndRequestCameraPermission } from "./cameraPermission";
+import Video from "react-native-video";
+import { ScrollView } from "react-native";
 
 const TechnicianWorkPhotoModal = ({
     visible,
@@ -28,9 +30,9 @@ const TechnicianWorkPhotoModal = ({
     type,
     onFakeStatusChange
 }) => {
-
+    const [activeIndex, setActiveIndex] = useState(0);
     const [images, setImages] = useState([]);
-      console.log(images ,"images")
+    console.log(images, "images")
     const translateY = useRef(new Animated.Value(400)).current;
 
     /**
@@ -44,21 +46,25 @@ const TechnicianWorkPhotoModal = ({
                 useNativeDriver: true
             }).start();
         }
-    }, [visible]);
-
-    /**
-     * Reset state when closed
-     */
-    useEffect(() => {
         if (!visible) {
             translateY.setValue(400);
             setImages([]);
+            setActiveIndex(0);
         }
     }, [visible]);
 
 
 
 
+
+    const removeMedia = (index) => {
+        const updated = images.filter((_, i) => i !== index);
+        setImages(updated);
+
+        if (activeIndex >= updated.length) {
+            setActiveIndex(updated.length - 1);
+        }
+    };
 
 
 
@@ -82,7 +88,7 @@ const TechnicianWorkPhotoModal = ({
             },
             (response) => {
                 if (response.assets?.length > 0) {
-                    setImages(prev => [...prev, ...response.assets]);
+                    addMedia(response.assets);
                 }
             }
         );
@@ -103,7 +109,7 @@ const TechnicianWorkPhotoModal = ({
                 if (response.didCancel) return;
 
                 if (response.assets?.length > 0) {
-                    setImages(prev => [...prev, ...response.assets]);
+                    addMedia(response.assets);
                 }
             }
         );
@@ -138,12 +144,12 @@ const TechnicianWorkPhotoModal = ({
         launchCamera(
             {
                 mediaType: "video",
-                videoQuality: "high",
+                videoQuality: "medium" ,
                 durationLimit: 60, // 60 sec max
             },
             (response) => {
                 if (response.assets?.length > 0) {
-                    setImages(prev => [...prev, ...response.assets]);
+                    addMedia(response.assets);
                 }
             }
         );
@@ -185,13 +191,13 @@ const TechnicianWorkPhotoModal = ({
         launchImageLibrary(
             {
                 mediaType: "video",
-                selectionLimit: 1,
+                selectionLimit: 5,
             },
             (response) => {
                 if (response.didCancel) return;
 
                 if (response.assets?.length > 0) {
-                    setImages(prev => [...prev, ...response.assets]);
+                    addMedia(response.assets);
                 }
             }
         );
@@ -203,18 +209,85 @@ const TechnicianWorkPhotoModal = ({
 
     //  Video Section  ============= end 
 
+    /**
+     * 🔥 Add Media With Thumbnail (Max 5 items total)
+     */
+//    console.log(images[0] ,"images uplod data ")
+      const sizeInMB = images[0]?.fileSize / (1024 * 1024);
+console.log("Video Size:", sizeInMB.toFixed(2), "MB");
+    const addMedia = async (assets) => {
+
+        if (!assets?.length) return;
+
+        const updatedList = [...images];
+
+        for (let item of assets) {
+
+            // 🚫 Limit total 5
+            if (updatedList.length >= 5) {
+                Alert.alert("Limit Reached", "You can upload maximum 5 items.");
+                break;
+            }
+
+            let thumbnail = null;
+
+            // 🎬 If Video → Generate Thumbnail
+            if (item.type?.includes("video")) {
+                try {
+                    const thumb = await createThumbnail({
+                        url: item?.uri,
+                        timeStamp: 1000,
+                    });
+
+                    thumbnail = thumb.path;
+                } catch (e) {
+                    console.log("Thumbnail error:", e);
+                }
+            }
+
+            updatedList.push({
+                ...item,
+                thumbnail,   // null for image
+            });
+        }
+
+        setImages(updatedList);
+    };
+
+
+
+
+
     return (
         <Modal visible={visible} transparent animationType="fade">
 
             <Pressable
-                onPress={closeModal}
+                // onPress={closeModal}
                 className="flex-1 bg-black/40 justify-end"
             >
+                {/* 🔥 TOP HEADER WITH CLOSE BUTTON */}
 
                 <Animated.View
                     style={{ transform: [{ translateY }] }}
                     className="bg-white rounded-t-[30px] px-5 pt-5 pb-8"
                 >
+
+                    <View className="flex-row justify-between items-center mb-4">
+
+
+                        <TouchableOpacity
+                            onPress={closeModal}
+                            style={{
+                                position: "absolute",
+                                right: 0,
+                                top: -5,
+                                padding: 8,
+                            }}
+                        >
+                            <Ionicons name="close" size={22} color="#111" />
+                        </TouchableOpacity>
+                    </View>
+
 
                     {/* Handle */}
                     <View className="items-center mb-4">
@@ -229,162 +302,185 @@ const TechnicianWorkPhotoModal = ({
                     </Text>
 
                     {/* Image Preview */}
-                    {/* <View className="w-full h-52 bg-gray-100 rounded-2xl items-center justify-center mb-4">
-
-                        <View className="flex-row flex-wrap">
-                            {images.length > 0 ? (
-                                images.map((img, index) => (
-                                    <Image
-                                        key={index}
-                                        source={{ uri: img.uri }}
-                                        className="w-24 h-24 rounded-xl m-1"
-                                        resizeMode="cover"
-                                    />
-                                ))
-                            ) : (
-                                <>
-                                    <Ionicons
-                                        name="camera-outline"
-                                        size={40}
-                                        color="#9CA3AF"
-                                    />
-                                    <Text className="text-gray-400 mt-2">
-                                        No image selected
-                                    </Text>
-                                </>
-                            )}
-                        </View>
 
 
-                    </View> */}
                     <View className="w-full mb-4">
 
-                        {images.length === 0 ? (
-
+                        {images.length === 0 && (
                             <View className="h-52 bg-gray-100 rounded-2xl items-center justify-center">
-                                <Ionicons
-                                    name="camera-outline"
-                                    size={40}
-                                    color="#9CA3AF"
-                                />
+                                <Ionicons name="image-outline" size={40} color="#9CA3AF" />
                                 <Text className="text-gray-400 mt-2">
-                                    No media selected
+                                    Upload work proof (Photos or Video)
                                 </Text>
                             </View>
-
-                        ) : images.length === 1 ? (
-
-                            // 🔥 Single Item
-                            images[0].type?.includes("video") ? (
-
-                                <View
-                                    style={{
-                                        width: "100%",
-                                        height: 220,
-                                        borderRadius: 16,
-                                        backgroundColor: "#000",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                    }}
-                                >
-                                    <Ionicons name="play-circle" size={60} color="#fff" />
-                                    <Text style={{ color: "#fff", marginTop: 8 }}>
-                                        Video Selected
-                                    </Text>
-                                </View>
-
-                            ) : (
-
-                                <Image
-                                    source={{ uri: images[0].uri }}
-                                    style={{
-                                        width: "100%",
-                                        height: 220,
-                                        borderRadius: 16,
-                                    }}
-                                    resizeMode="cover"
-                                />
-
-                            )
-
-                        ) : (
-
-                            // 🔥 Multiple Items
-                            <View>
-
-                                {/* Main Big Preview */}
-                                {images[0].type?.includes("video") ? (
-                                    <View
-                                        style={{
-                                            width: "100%",
-                                            height: 180,
-                                            borderRadius: 16,
-                                            backgroundColor: "#000",
-                                            alignItems: "center",
-                                            justifyContent: "center",
-                                            marginBottom: 8,
-                                        }}
-                                    >
-                                        <Ionicons name="play-circle" size={50} color="#fff" />
-                                        <Text style={{ color: "#fff", fontSize: 12 }}>
-                                            Video
-                                        </Text>
-                                    </View>
-                                ) : (
-                                    <Image
-                                        source={{ uri: images[0].uri }}
-                                        style={{
-                                            width: "100%",
-                                            height: 180,
-                                            borderRadius: 16,
-                                            marginBottom: 8,
-                                        }}
-                                        resizeMode="cover"
-                                    />
-                                )}
-
-                                {/* Thumbnails */}
-                                <View className="flex-row">
-                                    {images.slice(1, 5).map((item, index) => {
-
-                                        const isVideo = item.type?.includes("video");
-
-                                        return isVideo ? (
-                                            <View
-                                                key={index}
-                                                style={{
-                                                    width: 70,
-                                                    height: 70,
-                                                    borderRadius: 12,
-                                                    backgroundColor: "#000",
-                                                    alignItems: "center",
-                                                    justifyContent: "center",
-                                                    marginRight: 8,
-                                                }}
-                                            >
-                                                <Ionicons name="play-circle" size={24} color="#fff" />
-                                            </View>
-                                        ) : (
-                                            <Image
-                                                key={index}
-                                                source={{ uri: item.uri }}
-                                                style={{
-                                                    width: 70,
-                                                    height: 70,
-                                                    borderRadius: 12,
-                                                    marginRight: 8,
-                                                }}
-                                                resizeMode="cover"
-                                            />
-                                        );
-
-                                    })}
-                                </View>
-
-                            </View>
-
                         )}
 
+                        {images.length > 0 && (
+                            <>
+                                {/* 🔥 MAIN ACTIVE PREVIEW */}
+                                <View
+                                    style={{
+                                        position: "relative",
+                                        width: "100%",
+                                        height: 230,
+                                        borderRadius: 16,
+                                        overflow: "hidden", // 🔥 THIS FIXES OVERFLOW
+                                        backgroundColor: "#000",
+                                    }}
+                                >
+
+                                    {images[activeIndex]?.type?.includes("video") ? (
+                                        <Video
+                                            source={{ uri: images[activeIndex]?.uri }}
+                                            style={{
+                                                width: "100%",
+                                                height: "100%",
+                                            }}
+                                            controls
+                                            resizeMode="contain"
+                                        />
+                                    ) : (
+                                        <Image
+                                            source={{ uri: images[activeIndex]?.uri }}
+                                            style={{
+                                                width: "100%",
+                                                height: "100%",
+                                            }}
+                                            resizeMode="contain"
+                                        />
+                                    )}
+
+                                    {/* ❌ Remove Button */}
+                                    <TouchableOpacity
+                                        onPress={() => removeMedia(activeIndex)}
+                                        style={{
+                                            position: "absolute",
+                                            top: 10,
+                                            right: 10,
+                                            backgroundColor: "rgba(0,0,0,0.6)",
+                                            borderRadius: 20,
+                                            padding: 6,
+                                        }}
+                                    >
+                                        <Ionicons name="close" size={18} color="#fff" />
+                                    </TouchableOpacity>
+
+                                </View>
+
+
+                                {/* 🔥 HORIZONTAL CAROUSEL */}
+                                {/* <ScrollView
+                                    horizontal
+                                    showsHorizontalScrollIndicator={false}
+                                    style={{ marginTop: 12 }}
+                                >
+                                    {images.map((item, index) => {
+
+                                        const isActive = index === activeIndex;
+                                        const isVideo = item.type?.includes("video");
+
+                                        return (
+                                            <TouchableOpacity
+                                                key={index}
+                                                onPress={() => setActiveIndex(index)}
+                                                style={{
+                                                    marginRight: 10,
+                                                    borderWidth: isActive ? 2 : 0,
+                                                    borderColor: "#2563EB",
+                                                    borderRadius: 12,
+                                                }}
+                                            >
+
+
+                                                {isVideo ? (
+                                                    <View
+                                                        style={{
+                                                            width: 70,
+                                                            height: 70,
+                                                            borderRadius: 12,
+                                                            backgroundColor: "#000",
+                                                            alignItems: "center",
+                                                            justifyContent: "center",
+                                                        }}
+                                                    >
+                                                        <Ionicons name="play" size={24} color="#fff" />
+                                                    </View>
+                                                ) : (
+                                                    <Image
+                                                        source={{ uri: item?.uri }}
+                                                        style={{
+                                                            width: 70,
+                                                            height: 70,
+                                                            borderRadius: 12,
+                                                        }}
+                                                    />
+                                                )}
+                                            </TouchableOpacity>
+                                        );
+                                    })}
+                                </ScrollView> */}
+                                <ScrollView
+                                    horizontal
+                                    showsHorizontalScrollIndicator={false}
+                                    style={{ marginTop: 12 }}
+                                >
+                                    {images.map((item, index) => {
+
+                                        const isActive = index === activeIndex;
+                                        const isVideo = item.type?.includes("video");
+
+                                        return (
+                                            <TouchableOpacity
+                                                key={index}
+                                                onPress={() => setActiveIndex(index)}
+                                                style={{
+                                                    marginRight: 10,
+                                                    borderWidth: isActive ? 2 : 0,
+                                                    borderColor: "#2563EB",
+                                                    borderRadius: 12,
+                                                    overflow: "hidden",
+                                                }}
+                                            >
+
+                                                {/* 🔥 REAL THUMBNAIL IMAGE */}
+                                                <Image
+                                                    source={{
+                                                        uri: isVideo
+                                                            ? item.thumbnail || item?.uri   // video thumbnail if exists
+                                                            : item?.uri
+                                                    }}
+                                                    style={{
+                                                        width: 70,
+                                                        height: 70,
+                                                    }}
+                                                    resizeMode="cover"
+                                                />
+
+                                                {/* 🎬 PLAY ICON OVERLAY FOR VIDEO */}
+                                                {isVideo && (
+                                                    <View
+                                                        style={{
+                                                            position: "absolute",
+                                                            top: 0,
+                                                            left: 0,
+                                                            right: 0,
+                                                            bottom: 0,
+                                                            alignItems: "center",
+                                                            justifyContent: "center",
+                                                            backgroundColor: "rgba(0,0,0,0.3)",
+                                                        }}
+                                                    >
+                                                        <Ionicons name="play-circle" size={22} color="#fff" />
+                                                    </View>
+                                                )}
+
+                                            </TouchableOpacity>
+                                        );
+                                    })}
+                                </ScrollView>
+
+                            </>
+                        )}
                     </View>
 
 

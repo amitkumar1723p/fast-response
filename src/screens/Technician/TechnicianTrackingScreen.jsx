@@ -59,7 +59,7 @@ const TechnicianTrackingScreen = () => {
   }, [technician]);
 
   // Upload Photo 
-  const [currentStatus, setCurrentStatus] = useState("inprogress");
+  const [currentStatus, setCurrentStatus] = useState("approved");
   const [photoModalVisible, setPhotoModalVisible] = useState(false);
 
  
