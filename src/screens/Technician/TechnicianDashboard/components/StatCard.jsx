@@ -10,7 +10,12 @@ export default function StatCard({
   iconColor
 }) {
   return (
-    <View className={`flex-1 bg-white rounded-2xl p-4 mx-1 border ${border} shadow-md items-center`}>
+    <View
+      className={`flex-1 bg-white rounded-2xl px-2 py-3 mx-1 border ${border} shadow-md items-center justify-center`}
+      style={{
+        minWidth: 70   // 👈 3333 ke liye space fix
+      }}
+    >
 
       {/* ICON */}
       <View
@@ -21,12 +26,21 @@ export default function StatCard({
       </View>
 
       {/* VALUE */}
-      <Text className="text-[20px] font-heading text-center">
+      <Text
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.6}
+        className="text-[20px] font-heading text-center"
+      >
         {value}
       </Text>
 
       {/* LABEL */}
-      <Text className="text-[12px] font-body text-center text-gray-500 mt-1">
+      <Text
+        numberOfLines={1}
+        ellipsizeMode="tail"
+        className="text-[11px] font-body text-center text-gray-500 mt-1"
+      >
         {label}
       </Text>
 

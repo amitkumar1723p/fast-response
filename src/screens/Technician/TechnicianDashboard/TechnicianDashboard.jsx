@@ -13,7 +13,8 @@ import OrderStatusStepper from "./components/OrderStatusStepper";
 import { dashboardData } from "./fakeData";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { removeAuth } from "../../../utils/authStorage";
-
+import TechnicianSummaryStats from "./components/TechnicianSummaryStats";
+import TechnicianOrdersList from './components/TechnicianOrdersList'
 export default function TechnicianDashboard() {
 
   const { stats, progress, orders } = dashboardData;
@@ -39,45 +40,7 @@ export default function TechnicianDashboard() {
         Today's Jobs
       </Text>
 
-      <View className="flex-row mt-4 px-2">
-
-        <StatCard
-          label="Total Orders"
-          value={stats.totalOrders}
-          border="border-yellow-400"
-          icon="receipt-outline"
-          iconBg="#FEF3C7"
-          iconColor="#F59E0B"
-        />
-
-        <StatCard
-          label="Active"
-          value={stats.active}
-          border="border-indigo-400"
-          icon="flash-outline"
-          iconBg="#E0E7FF"
-          iconColor="#6366F1"
-        />
-
-        <StatCard
-          label="Completed"
-          value={stats.completed}
-          border="border-green-400"
-          icon="checkmark-done-outline"
-          iconBg="#DCFCE7"
-          iconColor="#22C55E"
-        />
-
-        <StatCard
-          label="Canceled"
-          value={stats.canceled}
-          border="border-red-400"
-          icon="close-circle-outline"
-          iconBg="#FEE2E2"
-          iconColor="#EF4444"
-        />
-
-      </View>
+      <TechnicianSummaryStats />
 
 
       <ProgressCard {...progress} />
@@ -107,6 +70,7 @@ export default function TechnicianDashboard() {
           Logout
         </Text>
       </TouchableOpacity>
+      <TechnicianOrdersList status={status} />
       <FlatList
         data={orders}
         renderItem={renderItem}

@@ -28,7 +28,7 @@ export const bookingApi = baseApi.injectEndpoints({
                 url: '/api/getAllWork',
                 params,
             }),
-             providesTags: ['myBookingStatus'], // ✅ ADD THIS
+            providesTags: ['myBookingStatus'], // ✅ ADD THIS
             keepUnusedDataFor: 30,
             refetchOnFocus: false,
         }),
@@ -41,7 +41,7 @@ export const {
     useMyBookingQuery,
     useMyBookingStatusQuery,
     useGetSingleBookingQuery,
-     useLazyMyBookingStatusQuery,   // 👈 ADD THIS
+    useLazyMyBookingStatusQuery,   // 👈 ADD THIS
 } = bookingApi;
 
 

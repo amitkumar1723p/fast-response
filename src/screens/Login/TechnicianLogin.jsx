@@ -109,6 +109,7 @@ const TechnicianLoginScreen = () => {
                 behavior={Platform.OS === "ios" ? "padding" : isKeyboardVisible ? "height" : ""}
                 keyboardVerticalOffset={5}
             >
+                
 
                 <ScrollView
                     keyboardShouldPersistTaps="handled"
@@ -137,6 +138,7 @@ const TechnicianLoginScreen = () => {
                                 value={TechnisanData?.email}
                                 onChangeText={handleEmailChange}
                                 className="flex-1 text-[16px] text-black font-body ml-2"
+                                  onSubmitEditing={handleLogin}
                             />
                         </View>
 
@@ -155,6 +157,7 @@ const TechnicianLoginScreen = () => {
                         <FontAwesome6 name="lock" color="#1666E7" size={18} />
 
                         <TextInput
+                        onSubmitEditing={handleLogin}
                             placeholder="Enter Password"
                             placeholderTextColor="#9CA3AF"
                             secureTextEntry={secure}
