@@ -6,58 +6,63 @@ import OrderListSkeleton from "./OrderListSkeleton";
 
 export default function TechnicianOrdersList({ status }) {
 
-  // 🔥 API CALL
-  const {
-    data,
-    isLoading,
-    isFetching,
-  } = useTechnicianAllOrderQuery();
+    console.log(status, "status")
+    const {
+        data,
+        isLoading,
+        isFetching,
+    } = useTechnicianAllOrderQuery();
 
-  // 🔥 LOADING STATE
-  if (isLoading || isFetching) {
-    return <OrderListSkeleton />;
-  }
+    const works = data?.works || [];
 
-  const works = data?.works || [];
 
-  // 🔥 FILTER BASED ON STATUS
-  const filteredData = useMemo(() => {
+    // ✅ HOOK HAMESHA RUN HOGA (No matter loading or not)
+    const filteredData = useMemo(() => {
+        console.log(data, "data")
 
-    if (status === "Total") return works;
+        if (status === "Total") return works;
 
-    if (status === "Completed")
-      return works.filter(w => w.status === "completed");
+        if (status === "Completed")
+            return works.filter(w => w.status === "completed");
 
-    if (status === "Active")
-      return works.filter(w =>
-        ["inprogress", "payment_done", "confirm"].includes(w.status)
-      );
+        if (status === "Active")
+            return works.filter(w =>
+                ["inprogress", "dispatch"].includes(w.status)
+            );
 
-    if (status === "Upcoming")
-      return works.filter(w =>
-        ["approved", "on_the_way", "open", "dispatch"].includes(w.status)
-      );
+        // if (status === "Upcoming")
+        //   return works.filter(w =>
+        //     ["approved",  , "open", "dispatch"].includes(w.status)
+        //   );
 
-    if (status === "OnHold")
-      return works.filter(w =>
-        ["onhold_parts", "rescheduled", "escalated"].includes(w.status)
-      );
+        if (status === "Canceled")
+            return works.filter(w => w.status === "canceled");
+        if (status === "OnHold")
+            return works.filter(w =>
+                ["onhold_parts", "rescheduled", "escalated"].includes(w.status)
+            );
 
-    return works;
+        return works;
 
-  }, [works, status]);
+    }, [works, status]);
 
-  // 🔥 RENDER LIST
-  return (
-    <FlatList
-      data={filteredData}
-      keyExtractor={(item) => item._id}
-      renderItem={({ item }) => (
-        <OrderCard item={item} />
-      )}
-      showsVerticalScrollIndicator={false}
-      initialNumToRender={6}
-      windowSize={5}
-    />
-  );
+    // ✅ RETURN AB NICHE AAYEGA
+    if (isLoading || isFetching || !data) {
+        return <OrderListSkeleton />;
+    }
+
+    console.log(filteredData, "filteredData")
+    return (
+        <FlatList
+            data={filteredData}
+            keyExtractor={(item) => item._id}
+            renderItem={({ item }) => (
+                <OrderCard item={item} />
+            )}
+            showsVerticalScrollIndicator={false}
+            initialNumToRender={6}
+            windowSize={5}
+        />
+    );
 }
+

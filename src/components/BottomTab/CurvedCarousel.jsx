@@ -32,7 +32,6 @@ export default function CurvedCarousel({ data = []  , setSelectedWork}) {
 
     React.useEffect(() => {
   if (data?.length && setSelectedWork) {
-     console.log(data[activeIndex])
      setSelectedWork(data[activeIndex]);
   }
 }, [activeIndex , data]);

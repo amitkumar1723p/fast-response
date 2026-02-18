@@ -12,8 +12,9 @@ export default function TechnicianSummaryStats() {
     isError,
   } = useTechnicianDataCountQuery();
 
+    console.log(data ,"data")
   // Skeleton Loader 💎 Premium Feel
-  if (isLoading || isFetching) {
+ if (isLoading || isFetching || !data) {
       return <TechnicianStatShimmer />;
   }
 

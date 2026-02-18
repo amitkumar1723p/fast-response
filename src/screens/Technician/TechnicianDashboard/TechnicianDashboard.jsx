@@ -1,50 +1,42 @@
-import React, { useState, useCallback } from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
   FlatList,
   TouchableOpacity,
-} from "react-native";
+} from "react-native";  
 import Ionicons from 'react-native-vector-icons/Ionicons';
-import StatCard from "./components/StatCard";
 import ProgressCard from "./components/ProgressCard";
-import OrderCard from "./components/OrderCard";
 import OrderStatusStepper from "./components/OrderStatusStepper";
-import { dashboardData } from "./fakeData";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { removeAuth } from "../../../utils/authStorage";
+
 import TechnicianSummaryStats from "./components/TechnicianSummaryStats";
-import TechnicianOrdersList from './components/TechnicianOrdersList'
+import TechnicianOrdersList from "./components/TechnicianOrdersList";
+import TechnicianProfileCard from './TechnicianProfileCard'
 export default function TechnicianDashboard() {
 
-  const { stats, progress, orders } = dashboardData;
   const [status, setStatus] = useState("Total");
 
-  const ITEM_HEIGHT = 120; // 👈 IMPORTANT
-
-  const renderItem = useCallback(({ item }) => {
-    return <OrderCard item={item} />;
-  }, []);
-  const ListFooter = () => {
-    return (
-      <View className="py-6 items-center">
-        <Text className="text-gray-500 text-[13px]">
-          🎉 You’ve reached the end
-        </Text>
-      </View>
-    );
-  };
+  /* ---------------- HEADER ---------------- */
   const ListHeader = () => (
     <>
       <Text className="text-[18px] font-heading mx-4 mt-4">
         Today's Jobs
       </Text>
-
+   {/* 🔥 TECHNICIAN PROFILE */}
+    <TechnicianProfileCard />
+      {/* 🔥 LIVE COUNT */}
       <TechnicianSummaryStats />
 
+      {/* 🔥 DAILY PROGRESS (STATIC FOR NOW) */}
+      <ProgressCard
+        completed={2}
+        total={5}
+        percent={40}
+      />
 
-      <ProgressCard {...progress} />
-
+      {/* 🔥 FILTER */}
       <OrderStatusStepper
         active={status}
         onChange={setStatus}
@@ -56,39 +48,36 @@ export default function TechnicianDashboard() {
     </>
   );
 
+  /* ---------------- FOOTER ---------------- */
+  const ListFooter = () => (
+    <View className="py-6 items-center">
+      <Text className="text-gray-500 text-[13px]">
+        🎉 You’ve reached the end
+      </Text>
+    </View>
+  );
+
   return (
     <SafeAreaView className="flex-1 bg-[#EEF2FF]">
-      <TouchableOpacity className="bg-white rounded-2xl mt-4 p-4 flex-row items-center shadow-sm" onPress={
 
-        async () => {
+      
 
-          await removeAuth();
-
-        }}>
-        <Ionicons name="log-out-outline" size={20} color="red" />
-        <Text className="ml-3 text-red-600 font-heading text-sm">
-          Logout
-        </Text>
-      </TouchableOpacity>
-      <TechnicianOrdersList status={status} />
+      {/* 🔥 MAIN LIST */}
       <FlatList
-        data={orders}
-        renderItem={renderItem}
-        keyExtractor={(item) => item.id.toString()}
-        ListHeaderComponent={ListHeader}
-        ListFooterComponent={ListFooter}   // 👈 ADD THIS
-        // 🔥 Virtualization tuning
-        initialNumToRender={6}
-        maxToRenderPerBatch={6}
-        windowSize={5}
-        removeClippedSubviews={true}
 
-        // 🚀 TURBO SCROLL
-        getItemLayout={(data, index) => ({
-          length: ITEM_HEIGHT,
-          offset: ITEM_HEIGHT * index,
-          index,
-        })}
+        // 👇 IMPORTANT: dummy data to allow header + body
+        data={[{ key: "orders" }]}
+
+        keyExtractor={(item) => item.key}
+
+        ListHeaderComponent={ListHeader}
+
+        // 🔥 API LIST RENDER HERE
+        renderItem={() => (
+          <TechnicianOrdersList status={status} />
+        )}
+
+        ListFooterComponent={ListFooter}
 
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 40 }}

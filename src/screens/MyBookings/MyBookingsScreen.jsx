@@ -102,7 +102,7 @@ const apiCache = useSelector(state => state.api.queries);
   }
 
   /* ---------------- REAL Skeleton ---------------- */
-  if (isLoading && !initialLoadDone) {
+  if ( isLoading && !initialLoadDone  ) {
     return (
       <SafeAreaView className="flex-1 bg-gray-100">
         <BookingSkeleton columns={numColumns} />

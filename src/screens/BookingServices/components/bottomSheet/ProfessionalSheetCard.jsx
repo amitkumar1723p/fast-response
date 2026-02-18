@@ -3,7 +3,7 @@ import Ionicons from "react-native-vector-icons/Ionicons";
 // components/ProfessionalList.js
 import React from "react";
 import ProfessionalInlineSkletionCard from "../ProfessionalInlineSkletionCard";
- 
+
 
 
 
@@ -17,7 +17,7 @@ export default function ProfessionalSheetCard({
 
 
 
-  
+
   return (
 
     <>
@@ -32,7 +32,7 @@ export default function ProfessionalSheetCard({
             onConfirm={() => onConfirm(tech)}
           />
         ))}
-     </>
+    </>
 
 
 
@@ -49,8 +49,14 @@ function ProfessionalSheetCardChild({ technician, onConfirm
       <View className="flex-1 ml-3">
         {/* NAME */}
         <Text className="font-heading">
+
           {technician?.firstName} {technician?.lastName}
         </Text>
+        <Text className="font-heading">
+
+          {technician?.email}
+        </Text>
+
 
         {/* RATING + JOBS */}
         <View className="flex-row items-center">
