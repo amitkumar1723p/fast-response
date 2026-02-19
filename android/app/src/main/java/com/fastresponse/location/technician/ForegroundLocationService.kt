@@ -23,7 +23,7 @@ class ForegroundLocationService : Service() {
 
         fusedClient = LocationServices.getFusedLocationProviderClient(this)
 
-        startForeground(101, createNotification("Tracking child location..."))
+        startForeground(101, createNotification("Tracking Technisan  location..."))
 
         startLocationUpdates()
     }
@@ -148,7 +148,7 @@ val baseUrl = getBaseUrl() ?: return
         }
 
         return NotificationCompat.Builder(this, channelId)
-            .setContentTitle("ParentTracker")
+            .setContentTitle("FastResponse")
             .setContentText(text)
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setOngoing(true)
