@@ -9,7 +9,7 @@
   import com.fastresponse.nativeMap.NativeTrackingMapPackage
   import com.fastresponse.location.GpsPackage // ✅ add this
   import com.fastresponse.location.CustomLocationPackage// ✅ add this
-  
+import com.fastresponse.location.technician.ForegroundLocationPackage
   class MainApplication : Application(), ReactApplication {
 
     override val reactHost: ReactHost by lazy {
@@ -20,6 +20,7 @@
             add(NativeTrackingMapPackage())
              add(GpsPackage()) 
              add(CustomLocationPackage())
+              add(ForegroundLocationPackage())
                // ✅ ADD THIS
              // ✅ add this
             // Packages that cannot be autolinked yet can be added manually here, for example:

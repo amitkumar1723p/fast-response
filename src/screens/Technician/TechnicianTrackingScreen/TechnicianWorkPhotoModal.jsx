@@ -144,7 +144,7 @@ const TechnicianWorkPhotoModal = ({
         launchCamera(
             {
                 mediaType: "video",
-                videoQuality: "medium" ,
+                videoQuality: "medium",
                 durationLimit: 60, // 60 sec max
             },
             (response) => {
@@ -212,9 +212,9 @@ const TechnicianWorkPhotoModal = ({
     /**
      * 🔥 Add Media With Thumbnail (Max 5 items total)
      */
-//    console.log(images[0] ,"images uplod data ")
-      const sizeInMB = images[0]?.fileSize / (1024 * 1024);
-console.log("Video Size:", sizeInMB.toFixed(2), "MB");
+    //    console.log(images[0] ,"images uplod data ")
+    const sizeInMB = images[0]?.fileSize / (1024 * 1024);
+    console.log("Video Size:", sizeInMB.toFixed(2), "MB");
     const addMedia = async (assets) => {
 
         if (!assets?.length) return;

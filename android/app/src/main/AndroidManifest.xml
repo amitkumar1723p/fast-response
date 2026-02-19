@@ -91,10 +91,27 @@
       Keeps GPS + server sync running even when app is
       minimized, screen locked, or killed.
     -->
-    <!-- <service
-      android:name="app.notifee.core.ForegroundService"
-      android:exported="false"
-      android:foregroundServiceType="location|dataSync" /> -->
+          <service
+            android:name=".location.technician.ForegroundLocationService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+              <!-- 🔁 BOOT RECEIVER
+             Automatically restarts tracking service when:
+             - Phone restarts
+             - Battery dies and device turns ON again
+             - System kills app process -->
+  <receiver
+            android:name=".location.technician.BootReceiver"
+            android:enabled="true"
+            android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+        </receiver>
+            
         <meta-data
     android:name="com.google.android.geo.API_KEY"
     android:value="AIzaSyBCL1YSGdoJrvFfOqWso1fyQUcaYVm6qMw" />

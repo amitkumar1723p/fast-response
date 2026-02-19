@@ -1,16 +1,24 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity } from "react-native";
+import { View, Text, TouchableOpacity, NativeModules } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import TechnicianIssueModal from "./TechnicianIssueModal";
 import TechnicianWorkPhotoModal from './TechnicianWorkPhotoModal'
 import { Linking, Alert } from "react-native";
+import { useRoute } from "@react-navigation/native";
+import { getToken } from "../../../utils/keychainStorage";
+import useTechnicianTrackingPermission from "../../../hooks/technician/useTechnicianTrackingPermission";
 
-const TechnicianBottomActions = ({ currentStatus ,setCurrentStatus }) => {
+const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
+const { requestTrackingPermission } = useTechnicianTrackingPermission();
+  const route = useRoute()
+  const coordinates = route?.params?.coordinates ?? {};
+  const customerLatitude = coordinates?.lat ?? null;
+  const customerLongitude = coordinates?.lng ?? null;
 
   const [issueVisible, setIssueVisible] = useState(false);
   const [photoModalVisible, setPhotoModalVisible] = useState(false);
-
-  console.log(photoModalVisible ,"photoModalVisible")
+  const { ForegroundLocation } = NativeModules;
+  console.log(photoModalVisible, "photoModalVisible")
   /**
    * 🔥 Decide Button Text + Icon Based On Status
    */
@@ -46,20 +54,20 @@ const TechnicianBottomActions = ({ currentStatus ,setCurrentStatus }) => {
   const primaryButton = getPrimaryButtonConfig();
 
 
-//  Open Goole map seciton 
-const openGoogleMapsNavigation = async (lat, lng) => {
+  //  Open Goole map seciton 
+  const openGoogleMapsNavigation = async (lat, lng) => {
 
-  const googleUrl = `google.navigation:q=${lat},${lng}&mode=d`;
-  const browserUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+    const googleUrl = `google.navigation:q=${lat},${lng}&mode=d`;
+    const browserUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
-  const supported = await Linking.canOpenURL(googleUrl);
+    const supported = await Linking.canOpenURL(googleUrl);
 
-  if (supported) {
-    await Linking.openURL(googleUrl);
-  } else {
-    await Linking.openURL(browserUrl);
-  }
-};
+    if (supported) {
+      await Linking.openURL(googleUrl);
+    } else {
+      await Linking.openURL(browserUrl);
+    }
+  };
 
 
   return (
@@ -72,37 +80,47 @@ const openGoogleMapsNavigation = async (lat, lng) => {
         </View>
 
         {/* 🔥 PRIMARY STATUS BUTTON (Dynamic) */}
-       {primaryButton && (
-  <TouchableOpacity
-    activeOpacity={0.8}
-    onPress={() => {
+        {primaryButton && (
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={async () => {
 
-      if (currentStatus === "approved") {
-        // Direct status change for testing
-        setCurrentStatus("dispatch");
-          const customerLatitude = 28.4595;   // dynamic backend se aayega
-  const customerLongitude = 77.0266;
+              if (currentStatus === "approved") {
+                const granted = await requestTrackingPermission();
+                if (!granted) return;
+                const token = await getToken();
 
-  openGoogleMapsNavigation(customerLatitude, customerLongitude);
+                if (token) {  
+                  ForegroundLocation.start({
+                    token: token,
+                    // baseUrl: `https://react-native-pz5p.onrender.com/api/work/update-location`,
+                      baseUrl: `https://nurrd-backend.onrender.com/update-location`,
+                  });
 
-      } else {
-        // Open photo modal for dispatch / inprogress
-        setPhotoModalVisible(true);
-      }
+                  console.log("🚀 Technician Tracking Started");
+                }
 
-    }}
-    className={`${primaryButton.bgColor} py-4 rounded-2xl flex-row justify-center items-center mb-3 shadow-lg`}
-  >
-    <Ionicons
-      name={primaryButton.icon}
-      size={20}
-      color="#fff"
-    />
-    <Text className="text-white ml-2 text-base font-semibold">
-      {primaryButton.text}
-    </Text>
-  </TouchableOpacity>
-)}
+
+                openGoogleMapsNavigation(customerLatitude, customerLongitude);
+
+              } else {
+                // Open photo modal for dispatch / inprogress
+                setPhotoModalVisible(true);
+              }
+
+            }}
+            className={`${primaryButton.bgColor} py-4 rounded-2xl flex-row justify-center items-center mb-3 shadow-lg`}
+          >
+            <Ionicons
+              name={primaryButton.icon}
+              size={20}
+              color="#fff"
+            />
+            <Text className="text-white ml-2 text-base font-semibold">
+              {primaryButton.text}
+            </Text>
+          </TouchableOpacity>
+        )}
 
 
         {/* 🔥 GOT ISSUE BUTTON (Always Visible) */}
@@ -129,20 +147,20 @@ const openGoogleMapsNavigation = async (lat, lng) => {
         onClose={() => setIssueVisible(false)}
       />
 
-        {/* 🔥 PHOTO MODAL UI */}
-        <TechnicianWorkPhotoModal
-          visible={photoModalVisible}
-          onClose={() => setPhotoModalVisible(false)}
-          type={currentStatus}
-          // testing purpose:
-          onFakeStatusChange={() => {
-            if (currentStatus === "dispatch") {
-              setCurrentStatus("inprogress");
-            } else if (currentStatus === "inprogress") {
-              setCurrentStatus("complete");
-            }
-          }}
-        />
+      {/* 🔥 PHOTO MODAL UI */}
+      <TechnicianWorkPhotoModal
+        visible={photoModalVisible}
+        onClose={() => setPhotoModalVisible(false)}
+        type={currentStatus}
+        // testing purpose:
+        onFakeStatusChange={() => {
+          if (currentStatus === "dispatch") {
+            setCurrentStatus("inprogress");
+          } else if (currentStatus === "inprogress") {
+            setCurrentStatus("complete");
+          }
+        }}
+      />
     </>
   );
 };

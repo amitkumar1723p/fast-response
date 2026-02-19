@@ -82,7 +82,10 @@ export default function OrderCard({ item }) {
             ) {
               handleStartWork();
             } else {
-              navigate("technician-tracking", { orderId: item?._id });
+              console.log("orderId" ,item)
+ 
+             
+             navigate("technician-tracking", { orderId: item?._id ,  coordinates: item?.coordinates });
             }
 
           }}
