@@ -11,6 +11,8 @@ import CheckStore from './src/components/CheckStore'
 import { searchFailed, searchStarted, searchSuccess } from "./src/redux/slices/searchSlice";
 // ./../redux/slices/searchSlice
 import { useSelector } from "react-redux";
+import { registerForegroundHandler } from "./src/services/foregroundHandler";
+import { getUser } from './src/utils/authStorage';
 export default function App() {
 
 
@@ -19,12 +21,21 @@ export default function App() {
   const apiCache = useSelector((state) => state.api.queries);
 
   useEffect(() => {
+    console.log(getUser() ,"getUser()") 
     console.log("🧠 RTK QUERY CACHE:", apiCache);
   }, [apiCache]);
 
 
 
+  useEffect(() => {
 
+    /**
+     * 🔥 Jab App OPEN hai (Foreground)
+     * Tab notification yaha handle hogi
+     */
+    registerForegroundHandler();
+
+  }, []);
 
 
 

@@ -45,6 +45,7 @@ const ProfileScreen = () => {
 
         onAuthChanged(cb);
     }, []);
+    console.log(user, "user")
 
 
     // Open Bootom Sheet 
@@ -126,16 +127,19 @@ const ProfileScreen = () => {
 
                                 </View>
                             </View>
+                            {
 
-                            {/* Edit Button */}
-                            <TouchableOpacity
-                                // onPress={() => editSheetRef.current?.open(user)}
-                                onPress={() => { setSheetVisible(true) }}
-                            >
-                                <Text className="text-blue-600 font-heading text-[14px]">
-                                    Edit
-                                </Text>
-                            </TouchableOpacity>
+                                user?.isProfileCompleted != false && <> {/* Edit Button */}
+                                    <TouchableOpacity
+                                        // onPress={() => editSheetRef.current?.open(user)}
+                                        onPress={() => { setSheetVisible(true) }}
+                                    >
+                                        <Text className="text-blue-600 font-heading text-[14px]">
+                                            Edit
+                                        </Text>
+                                    </TouchableOpacity></>
+                            }
+
 
                         </View>
 

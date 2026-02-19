@@ -1,46 +1,81 @@
-import { Platform } from 'react-native';
+import { Platform, Alert, Linking } from 'react-native';
 import {
   checkNotifications,
   requestNotifications,
   RESULTS,
 } from 'react-native-permissions';
 
+/**
+ * 🔥 ANDROID + IOS BOTH SUPPORTED
+ * Production Ready Permission Handler
+ */
 export const requestNotificationPermission = async () => {
   try {
-    // ANDROID < 13
+
+    /**
+     * ✅ ANDROID < 13
+     * Runtime permission ki zarurat nahi
+     */
     if (Platform.OS === 'android' && Platform.Version < 33) {
       return true;
     }
 
-    // ANDROID 13+
-    if (Platform.OS === 'android') {
-      const { status } = await checkNotifications();
+    /**
+     * 🔍 CHECK CURRENT STATUS
+     */
+    const { status } = await checkNotifications();
 
-      if (status === RESULTS.GRANTED) return true;
-
-      const { status: reqStatus } = await requestNotifications([
-        'alert',
-        'sound',
-        'badge',
-      ]);
-
-      return reqStatus === RESULTS.GRANTED;
+    /**
+     * ✅ ALREADY GRANTED
+     */
+    if (status === RESULTS.GRANTED) {
+      return true;
     }
 
-    // IOS
-    if (Platform.OS === 'ios') {
-      const { status } = await checkNotifications();
+    /**
+     * ❌ PERMISSION BLOCKED (DON'T ASK AGAIN)
+     * Popup dobara nahi dikhega
+     * User ko settings bhejna padega
+     */
+    if (status === RESULTS.BLOCKED) {
 
-      if (status === RESULTS.GRANTED) return true;
+      Alert.alert(
+        "Enable Notifications",
+        "Notification permission is blocked. Please enable it from settings.",
+        [
+          { text: "Cancel", style: "cancel" },
+          {
+            text: "Open Settings",
+            onPress: () => Linking.openSettings(),
+          },
+        ]
+      );
 
-      const { status: reqStatus } = await requestNotifications([
-        'alert',
-        'sound',
-        'badge',
-      ]);
-
-      return reqStatus === RESULTS.GRANTED;
+      return false;
     }
+
+    /**
+     * 🔥 REQUEST PERMISSION
+     */
+    const { status: reqStatus } = await requestNotifications([
+      'alert',
+      'sound',
+      'badge',
+    ]);
+
+    /**
+     * ✅ IOS PROVISIONAL SUPPORT
+     * Silent notification allowed
+     */
+    if (
+      reqStatus === RESULTS.GRANTED ||
+      reqStatus === RESULTS.LIMITED // IOS case
+    ) {
+      return true;
+    }
+
+    return false;
+
   } catch (e) {
     console.log('Notification permission error:', e);
     return false;

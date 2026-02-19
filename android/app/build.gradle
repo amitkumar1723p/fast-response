@@ -85,6 +85,9 @@
             targetSdkVersion rootProject.ext.targetSdkVersion
             versionCode 1
             versionName "1.0"
+                // Required when app exceeds 64K method limit (Firebase, Maps, Notifee etc.)
+    // Allows app to split into multiple dex files to avoid build crash
+            multiDexEnabled true
         }
         signingConfigs {
             debug {
@@ -109,6 +112,8 @@
     }
 
     dependencies {
+        // Enables runtime support to load multiple dex files
+        implementation 'androidx.multidex:multidex:2.0.1'
         // The version of react-native is set by the React Native Gradle Plugin
         implementation("com.facebook.react:react-android")
 

@@ -7,6 +7,8 @@ import {
   Dimensions,
   StatusBar,
   KeyboardAvoidingView,
+  TouchableOpacity,
+  Pressable,
 } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCompleteProfileMutation } from "../../redux/api/authApi";
@@ -31,20 +33,27 @@ const CompleteProfileScreen = () => {
   const isKeyboardVisible = useKeyboardVisible()
   const insets = useSafeAreaInsets();
 
-
+  { console.log(emailError, 'emailError') }
   const handleEmailChange = (text) => {
-    const email = text.toLowerCase().trim();
+    const email = text.trim().toLowerCase();
 
-    setUserData({ ...userData, email });
+    setUserData(prev => ({
+      ...prev,
+      email,
+    }));
 
     if (!email) {
-      setEmailError("Email is required");
-    } else if (!validator.isEmail(email)) {
+      setEmailError("");
+      return;
+    }
+
+    if (!validator.isEmail(email)) {
       setEmailError("Invalid email");
     } else {
       setEmailError("");
     }
   };
+
   return (
 
     <>
@@ -52,9 +61,8 @@ const CompleteProfileScreen = () => {
         <StatusBar backgroundColor="transparent" barStyle="dark-content" />
 
 
+
         <KeyboardAvoidingView
-
-
           keyboardVerticalOffset={5}
           style={{ flex: 1 }}
 
@@ -137,10 +145,38 @@ const CompleteProfileScreen = () => {
           </ScrollView>
 
           {/* ================= FIXED BOTTOM BUTTON ================= */}
-          <View
+          {/* ================= FIXED BOTTOM BUTTON ================= */}
+          <View className="pb-4">
+
+            {/* SKIP */}
+        
+<Pressable
+  onPress={() => {
+    console.log("SKIP CLICKED 🔥");
+    saveAuth({ user: { isProfileCompleted: false } })
+  }}
+  className="items-center mb-3 py-2"
+>
+  {({ pressed }) => (
+    <>
+      <Text
+        className={`text-[15px] font-medium ${
+          pressed ? "text-blue-700" : "text-blue-500"
+        }`}
+      >
+        Skip for now
+      </Text>
+
+      <Text className="text-[11px] text-gray-400 mt-0.5">
+        You can complete this later
+      </Text>
+    </>
+  )}
+</Pressable>
 
 
-          >
+
+            {/* CREATE ACCOUNT */}
             <DarkbgButton
               disabled={Loading}
               loading={Loading}
@@ -153,22 +189,19 @@ const CompleteProfileScreen = () => {
                     message: emailError,
                   }))
                 }
-                
 
-                
                 let res = await handleMutation({
                   apiFunc: completeProfile,
                   params: userData,
                 });
 
-
                 if (res?.isProfileCompleted) {
                   saveAuth({ user: res.user });
                 }
               }}
-              className="mb-4"
             />
           </View>
+
         </KeyboardAvoidingView>
       </SafeAreaView>
 

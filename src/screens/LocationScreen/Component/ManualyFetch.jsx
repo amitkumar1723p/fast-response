@@ -29,7 +29,7 @@ import { getAddressFromCoords } from "../../../services/geocoding";
  * - Keyboard aware (uses real keyboard height)
  * - No magic numbers like 250
  */
-export default function ManualyFetch({ onClose }) {
+export default function ManualyFetch({ onSuccessClose }) {
   const dispatch = useDispatch();
 
   /* ================= LOCAL STATE ================= */
@@ -70,7 +70,7 @@ export default function ManualyFetch({ onClose }) {
       })
     );
 
-    onClose?.(); // ✅ close bottom sheet
+    onSuccessClose?.(); // ✅ close bottom sheet
   };
 
   /* ================= KEYBOARD HEIGHT ================= */
@@ -142,7 +142,7 @@ const onUseCurrentLocation = async () => {
       })
     );
 
-    onClose?.(); // ✅ close bottom sheet
+    onSuccessClose?.(); // ✅ close bottom sheet
   } catch (e) {
     console.log("Location error:", e);
   } finally {

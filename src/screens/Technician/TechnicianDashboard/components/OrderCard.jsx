@@ -66,8 +66,8 @@ export default function OrderCard({ item }) {
 
         <TouchableOpacity
           disabled={Loading}
-          className={`px-4 py-2 rounded-lg ${true
-              //item?.status === "open"
+          className={`px-4 py-2 rounded-lg ${ 
+            item?.status === "open"
               ? Loading
                 ? "bg-green-300"
                 : "bg-green-600"
@@ -76,8 +76,8 @@ export default function OrderCard({ item }) {
           onPress={() => {
 
             if (
-              true
-              // item?.status === "open"
+               
+              item?.status === "open"
 
             ) {
               handleStartWork();
@@ -89,9 +89,9 @@ export default function OrderCard({ item }) {
         >
           <Text className="text-white text-[12px] font-heading">
             {
-              true
+               
 
-                //   item?.status === "open"
+                  item?.status === "open"
                 ? Loading
                   ? "Starting..."
                   : "Start Work →"

@@ -1,4 +1,4 @@
-import { View, FlatList, TouchableOpacity ,NativeModules, Button } from 'react-native';
+import { View, FlatList, TouchableOpacity, NativeModules, Button } from 'react-native';
 import TopSearchBar from '../Home/Components/TopSearchBar';
 import CategorySection from '../Home/Components/CategorySection';
 import BannerSection from '../Home/Components/BannerSection';
@@ -13,14 +13,14 @@ import Header from '../Home/Components/Header';
 import { requestNotificationPermission } from '../../services/notificationPermission';
 import { useEffect } from 'react';
 const SECTIONS = [
-  { id: 'category', component: <CategorySection /> }, 
+  { id: 'category', component: <CategorySection /> },
   { id: 'banner', component: <BannerSection /> },
   { id: 'mostBooked', component: <MostBooked /> },
-    { id: 'newLaunch', component: <NewLaunch /> },  
+  { id: 'newLaunch', component: <NewLaunch /> },
   { id: 'categories', component: <CategoriesList /> },
-    { id: 'milestone', component: <MileSton /> }
+  { id: 'milestone', component: <MileSton /> }
 ];
-  
+
 
 
 
@@ -31,31 +31,31 @@ const SECTIONS = [
 
 const HomeScreen = () => {
 
-   ///  open notification permission    -- start
+  ///  open notification permission    -- start
 
-useEffect(() => {
-  const timer = setTimeout(() => {
-    requestNotificationPermission().then(res =>
-      console.log('Notification allowed:', res),
-    );
-  }, 500);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      requestNotificationPermission().then(res =>
+        console.log('Notification allowed:', res),
+      );
+    }, 500);
 
-  return () => clearTimeout(timer);
-}, []);
-   
- 
+    return () => clearTimeout(timer);
+  }, []);
 
-  
+
+
+
 
   return (
     <View className="bg-[#F9FAFB] flex-1">
-      <Header /> 
+      <Header />
 
 
 
-      
-   <TouchableOpacity title ="Test Notification" />
-    
+
+      <TouchableOpacity title="Test Notification" />
+
       <FlatList
         data={SECTIONS}
         keyExtractor={(item) => item.id}
@@ -78,7 +78,7 @@ useEffect(() => {
         windowSize={5}
         removeClippedSubviews={false}
       />
-       
+
     </View>
   );
 };

@@ -1,9 +1,45 @@
-import notifee from '@notifee/react-native';
+// import notifee from '@notifee/react-native';
 
-export default async function createChannels() {
+// export default async function createChannels() {
+//     await notifee.createChannel({
+//         id: 'requests',
+//         name: 'Connection Requests',
+//         importance: notifee.AndroidImportance.HIGH,
+//     });
+// }
+
+import notifee, { AndroidImportance } from "@notifee/react-native";
+
+/**
+ * 🔥 GLOBAL CHANNEL SETUP
+ * App Start me ek hi baar call karo
+ */
+
+export async function createNotificationChannels() {
+
+    /**
+    * 👤 CLIENT CHANNEL
+    * Technician → Client notification
+    */
     await notifee.createChannel({
-        id: 'requests',
-        name: 'Connection Requests',
-        importance: notifee.AndroidImportance.HIGH,
+        id: "client_channel",
+        name: "Client Notifications",
+        importance: AndroidImportance.HIGH,
     });
+
+
+    /**
+       * 👨‍🔧 TECHNICIAN CHANNEL
+       * Admin / Client → Technician notification
+       */
+    await notifee.createChannel({
+        id: "technician_channel",
+        name: "Technician Notifications",
+        importance: AndroidImportance.HIGH,
+    });
+
+
+
+
+    console.log("✅ Notification Channels Created");
 }

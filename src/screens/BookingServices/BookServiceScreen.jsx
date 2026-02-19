@@ -19,6 +19,9 @@ import { selectTechnician } from "../../redux/slices/selectedTechnicianSlice.js"
 import { useDispatch, useSelector } from "react-redux";
 import { useFocusEffect } from "@react-navigation/native";
 import { useMyBookingStatusQuery } from "../../redux/api/bookingApi.js";
+import CompleteProfileInline from './CompleteProfileInline.jsx'
+
+import { getUser, onAuthChanged } from "../../utils/authStorage";
 export default function BookServiceScreen({ navigation, route }) {
 
   // ===============================
@@ -30,7 +33,7 @@ export default function BookServiceScreen({ navigation, route }) {
   const [rescheduleBooking] = useRescheduleBookingMutation();
 
   const sheetRef = useRef(null);
-
+  const profileSheetRef = useRef(null);
   // ===============================
   // 🔹 Route params (Service Details)
   // ===============================
@@ -71,26 +74,32 @@ export default function BookServiceScreen({ navigation, route }) {
   // ====================================================
   // 🔹 Open Professionals Bottom Sheet + Fetch Technicians
   // ====================================================
+
+
+
+  const ChooseLocation = async () => {
+    // 🚨 Location validation
+
+    setOpenSheet(false);
+    Alert.alert(
+      "Location required",
+      "Please choose your location first to find nearby technicians.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Choose Location",
+          onPress: () => {
+            setOpenSheet(true);
+          },
+        },
+      ]
+    );
+    return;
+
+  }
   const openProfessionalsSheet = async () => {
 
-    // 🚨 Location validation
-    if (!latitude || !longitude) {
-      setOpenSheet(false);
-      Alert.alert(
-        "Location required",
-        "Please choose your location first to find nearby technicians.",
-        [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Choose Location",
-            onPress: () => {
-              setOpenSheet(true);
-            },
-          },
-        ]
-      );
-      return;
-    }
+
 
     // 🔽 Open bottom sheet
     setSheetVisible(true);
@@ -155,16 +164,12 @@ export default function BookServiceScreen({ navigation, route }) {
   const [bookingModalVisible, setBookingModalVisible] = useState(false);
   const [matchedBookings, setMatchedBookings] = useState([]);
 
+  // ===================== Complete Profile  start  =========
+  const [profileSheetVisible, setProfileSheetVisible] = useState(false);
 
 
-  // ===================== ResuduleBooking =========
-  // useEffect(() => {
-  //   console.log(ResuduleBookingData)
-  //    if(ResuduleBookingData?.previousBookingDate){
-  //     setSelectedDate(ResuduleBookingData?.previousBookingDate || "")
-  //    }
+  // ===================== Complete Profile  End  =========
 
-  // }, [ResuduleBookingData])
   return (
     <>
       {/* 🔹 Status Bar */}
@@ -188,7 +193,7 @@ export default function BookServiceScreen({ navigation, route }) {
           onPress={() => {
             if (TechnicianData) {
               const booking = {
-                          serviceType: ServiceDetails?.serviceType || ResuduleBookingData?.previousBookingserviceType ,
+                serviceType: ServiceDetails?.serviceType || ResuduleBookingData?.previousBookingserviceType,
                 serviceCharge: ServiceDetails.price || ResuduleBookingData?.previousBookingPrice,
                 technician: TechnicianData,
                 date: selectedDate,
@@ -254,7 +259,23 @@ export default function BookServiceScreen({ navigation, route }) {
                   setMatchedBookings(result);
                   setBookingModalVisible(true);
                 } else {
-                  openProfessionalsSheet();
+
+
+                  const user = getUser();
+                  if (user?.isProfileCompleted == false) {
+                    setProfileSheetVisible(true);
+                    return;
+                  }
+                  else if (!latitude || !longitude) {
+                    ChooseLocation()
+                  }
+
+                  else {
+                    // ✅ PROFILE OK → OPEN TECH SHEET
+                    openProfessionalsSheet();
+                  }
+
+
                 }
               }}
               loadingTechs={loadingTechs}
@@ -263,9 +284,9 @@ export default function BookServiceScreen({ navigation, route }) {
           </View>
 
         </ScrollView>
-{ console.log(ResuduleBookingData ,'ResuduleBookingData')}
+        {console.log(ResuduleBookingData, 'ResuduleBookingData')}
         {/* 🔹 Address Section */}
-        <AddressBar OpenSheet={OpenSheet} />
+        <AddressBar OpenSheet={OpenSheet} openProfessionalsSheet={openProfessionalsSheet} />
 
         {/* 🔹 Bottom Sheet for Technician Selection */}
         <CustomBottomSheet
@@ -280,7 +301,7 @@ export default function BookServiceScreen({ navigation, route }) {
             onConfirm={(tech) => {
 
               const booking = {
-                  serviceType: ServiceDetails?.serviceType || ResuduleBookingData?.previousBookingserviceType ,
+                serviceType: ServiceDetails?.serviceType || ResuduleBookingData?.previousBookingserviceType,
                 serviceCharge: ServiceDetails.price || ResuduleBookingData?.previousBookingPrice,
                 technician: tech,
                 date: selectedDate,
@@ -295,12 +316,34 @@ export default function BookServiceScreen({ navigation, route }) {
             }}
           />
         </CustomBottomSheet>
+        {/* Enter Email to User  before Complete booking */}
+        <CustomBottomSheet
+          ref={profileSheetRef}
+          visible={profileSheetVisible}
+          heightPercent={0.5}
+          onClose={() => setProfileSheetVisible(false)}
+          sheetheading={"Complete your profile"}
+        >
+          <CompleteProfileInline
+            onSuccess={() => {
+              if (!latitude || !longitude) {
+                ChooseLocation()
+              } else {
+                openProfessionalsSheet()
+              }
+
+
+              setProfileSheetVisible(false);
+
+            }}
+          />
+        </CustomBottomSheet>
 
       </SafeAreaView>
 
       {/* =========================================
-         🔹 Booking Already Exists Modal
-         ========================================= */}
+          🔹 Booking Already Exists Modal
+          ========================================= */}
       <Modal
         transparent
         visible={bookingModalVisible}

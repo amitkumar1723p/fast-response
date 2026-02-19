@@ -81,7 +81,8 @@ const ImageCarousel = ({
               activeOpacity={0.9}
               onPress={() => onPressItem(item)}
               style={{
-                height: height,
+                  // width:420,
+                height:200,
                 borderRadius: 20,
                 backgroundColor: "#fff",
                 overflow: "hidden"
