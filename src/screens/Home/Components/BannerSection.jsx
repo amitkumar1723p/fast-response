@@ -9,6 +9,9 @@ import Banner2 from '../assets/Icon/banner2.jpeg'
 import Banner3 from '../assets/Icon/banner3.png'
 import Banner4 from '../assets/Icon/banner4.png'
 import Banner5 from '../assets/Icon/banner5.png'
+import Banner6 from '../assets/Icon/banner6.png'
+import Banner8 from '../assets/Icon/banner8.png'
+import Banner7 from '../assets/Icon/banner7.png'
 import ImageCarousel from "../../../components/Carousel/ImageCarousel";
 const { width } = Dimensions.get("window");
 
@@ -39,6 +42,18 @@ const BANNERS = [
   {
     id: "2",
     bannerImage: Banner5
+  },
+  {
+    id: "3",
+    bannerImage: Banner6
+  },
+  {
+    id: "4",
+    bannerImage: Banner7
+  },
+   {
+    id: "5",
+    bannerImage: Banner8
   },
 
 

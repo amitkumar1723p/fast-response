@@ -14,7 +14,17 @@ const ImageCarousel = ({
   const listRef = useRef(null);
   const timerRef = useRef(null);
   const activeIndexRef = useRef(0);
+const { width } = Dimensions.get("window");
 
+const screenWidth = Dimensions.get("window").width;
+const horizontalPadding = 32; // px-[16px] left + right
+const isTablet = screenWidth >= 600;
+const maxBannerWidth = isTablet
+  ? 800   // tablet ke liye max limit
+  : screenWidth - horizontalPadding;
+
+const BANNER_RATIO = 1280 /660;
+const bannerHeight = maxBannerWidth / BANNER_RATIO;
   const [activeIndex, setActiveIndex] = useState(0);
 
   /* 🔁 START AUTOPLAY */
@@ -76,15 +86,16 @@ const ImageCarousel = ({
         }}
 
         renderItem={({ item }) => (
-          <View style={{ width }} className="px-[16px]">
+          <View style={{ width:screenWidth }} className="px-[16px]">
             <TouchableOpacity
               activeOpacity={0.9}
               onPress={() => onPressItem(item)}
               style={{
-                  // width:420,
-                height:200,
+                
+        height: bannerHeight,
+                height:bannerHeight,
                 borderRadius: 20,
-                backgroundColor: "#fff",
+                backgroundColor: "red",
                 overflow: "hidden"
               }}
             >
