@@ -218,15 +218,13 @@ class ForegroundLocationService : Service() {
                         .setAutoCancel(false)
                         .setOnlyAlertOnce(true)
                         .setPriority(NotificationCompat.PRIORITY_LOW)
-                     
                         .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-
-          .setStyle(
-            MediaStyle()
-                .setMediaSession(mediaSession.sessionToken)
-                .setShowActionsInCompactView()
-        )
+                        .setStyle(
+                                MediaStyle()
+                                        .setMediaSession(mediaSession.sessionToken)
+                                        .setShowActionsInCompactView()
+                        )
                         // .setCategory(NotificationCompat.CATEGORY_SERVICE)
                         // .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                         // .setForegroundServiceBehavior(
