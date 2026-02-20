@@ -7,7 +7,7 @@ import { Linking, Alert } from "react-native";
 import { useRoute } from "@react-navigation/native";
 import { getToken } from "../../../utils/keychainStorage";
 import useTechnicianTrackingPermission from "../../../hooks/technician/useTechnicianTrackingPermission";
-
+import { startTrackingNotification } from "../../../services/trackingNotification";
 const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
 
   const route = useRoute()
@@ -82,10 +82,14 @@ const startTracking = async () => {
   serviceName: "item.serviceName",
   address: "item.address"
   });
+   
+//   await startTrackingNotification({
+//   serviceName: "item.serviceName",
+//   address: "item.address"
+// });
+  // console.log("🚀 Tracking Started");
 
-  console.log("🚀 Tracking Started");
-
-  // openGoogleMapsNavigation(customerLatitude, customerLongitude);
+   openGoogleMapsNavigation(customerLatitude, customerLongitude);
 };
 const { requestTrackingPermission } = useTechnicianTrackingPermission(startTracking);
 

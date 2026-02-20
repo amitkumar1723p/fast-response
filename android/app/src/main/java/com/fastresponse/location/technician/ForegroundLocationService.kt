@@ -3,7 +3,10 @@ package com.fastresponse.location.technician
 import android.app.*
 import android.content.Intent
 import android.os.*
+import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
+import androidx.media.app.NotificationCompat.MediaStyle
 import com.google.android.gms.location.*
 import java.io.IOException
 import okhttp3.*
@@ -20,7 +23,7 @@ class ForegroundLocationService : Service() {
     private var customerName: String? = null
     private var serviceName: String? = null
     private var address: String? = null
-
+    private lateinit var mediaSession: MediaSessionCompat
     override fun onCreate() {
         super.onCreate()
 
@@ -34,6 +37,20 @@ class ForegroundLocationService : Service() {
         // startLocationUpdates()
 
         // MUST CALL FIRST
+
+        // 🔥 MEDIA SESSION (THIS IS THE MAGIC)
+        mediaSession = MediaSessionCompat(this, "TrackingSession")
+        mediaSession.isActive = true
+
+        val state =
+                PlaybackStateCompat.Builder()
+                        .setActions(
+                                PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE
+                        )
+                        .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
+                        .build()
+
+        mediaSession.setPlaybackState(state)
         startForeground(101, createNotification("Starting Tracking..."))
     }
 
@@ -44,22 +61,43 @@ class ForegroundLocationService : Service() {
         customerName = intent?.getStringExtra("customerName")
         serviceName = intent?.getStringExtra("serviceName")
         address = intent?.getStringExtra("address")
-        
+
         val title = serviceName ?: "Ongoing Job"
         val sub = address ?: "Tap to Resume"
         println("Notificaiton Cannel Created ......")
-  // 🔥 UPDATE FOREGROUND NOTIFICATION
-    startForeground(
-        101,
-        createNotification("🚀 $title - $sub")
-    )
-
-    // 🔥 NOW START LOCATION
-    startLocationUpdates()
+        // val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        // 🔥 UPDATE FOREGROUND NOTIFICATION
+        // startForeground(101, createNotification("🚀 $title - $sub"))
+        // manager.notify(101, createNotification("🚀 $title - $sub"))
+        startForeground(101, createNotification("🚀 $title - $sub"))
+        // 🔥 NOW START LOCATION
+        startLocationUpdates()
         // startForeground(101, createNotification("🚀 $title - $sub"))
         return START_STICKY
     }
 
+    override fun onTaskRemoved(rootIntent: Intent?) {
+
+        val restartIntent = Intent(applicationContext, ForegroundLocationService::class.java)
+
+        val pendingIntent =
+                PendingIntent.getService(
+                        this,
+                        1,
+                        restartIntent,
+                        PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+                )
+
+        val alarm = getSystemService(ALARM_SERVICE) as AlarmManager
+
+        alarm.set(
+                AlarmManager.ELAPSED_REALTIME,
+                SystemClock.elapsedRealtime() + 1000,
+                pendingIntent
+        )
+
+        super.onTaskRemoved(rootIntent)
+    }
     private fun startLocationUpdates() {
         val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 8000L).build()
 
@@ -180,15 +218,24 @@ class ForegroundLocationService : Service() {
                         .setAutoCancel(false)
                         .setOnlyAlertOnce(true)
                         .setPriority(NotificationCompat.PRIORITY_LOW)
-                        .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                     
+                        .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                        .setForegroundServiceBehavior(
-                                NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
-                        )
+
+          .setStyle(
+            MediaStyle()
+                .setMediaSession(mediaSession.sessionToken)
+                .setShowActionsInCompactView()
+        )
+                        // .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                        // .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                        // .setForegroundServiceBehavior(
+                        //         NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
+                        // )
                         .build()
 
         // 🔥 THIS IS THE CORRECT WAY
-        notification.flags = notification.flags or Notification.FLAG_NO_CLEAR
+        //   notification.flags = notification.flags or Notification.FLAG_NO_CLEAR
 
         return notification
     }

@@ -95,7 +95,9 @@
             android:name=".location.technician.ForegroundLocationService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="location" />
+            android:foregroundServiceType="location" 
+            android:stopWithTask="false"   
+            />
 
               <!-- 🔁 BOOT RECEIVER
              Automatically restarts tracking service when:
