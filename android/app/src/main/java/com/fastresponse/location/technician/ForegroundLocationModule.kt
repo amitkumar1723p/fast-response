@@ -26,7 +26,10 @@ class ForegroundLocationModule(
 fun start(options: ReadableMap) {
     val token = options.getString("token") ?: ""
     val baseUrl = options.getString("baseUrl") ?: ""
-
+    val orderId = options.getString("orderId") ?: ""
+    val customerName = options.getString("customerName") ?: ""
+    val serviceName = options.getString("serviceName") ?: ""
+    val address = options.getString("address") ?: ""
     println("🚀 Foreground START")
     println("🔑 Token: $token")
     println("🌍 BaseUrl: $baseUrl")
@@ -35,6 +38,11 @@ fun start(options: ReadableMap) {
     saveBaseUrl(baseUrl)
 
     val intent = Intent(reactContext, ForegroundLocationService::class.java)
+    intent.putExtra("orderId", orderId)
+    intent.putExtra("customerName", customerName)
+    intent.putExtra("serviceName", serviceName)
+    intent.putExtra("address", address)
+
     reactContext.startForegroundService(intent)
 }
 

@@ -1,66 +1,103 @@
-import { useCallback } from "react";
-import { PermissionsAndroid, Alert, Linking, Platform } from "react-native";
+import { useEffect, useRef, useCallback } from "react";
+import {
+  PermissionsAndroid,
+  Alert,
+  Linking,
+  Platform,
+  AppState
+} from "react-native";
 
-export default function useTechnicianTrackingPermission() {
+export default function useTechnicianTrackingPermission(onEnabled) {
+   const openSettings = () => Linking.openSettings();
 
-  const openSettings = () => Linking.openSettings();
+  const waitingForBG = useRef(false);
+  const appState = useRef(AppState.currentState);
 
   const requestTrackingPermission = useCallback(async () => {
 
     if (Platform.OS !== "android") return true;
 
-    try {
+    //////////////////////////////////////////////////////
+    // STEP 1 — FOREGROUND
+    //////////////////////////////////////////////////////
 
-      //////////////////////////////////////////////////////
-      // STEP 1 — FOREGROUND LOCATION
-      //////////////////////////////////////////////////////
+    const fg = await PermissionsAndroid.requestMultiple([
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+    ]);
 
-      const fg = await PermissionsAndroid.requestMultiple([
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-        PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
-      ]);
-        console.log(fg ,"fg")
+    const fineGranted =
+      fg[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] ===
+      PermissionsAndroid.RESULTS.GRANTED;
 
-      const fineGranted =
-        fg[PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION] === "granted";
-  
-      if (!fineGranted) {
+       if (!fineGranted) {
         Alert.alert(
           "Location Permission Needed",
-          "Please allow location permission to start live tracking.",
+          "To enable live technician tracking, please select 'Allow all the time' in Location permission settings.\n\nSteps:\n1. Tap Location\n2. Select 'Allow all the time'\n3. Return to app",
           [{ text: "Open Settings", onPress: openSettings }]
         );
         return false;
       }
 
-      //////////////////////////////////////////////////////
-      // STEP 2 — BACKGROUND LOCATION
-      //////////////////////////////////////////////////////
+    //////////////////////////////////////////////////////
+    // STEP 2 — BG ALREADY?
+    //////////////////////////////////////////////////////
 
-      const bg = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION
-      );
+    const bgGranted = await PermissionsAndroid.check(
+      PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION
+    );
 
-      if (bg === PermissionsAndroid.RESULTS.GRANTED) {
-        return true;
+    if (bgGranted) return true;
+
+    //////////////////////////////////////////////////////
+    // STEP 3 — SEND TO SETTINGS
+    //////////////////////////////////////////////////////
+
+    waitingForBG.current = true;
+
+    Alert.alert(
+      "Background Location Required",
+        "To enable live technician tracking, please select 'Allow all the time' in Location permission settings.\n\nSteps:\n1. Tap Location\n2. Select 'Allow all the time'\n3. Return to app",
+      [
+        {
+          text: "Open Settings",
+          onPress: () => Linking.openSettings()
+        }
+      ]
+    );
+
+    return false;
+
+  }, []);
+
+  //////////////////////////////////////////////////////
+  // STEP 4 — WHEN USER RETURNS
+  //////////////////////////////////////////////////////
+
+  useEffect(() => {
+
+    const sub = AppState.addEventListener("change", async (nextState) => {
+
+      if (
+        appState.current.match(/inactive|background/) &&
+        nextState === "active" &&
+        waitingForBG.current
+      ) {
+
+        const granted = await PermissionsAndroid.check(
+          PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION
+        );
+
+        if (granted) {
+          waitingForBG.current = false;
+          onEnabled();   // 🔥 AUTO START HERE
+        }
       }
 
-      //////////////////////////////////////////////////////
-      // NEVER ASK AGAIN OR DENIED
-      //////////////////////////////////////////////////////
+      appState.current = nextState;
+    });
 
-      Alert.alert(
-        "Background Location Required",
-        "To enable live technician tracking, please select 'Allow all the time' in Location permission settings.\n\nSteps:\n1. Tap Location\n2. Select 'Allow all the time'\n3. Return to app",
-        [{ text: "Open Settings", onPress: openSettings }]
-      );
-
-      return false;
-
-    } catch (e) {
-      console.log("Tracking Permission Error:", e);
-      return false;
-    }
+    return () => sub.remove();
 
   }, []);
 

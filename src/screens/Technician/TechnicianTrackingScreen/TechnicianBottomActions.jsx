@@ -9,7 +9,7 @@ import { getToken } from "../../../utils/keychainStorage";
 import useTechnicianTrackingPermission from "../../../hooks/technician/useTechnicianTrackingPermission";
 
 const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
-const { requestTrackingPermission } = useTechnicianTrackingPermission();
+
   const route = useRoute()
   const coordinates = route?.params?.coordinates ?? {};
   const customerLatitude = coordinates?.lat ?? null;
@@ -69,6 +69,25 @@ const { requestTrackingPermission } = useTechnicianTrackingPermission();
     }
   };
 
+const startTracking = async () => {
+  const token = await getToken();
+  if (!token) return;
+  ForegroundLocation.start({
+    token: token,
+    baseUrl: `https://nurrd-backend.onrender.com/update-location` ,
+
+
+     orderId: "item._id",
+  customerName: "item.customerName",
+  serviceName: "item.serviceName",
+  address: "item.address"
+  });
+
+  console.log("🚀 Tracking Started");
+
+  // openGoogleMapsNavigation(customerLatitude, customerLongitude);
+};
+const { requestTrackingPermission } = useTechnicianTrackingPermission(startTracking);
 
   return (
     <>
@@ -88,20 +107,21 @@ const { requestTrackingPermission } = useTechnicianTrackingPermission();
               if (currentStatus === "approved") {
                 const granted = await requestTrackingPermission();
                 if (!granted) return;
-                const token = await getToken();
+                startTracking()
+                // const token = await getToken();
 
-                if (token) {  
-                  ForegroundLocation.start({
-                    token: token,
-                    // baseUrl: `https://react-native-pz5p.onrender.com/api/work/update-location`,
-                      baseUrl: `https://nurrd-backend.onrender.com/update-location`,
-                  });
+                // if (token) {  
+                //   ForegroundLocation.start({
+                //     token: token,
+                //     // baseUrl: `https://react-native-pz5p.onrender.com/api/work/update-location`,
+                //       baseUrl: `https://nurrd-backend.onrender.com/update-location`,
+                //   });
 
-                  console.log("🚀 Technician Tracking Started");
-                }
+                //   console.log("🚀 Technician Tracking Started");
+                // }
 
 
-                openGoogleMapsNavigation(customerLatitude, customerLongitude);
+                // openGoogleMapsNavigation(customerLatitude, customerLongitude);
 
               } else {
                 // Open photo modal for dispatch / inprogress

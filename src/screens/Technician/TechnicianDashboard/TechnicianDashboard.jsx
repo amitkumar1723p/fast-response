@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -14,9 +14,22 @@ import { removeAuth } from "../../../utils/authStorage";
 import TechnicianSummaryStats from "./components/TechnicianSummaryStats";
 import TechnicianOrdersList from "./components/TechnicianOrdersList";
 import TechnicianProfileCard from './TechnicianProfileCard'
+import { requestNotificationPermission } from "../../../services/notificationPermission";
 export default function TechnicianDashboard() {
 
   const [status, setStatus] = useState("Total");
+
+ ///  open notification permission    -- start
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      requestNotificationPermission().then(res =>
+        console.log('Notification allowed:', res),
+      );
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   /* ---------------- HEADER ---------------- */
   const ListHeader = () => (
