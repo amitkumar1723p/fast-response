@@ -2,6 +2,8 @@ package com.fastresponse.location.technician
 
 import android.app.*
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.*
 import android.support.v4.media.MediaMetadataCompat
@@ -53,7 +55,6 @@ class ForegroundLocationService : Service() {
 
         fusedClient = LocationServices.getFusedLocationProviderClient(this)
 
-        // startForeground(101, createNotification("Tracking Technisan  location...")).  //
         // notification banner  show  that why comment this line
 
         // startLocationUpdates()
@@ -64,19 +65,8 @@ class ForegroundLocationService : Service() {
         mediaSession = MediaSessionCompat(this, "TrackingSession")
         mediaSession.setCallback(object : MediaSessionCompat.Callback() {})
 
-        // mediaSession.isActive = true
-        // mediaSession.setFlags(
-        //         MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or
-        //                 MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
-        // )
-
         val state =
                 PlaybackStateCompat.Builder()
-                        // .setActions(
-                        //         PlaybackStateCompat.ACTION_PLAY_PAUSE or
-                        //                 PlaybackStateCompat.ACTION_PLAY or
-                        //                 PlaybackStateCompat.ACTION_PAUSE
-                        // )
                         .setState(PlaybackStateCompat.STATE_PLAYING, 0, 0f)
                         .build()
 
@@ -120,10 +110,7 @@ class ForegroundLocationService : Service() {
         val title = serviceName ?: "Ongoing Job"
         val sub = address ?: "Tap to Resume"
         println("Notificaiton Cannel Created ......")
-        // val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        // 🔥 UPDATE FOREGROUND NOTIFICATION
-        // startForeground(101, createNotification("🚀 $title - $sub"))
-        // manager.notify(101, createNotification("🚀 $title - $sub"))
+
         startForeground(101, createNotification())
         // 🔥 NOW START LOCATION
         startLocationUpdates()
@@ -154,7 +141,17 @@ class ForegroundLocationService : Service() {
         super.onTaskRemoved(rootIntent)
     }
     private fun startLocationUpdates() {
-        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 8000L).build()
+
+        val request =
+                LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 8000L)
+                        .setMinUpdateIntervalMillis(5000L)
+                        .setMaxUpdateDelayMillis(8000L)
+                        .setWaitForAccurateLocation(false)
+                        .build()
+
+        try {
+            fusedClient.removeLocationUpdates(locationCallback)
+        } catch (e: Exception) {}
 
         locationCallback =
                 object : LocationCallback() {
@@ -238,9 +235,10 @@ class ForegroundLocationService : Service() {
     }
 
     private fun isInternetAvailable(): Boolean {
-        val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
-        val network = cm.activeNetworkInfo
-        return network != null && network.isConnected
+        val cm = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        val network = cm.activeNetwork ?: return false
+        val capabilities = cm.getNetworkCapabilities(network) ?: return false
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     private fun saveOffline(data: String) {
@@ -249,36 +247,7 @@ class ForegroundLocationService : Service() {
         prefs.edit().putString("QUEUE", old + "\n" + data).apply()
         println("💾 Location saved offline")
     }
-    // private fun getMapIntent(): PendingIntent {
 
-    //     val intent =
-    //             Intent(Intent.ACTION_VIEW).apply {
-
-    //                 data = android.net.Uri.parse("google.navigation:q=$address")
-    //                 setPackage("com.google.android.apps.maps")
-    //             }
-
-    //     return PendingIntent.getActivity(
-    //             this,
-    //             0,
-    //             intent,
-    //             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    //     )
-    // }
-    private fun getMapIntent(): PendingIntent {
-
-        val uri = Uri.parse("google.navigation:q=${lat},${lng}&mode=d")
-
-        val intent = Intent(Intent.ACTION_VIEW, uri)
-        intent.setPackage("com.google.android.apps.maps")
-
-        return PendingIntent.getActivity(
-                this,
-                0,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-    }
     private fun createNotification(): Notification {
 
         val channelId = "tracking_channel"
@@ -312,7 +281,9 @@ class ForegroundLocationService : Service() {
                                 setShowBadge(false)
                             }
 
-            manager.createNotificationChannel(channel)
+            if (manager.getNotificationChannel(channelId) == null) {
+                manager.createNotificationChannel(channel)
+            }
         }
 
         val safeLat = lat ?: 0.0
@@ -333,7 +304,7 @@ class ForegroundLocationService : Service() {
                         intent,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                 )
-
+  
         val notification =
                 NotificationCompat.Builder(this, channelId)
                         .setContentTitle("🚗 On the way to ${customerName}")
@@ -362,7 +333,10 @@ class ForegroundLocationService : Service() {
 
     override fun onDestroy() {
         println("💀 Service destroyed")
-        fusedClient.removeLocationUpdates(locationCallback)
+        if (::locationCallback.isInitialized) {
+            fusedClient.removeLocationUpdates(locationCallback)
+        }
+        mediaSession.release()
         super.onDestroy()
     }
 
