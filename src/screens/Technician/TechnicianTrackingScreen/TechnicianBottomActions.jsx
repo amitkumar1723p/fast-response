@@ -11,14 +11,17 @@ import { startTrackingNotification } from "../../../services/trackingNotificatio
 const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
 
   const route = useRoute()
-  const coordinates = route?.params?.coordinates ?? {};
-  const customerLatitude = coordinates?.lat ?? null;
-  const customerLongitude = coordinates?.lng ?? null;
+
+  const Technisan_BookingData = route?.params?.Technisan_BookingData
+    ?? {};
+  console.log(Technisan_BookingData, "route")
+  const customerLatitude = Technisan_BookingData?.coordinates?.lat ?? null;
+  const customerLongitude = Technisan_BookingData?.coordinates?.lng ?? null;
 
   const [issueVisible, setIssueVisible] = useState(false);
   const [photoModalVisible, setPhotoModalVisible] = useState(false);
   const { ForegroundLocation } = NativeModules;
-  console.log(photoModalVisible, "photoModalVisible")
+  console.log(photoModalVisible, "photoModalVisible",)
   /**
    * 🔥 Decide Button Text + Icon Based On Status
    */
@@ -69,29 +72,44 @@ const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
     }
   };
 
-const startTracking = async () => {
-  const token = await getToken();
-  if (!token) return;
-  ForegroundLocation.start({
-    token: token,
-    baseUrl: `https://nurrd-backend.onrender.com/update-location` ,
+  const startTracking = async () => {
+    const token = await getToken();
+    if (!token) return;
+    ForegroundLocation.start({
+      token: token,
+      baseUrl: `https://nurrd-backend.onrender.com/update-location`,
 
 
-     orderId: "item._id",
-  customerName: "item.customerName",
-  serviceName: "item.serviceName",
-  address: "item.address"
-  });
-   
-//   await startTrackingNotification({
-//   serviceName: "item.serviceName",
-//   address: "item.address"
-// });
-  // console.log("🚀 Tracking Started");
+      // orderId: customerLatitude?.token,
+      // customerName: `${customerLatitude?.firstName}-${customerLatitude?.lastName}`,
+      // serviceName: customerLatitude?.serviceType,
+      // address: customerLatitude?.location,
 
-   openGoogleMapsNavigation(customerLatitude, customerLongitude);
-};
-const { requestTrackingPermission } = useTechnicianTrackingPermission(startTracking);
+      // clientLocation: {
+      //   lat: customerLatitude,
+      //   lng: customerLongitude
+      // }
+      jobData: {
+        orderId: Technisan_BookingData?._id,
+        customerName: `${Technisan_BookingData?.firstName}-${Technisan_BookingData?.lastName}`,
+        serviceName: Technisan_BookingData?.serviceType,
+        address: Technisan_BookingData?.location,
+        clientLocation: {
+          lat: customerLatitude,
+          lng: customerLongitude
+        }
+      }
+    });
+
+    //   await startTrackingNotification({
+    //   serviceName: "item.serviceName",
+    //   address: "item.address"
+    // });
+    // console.log("🚀 Tracking Started");
+
+    openGoogleMapsNavigation(customerLatitude, customerLongitude);
+  };
+  const { requestTrackingPermission } = useTechnicianTrackingPermission(startTracking);
 
   return (
     <>

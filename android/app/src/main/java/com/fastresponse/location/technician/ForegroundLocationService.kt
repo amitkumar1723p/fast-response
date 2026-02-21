@@ -2,6 +2,7 @@ package com.fastresponse.location.technician
 
 import android.app.*
 import android.content.Intent
+import android.net.Uri
 import android.os.*
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
@@ -23,6 +24,9 @@ class ForegroundLocationService : Service() {
     private var customerName: String? = null
     private var serviceName: String? = null
     private var address: String? = null
+
+    private var lat: Double? = null
+    private var lng: Double? = null
     private lateinit var mediaSession: MediaSessionCompat
     override fun onCreate() {
         super.onCreate()
@@ -42,12 +46,17 @@ class ForegroundLocationService : Service() {
         mediaSession = MediaSessionCompat(this, "TrackingSession")
         mediaSession.isActive = true
 
+        // val state =
+        //         PlaybackStateCompat.Builder()
+        //                 .setActions(
+        //                         PlaybackStateCompat.ACTION_PLAY or
+        // PlaybackStateCompat.ACTION_PAUSE
+        //                 )
+        //                 .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
+        //                 .build()
         val state =
                 PlaybackStateCompat.Builder()
-                        .setActions(
-                                PlaybackStateCompat.ACTION_PLAY or PlaybackStateCompat.ACTION_PAUSE
-                        )
-                        .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
+                        .setState(PlaybackStateCompat.STATE_PLAYING, 0, 0f)
                         .build()
 
         mediaSession.setPlaybackState(state)
@@ -56,7 +65,8 @@ class ForegroundLocationService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         println("♻️ Service restarted (START_STICKY)")
-
+        lat = intent?.getDoubleExtra("lat", 0.0)
+        lng = intent?.getDoubleExtra("lng", 0.0)
         orderId = intent?.getStringExtra("orderId")
         customerName = intent?.getStringExtra("customerName")
         serviceName = intent?.getStringExtra("serviceName")
@@ -194,7 +204,36 @@ class ForegroundLocationService : Service() {
         prefs.edit().putString("QUEUE", old + "\n" + data).apply()
         println("💾 Location saved offline")
     }
+    // private fun getMapIntent(): PendingIntent {
 
+    //     val intent =
+    //             Intent(Intent.ACTION_VIEW).apply {
+
+    //                 data = android.net.Uri.parse("google.navigation:q=$address")
+    //                 setPackage("com.google.android.apps.maps")
+    //             }
+
+    //     return PendingIntent.getActivity(
+    //             this,
+    //             0,
+    //             intent,
+    //             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    //     )
+    // }
+    private fun getMapIntent(): PendingIntent {
+
+        val uri = Uri.parse("google.navigation:q=${lat},${lng}&mode=d")
+
+        val intent = Intent(Intent.ACTION_VIEW, uri)
+        intent.setPackage("com.google.android.apps.maps")
+
+        return PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
     private fun createNotification(text: String): Notification {
 
         val channelId = "location_channel"
@@ -211,20 +250,24 @@ class ForegroundLocationService : Service() {
 
         val notification =
                 NotificationCompat.Builder(this, channelId)
-                        .setContentTitle("FastResponse")
-                        .setContentText(text)
+                        .setContentTitle(serviceName ?: "FastResponse-Ongoing Job")
+                        .setContentText("Navigating to customer location")
+                        .setSubText(address)
                         .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                         .setOngoing(true)
                         .setAutoCancel(false)
                         .setOnlyAlertOnce(true)
-                        .setPriority(NotificationCompat.PRIORITY_LOW)
+
+                        // .setPriority(NotificationCompat.PRIORITY_LOW)
                         .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
                         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                        .setStyle(
-                                MediaStyle()
-                                        .setMediaSession(mediaSession.sessionToken)
-                                        .setShowActionsInCompactView()
-                        )
+                        .setContentIntent(getMapIntent())
+                        // .setStyle(
+                        //         MediaStyle()
+                        //                 .setMediaSession(mediaSession.sessionToken)
+                        //                 .setShowActionsInCompactView()
+                        // )
+                        .setStyle(MediaStyle().setMediaSession(mediaSession.sessionToken))
                         // .setCategory(NotificationCompat.CATEGORY_SERVICE)
                         // .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                         // .setForegroundServiceBehavior(

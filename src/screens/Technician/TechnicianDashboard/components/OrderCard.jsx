@@ -66,35 +66,32 @@ export default function OrderCard({ item }) {
 
         <TouchableOpacity
           disabled={Loading}
-          className={`px-4 py-2 rounded-lg ${ 
-            item?.status === "open"
-              ? Loading
-                ? "bg-green-300"
-                : "bg-green-600"
-              : "bg-indigo-600"
+          className={`px-4 py-2 rounded-lg ${item?.status === "open"
+            ? Loading
+              ? "bg-green-300"
+              : "bg-green-600"
+            : "bg-indigo-600"
             }`}
           onPress={() => {
 
             if (
-               
+
               item?.status === "open"
 
             ) {
               handleStartWork();
             } else {
-              console.log("orderId" ,item)
- 
-             
-             navigate("technician-tracking", { orderId: item?._id ,  coordinates: item?.coordinates });
+              navigate("technician-tracking", { Technisan_BookingData: item });
+
             }
 
           }}
         >
           <Text className="text-white text-[12px] font-heading">
             {
-               
 
-                  item?.status === "open"
+
+              item?.status === "open"
                 ? Loading
                   ? "Starting..."
                   : "Start Work →"
