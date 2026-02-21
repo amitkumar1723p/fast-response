@@ -4,10 +4,11 @@ import android.app.*
 import android.content.Intent
 import android.net.Uri
 import android.os.*
+import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
-import androidx.media.app.NotificationCompat.MediaStyle
+import com.fastresponse.R
 import com.google.android.gms.location.*
 import java.io.IOException
 import okhttp3.*
@@ -28,6 +29,23 @@ class ForegroundLocationService : Service() {
     private var lat: Double? = null
     private var lng: Double? = null
     private lateinit var mediaSession: MediaSessionCompat
+    private val handler = Handler(Looper.getMainLooper())
+
+    // private val mediaKeepAlive =
+    //         object : Runnable {
+
+    //             override fun run() {
+
+    //                 val state =
+    //                         PlaybackStateCompat.Builder()
+    //                                 .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
+    //                                 .build()
+
+    //                 mediaSession.setPlaybackState(state)
+
+    //                 handler.postDelayed(this, 5000)
+    //             }
+    //         }
     override fun onCreate() {
         super.onCreate()
 
@@ -44,33 +62,60 @@ class ForegroundLocationService : Service() {
 
         // 🔥 MEDIA SESSION (THIS IS THE MAGIC)
         mediaSession = MediaSessionCompat(this, "TrackingSession")
-        mediaSession.isActive = true
+        mediaSession.setCallback(object : MediaSessionCompat.Callback() {})
 
-        // val state =
-        //         PlaybackStateCompat.Builder()
-        //                 .setActions(
-        //                         PlaybackStateCompat.ACTION_PLAY or
-        // PlaybackStateCompat.ACTION_PAUSE
-        //                 )
-        //                 .setState(PlaybackStateCompat.STATE_PLAYING, 0, 1f)
-        //                 .build()
+        // mediaSession.isActive = true
+        // mediaSession.setFlags(
+        //         MediaSessionCompat.FLAG_HANDLES_MEDIA_BUTTONS or
+        //                 MediaSessionCompat.FLAG_HANDLES_TRANSPORT_CONTROLS
+        // )
+
         val state =
                 PlaybackStateCompat.Builder()
+                        // .setActions(
+                        //         PlaybackStateCompat.ACTION_PLAY_PAUSE or
+                        //                 PlaybackStateCompat.ACTION_PLAY or
+                        //                 PlaybackStateCompat.ACTION_PAUSE
+                        // )
                         .setState(PlaybackStateCompat.STATE_PLAYING, 0, 0f)
                         .build()
 
         mediaSession.setPlaybackState(state)
-        startForeground(101, createNotification("Starting Tracking..."))
+        mediaSession.isActive = true
+        val metadata =
+                MediaMetadataCompat.Builder()
+                        .putString(MediaMetadataCompat.METADATA_KEY_TITLE, "Technician Tracking")
+                        .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "FastResponse")
+                        .build()
+        mediaSession.setMetadata(metadata)
+        // handler.post(mediaKeepAlive)
+        startForeground(101, createNotification())
+    }
+
+    private fun loadJobData(): JSONObject? {
+
+        val prefs = getSharedPreferences("TRACKING_SESSION", MODE_PRIVATE)
+        val job = prefs.getString("JOB_DATA", null)
+
+        return if (job != null) JSONObject(job) else null
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         println("♻️ Service restarted (START_STICKY)")
-        lat = intent?.getDoubleExtra("lat", 0.0)
-        lng = intent?.getDoubleExtra("lng", 0.0)
-        orderId = intent?.getStringExtra("orderId")
-        customerName = intent?.getStringExtra("customerName")
-        serviceName = intent?.getStringExtra("serviceName")
-        address = intent?.getStringExtra("address")
+
+        val job = loadJobData()
+        if (job != null) {
+
+            orderId = job.optString("orderId")
+            customerName = job.optString("customerName")
+            serviceName = job.optString("serviceName")
+            address = job.optString("address")
+
+            val location = job.optJSONObject("clientLocation")
+
+            lat = location?.optDouble("lat")
+            lng = location?.optDouble("lng")
+        }
 
         val title = serviceName ?: "Ongoing Job"
         val sub = address ?: "Tap to Resume"
@@ -79,7 +124,7 @@ class ForegroundLocationService : Service() {
         // 🔥 UPDATE FOREGROUND NOTIFICATION
         // startForeground(101, createNotification("🚀 $title - $sub"))
         // manager.notify(101, createNotification("🚀 $title - $sub"))
-        startForeground(101, createNotification("🚀 $title - $sub"))
+        startForeground(101, createNotification())
         // 🔥 NOW START LOCATION
         startLocationUpdates()
         // startForeground(101, createNotification("🚀 $title - $sub"))
@@ -234,49 +279,83 @@ class ForegroundLocationService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
-    private fun createNotification(text: String): Notification {
+    private fun createNotification(): Notification {
 
-        val channelId = "location_channel"
+        val channelId = "tracking_channel"
+        val manager = getSystemService(NotificationManager::class.java)
+        val dummyIntent =
+                PendingIntent.getBroadcast(
+                        this,
+                        0,
+                        Intent("TRACKING_MEDIA"),
+                        PendingIntent.FLAG_IMMUTABLE
+                )
 
+        val action =
+                NotificationCompat.Action(
+                        android.R.drawable.ic_menu_mylocation,
+                        "Tracking",
+                        dummyIntent
+                )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
             val channel =
                     NotificationChannel(
-                            channelId,
-                            "Location Tracking",
-                            NotificationManager.IMPORTANCE_LOW
-                    )
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+                                    channelId,
+                                    "Live Technician Tracking",
+                                    NotificationManager.IMPORTANCE_LOW
+                            )
+                            .apply {
+                                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                                setSound(null, null)
+                                enableVibration(false)
+                                setShowBadge(false)
+                            }
+
+            manager.createNotificationChannel(channel)
         }
+
+        val safeLat = lat ?: 0.0
+        val safeLng = lng ?: 0.0
+
+        val intent =
+                Intent(
+                        Intent.ACTION_VIEW,
+                        Uri.parse("google.navigation:q=$safeLat,$safeLng&mode=d")
+                )
+        intent.setPackage("com.google.android.apps.maps")
+        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+
+        val pendingIntent =
+                PendingIntent.getActivity(
+                        this,
+                        100,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
 
         val notification =
                 NotificationCompat.Builder(this, channelId)
-                        .setContentTitle(serviceName ?: "FastResponse-Ongoing Job")
-                        .setContentText("Navigating to customer location")
+                        .setContentTitle("🚗 On the way to ${customerName}")
+                        .setContentText("$serviceName • Live Tracking Active")
                         .setSubText(address)
                         .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                         .setOngoing(true)
                         .setAutoCancel(false)
                         .setOnlyAlertOnce(true)
-
-                        // .setPriority(NotificationCompat.PRIORITY_LOW)
-                        .setCategory(NotificationCompat.CATEGORY_TRANSPORT)
+                        .setCategory(NotificationCompat.CATEGORY_NAVIGATION)
                         .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                        .setContentIntent(getMapIntent())
-                        // .setStyle(
-                        //         MediaStyle()
-                        //                 .setMediaSession(mediaSession.sessionToken)
-                        //                 .setShowActionsInCompactView()
-                        // )
-                        .setStyle(MediaStyle().setMediaSession(mediaSession.sessionToken))
-                        // .setCategory(NotificationCompat.CATEGORY_SERVICE)
-                        // .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                        // .setForegroundServiceBehavior(
-                        //         NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
-                        // )
+                        .setContentIntent(pendingIntent)
+                        .setStyle(
+                                androidx.media.app.NotificationCompat.MediaStyle()
+                                        .setMediaSession(mediaSession.sessionToken)
+                        )
+                        .setForegroundServiceBehavior(
+                                NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE
+                        )
                         .build()
 
-        // 🔥 THIS IS THE CORRECT WAY
-        //   notification.flags = notification.flags or Notification.FLAG_NO_CLEAR
+        notification.flags = notification.flags or Notification.FLAG_NO_CLEAR
 
         return notification
     }
