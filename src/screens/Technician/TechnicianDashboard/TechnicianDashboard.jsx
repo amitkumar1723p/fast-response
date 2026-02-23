@@ -4,7 +4,7 @@ import {
   Text,
   FlatList,
   TouchableOpacity,
-} from "react-native";  
+} from "react-native";
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import ProgressCard from "./components/ProgressCard";
 import OrderStatusStepper from "./components/OrderStatusStepper";
@@ -15,11 +15,12 @@ import TechnicianSummaryStats from "./components/TechnicianSummaryStats";
 import TechnicianOrdersList from "./components/TechnicianOrdersList";
 import TechnicianProfileCard from './TechnicianProfileCard'
 import { requestNotificationPermission } from "../../../services/notificationPermission";
+import RunningJobCard from './components/RunningJobCard'
 export default function TechnicianDashboard() {
 
   const [status, setStatus] = useState("Total");
 
- ///  open notification permission    -- start
+  ///  open notification permission    -- start
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -37,11 +38,11 @@ export default function TechnicianDashboard() {
       <Text className="text-[18px] font-heading mx-4 mt-4">
         Today's Jobs
       </Text>
-   {/* 🔥 TECHNICIAN PROFILE */}
-    <TechnicianProfileCard />
+      {/* 🔥 TECHNICIAN PROFILE */}
+      <TechnicianProfileCard />
       {/* 🔥 LIVE COUNT */}
       <TechnicianSummaryStats />
-
+      <RunningJobCard />
       {/* 🔥 DAILY PROGRESS (STATIC FOR NOW) */}
       <ProgressCard
         completed={2}
@@ -73,7 +74,7 @@ export default function TechnicianDashboard() {
   return (
     <SafeAreaView className="flex-1 bg-[#EEF2FF]">
 
-      
+
 
       {/* 🔥 MAIN LIST */}
       <FlatList

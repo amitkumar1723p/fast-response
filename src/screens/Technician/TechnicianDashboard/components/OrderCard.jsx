@@ -20,7 +20,7 @@ export default function OrderCard({ item }) {
       params: { workId: item?._id },
 
 
-    });
+    });b
 
     if (!res) return;
 
@@ -66,17 +66,19 @@ export default function OrderCard({ item }) {
 
         <TouchableOpacity
           disabled={Loading}
-          className={`px-4 py-2 rounded-lg ${item?.status === "open"
-            ? Loading
-              ? "bg-green-300"
-              : "bg-green-600"
-            : "bg-indigo-600"
+          className={`px-4 py-2 rounded-lg ${
+            // true
+               item?.status === "open"  
+              ? Loading
+                ? "bg-green-300"
+                : "bg-green-600"
+              : "bg-indigo-600"
             }`}
           onPress={() => {
 
             if (
-
-              item?.status === "open"
+              // true
+               item?.status === "open"
 
             ) {
               handleStartWork();
@@ -90,8 +92,8 @@ export default function OrderCard({ item }) {
           <Text className="text-white text-[12px] font-heading">
             {
 
-
-              item?.status === "open"
+              // true
+                  item?.status === "open"
                 ? Loading
                   ? "Starting..."
                   : "Start Work →"

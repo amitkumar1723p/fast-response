@@ -1,6 +1,6 @@
 import { createMMKV } from "react-native-mmkv";
 
-// MMKV V4 instance
+// MMKV V4 instances
 export const storage = createMMKV();
 
 const mmkvStorage = {

@@ -8,10 +8,12 @@ import { useRoute } from "@react-navigation/native";
 import { getToken } from "../../../utils/keychainStorage";
 import useTechnicianTrackingPermission from "../../../hooks/technician/useTechnicianTrackingPermission";
 import { startTrackingNotification } from "../../../services/trackingNotification";
+import { setRunningJob } from "../../../redux/slices/runningJobSlice";
+import { useDispatch } from "react-redux";
 const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
 
   const route = useRoute()
-
+ const  dispatch =useDispatch()
   const Technisan_BookingData = route?.params?.Technisan_BookingData
     ?? {};
   console.log(Technisan_BookingData, "route")
@@ -75,6 +77,16 @@ const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
   const startTracking = async () => {
     const token = await getToken();
     if (!token) return;
+     const JobData = {
+        orderId: Technisan_BookingData?._id,
+        customerName: `${Technisan_BookingData?.client?.firstName}-${Technisan_BookingData?.client?.lastName}`,
+        serviceName: Technisan_BookingData?.serviceType,
+        address: Technisan_BookingData?.location,
+        clientLocation: {
+          lat: customerLatitude,
+          lng: customerLongitude
+        }
+      }
     ForegroundLocation.start({
       token: token,
       baseUrl: `https://nurrd-backend.onrender.com/update-location`,
@@ -89,23 +101,22 @@ const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
       //   lat: customerLatitude,
       //   lng: customerLongitude
       // }
-      jobData: {
-        orderId: Technisan_BookingData?._id,
-        customerName: `${Technisan_BookingData?.firstName}-${Technisan_BookingData?.lastName}`,
-        serviceName: Technisan_BookingData?.serviceType,
-        address: Technisan_BookingData?.location,
-        clientLocation: {
-          lat: customerLatitude,
-          lng: customerLongitude
-        }
-      }
+
+   
+      jobData: JobData
     });
 
-    //   await startTrackingNotification({
-    //   serviceName: "item.serviceName",
-    //   address: "item.address"
-    // });
-    // console.log("🚀 Tracking Started");
+
+  console.log(Technisan_BookingData ,"Technisan_BookingDatab")
+    
+
+ dispatch(
+  setRunningJob({
+   ...JobData ,
+    status: "inprogress",
+ 
+  })
+);
 
     openGoogleMapsNavigation(customerLatitude, customerLongitude);
   };

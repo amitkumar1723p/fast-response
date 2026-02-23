@@ -1,6 +1,7 @@
 import { io } from "socket.io-client";
 
-const BASE_URL = "https://react-native-pz5p.onrender.com/";
+// const BASE_URL = "https://react-native-pz5p.onrender.com/";
+const BASE_URL = "https://19dc-2401-4900-8842-575f-fcaf-9cdd-7733-b03e.ngrok-free.app";
 
 let socket = null;
 
