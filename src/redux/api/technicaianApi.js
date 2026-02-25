@@ -8,7 +8,7 @@ export const serviceApi = baseApi.injectEndpoints({
                 url: 'technicaian/summary-count-1',
                 params,
             }),
-providesTags: [{ type: "OrderSummaryCard", id: "Technicaian-List" }] ,
+            providesTags: [{ type: "OrderSummaryCard", id: "Technicaian-List" }],
             keepUnusedDataFor: 30,
             refetchOnFocus: false,
         }),
@@ -17,34 +17,46 @@ providesTags: [{ type: "OrderSummaryCard", id: "Technicaian-List" }] ,
             query: () => ({
                 url: 'technicaian/summary',
             }),
-            providesTags: [{ type: "OrderSummaryCount", id: "Technicaian-List" }] ,
+            providesTags: [{ type: "OrderSummaryCount", id: "Technicaian-List" }],
             keepUnusedDataFor: 30,
             refetchOnFocus: false,
         }),
 
-        // ApproveJob: builder.mutation({
-        //     query: body => ({
-        //         url: '/technicaian/approve-job',
-        //         method: 'POST',
-        //         body,
-        //     }),
 
+        ApproveJob: builder.mutation({
+            query: ({ workId }) => ({
+                url: '/technicaian/approve-job',
+                method: 'POST',
 
-        // }),
-ApproveJob: builder.mutation({
-  query: ({ workId }) => ({
-    url: '/technicaian/approve-job',
-    method: 'POST',
-    
-    body: { workId },
-    
-  }),
-  invalidatesTags: [
-    { type: "OrderSummaryCard", id: "Technicaian-List" },
-    { type: "OrderSummaryCount", id: "Technicaian-List" }
-  ],
-}), 
+                body: { workId },
 
+            }),
+            invalidatesTags: [
+                { type: "OrderSummaryCard", id: "Technicaian-List" },
+                { type: "OrderSummaryCount", id: "Technicaian-List" }
+            ],
+        }),
+
+        gotIssue: builder.mutation({
+            query: (body) => ({
+                url: '/technicaian/issueraise',
+                method: 'POST',
+
+                body: body,
+
+            }),
+
+        }),
+
+        workStartUploadPhoto: builder.mutation({
+            query: (formData) => ({
+                // url: 'api/work/start',
+                url:'/api/auth/v1/complete-profile',
+                method: 'POST',
+                body: formData,
+                formData: true,
+            }),
+        }),
     }),
 
 });
@@ -52,8 +64,9 @@ ApproveJob: builder.mutation({
 export const {
     useTechnicianDataCountQuery,
     useTechnicianAllOrderQuery,
-    useApproveJobMutation
-
+    useApproveJobMutation,
+    useGotIssueMutation,
+    useWorkStartUploadPhotoMutation
 } = serviceApi;
 
 

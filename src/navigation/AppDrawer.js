@@ -21,7 +21,7 @@ export default function DrawerNavigator({role}) {
             }}
         >
             {
-            role === "technician" ? <Drawer.Screen name="TechAuthStack" component={TechnicianLogin} /> : <Drawer.Screen name="AppStack" component={AppStack} />
+            role === "technician"  ? <Drawer.Screen name="TechAuthStack" component={TechnicianLogin} /> : <Drawer.Screen name="AppStack" component={AppStack} />
             }
 
 

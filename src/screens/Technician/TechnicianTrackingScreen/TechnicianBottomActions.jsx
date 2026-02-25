@@ -1,55 +1,68 @@
 import React, { useState } from "react";
-import { View, Text, TouchableOpacity, NativeModules } from "react-native";
+import { View, Text, TouchableOpacity, NativeModules, Linking, Alert } from "react-native";
 import Ionicons from "react-native-vector-icons/Ionicons";
 import TechnicianIssueModal from "./TechnicianIssueModal";
-import TechnicianWorkPhotoModal from './TechnicianWorkPhotoModal'
-import { Linking, Alert } from "react-native";
+import TechnicianWorkPhotoModal from './TechnicianWorkPhotoModal';
 import { useRoute } from "@react-navigation/native";
 import { getToken } from "../../../utils/keychainStorage";
 import useTechnicianTrackingPermission from "../../../hooks/technician/useTechnicianTrackingPermission";
-import { startTrackingNotification } from "../../../services/trackingNotification";
-import { setRunningJob } from "../../../redux/slices/runningJobSlice";
-import { useDispatch } from "react-redux";
-const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
+import { clearRunningJob, setRunningJob } from "../../../redux/slices/runningJobSlice";
+import { useDispatch, useSelector } from "react-redux";
+import { safeReset } from "../../../navigation/navigationService";
 
-  const route = useRoute()
- const  dispatch =useDispatch()
-  const Technisan_BookingData = route?.params?.Technisan_BookingData
-    ?? {};
-  console.log(Technisan_BookingData, "route")
+const TechnicianBottomActions = ({ currentStatus, setCurrentStatus, setIssueVisible, issueVisible }) => {
+
+  const route = useRoute();
+  const dispatch = useDispatch();
+
+  // 📦 Booking Data from route
+  const Technisan_BookingData = route?.params?.Technisan_BookingData ?? {};
+  console.log(route)
+
   const customerLatitude = Technisan_BookingData?.coordinates?.lat ?? null;
   const customerLongitude = Technisan_BookingData?.coordinates?.lng ?? null;
 
-  const [issueVisible, setIssueVisible] = useState(false);
+
   const [photoModalVisible, setPhotoModalVisible] = useState(false);
+
+  // 📡 Foreground Native Module
   const { ForegroundLocation } = NativeModules;
-  console.log(photoModalVisible, "photoModalVisible",)
+
+  // 📦 Running Job from Redux
+  const runningJob = useSelector(state => state?.runningJob?.runningJob);
+  console.log(runningJob, "runningJob")
   /**
-   * 🔥 Decide Button Text + Icon Based On Status
+   * 🔥 Decide Primary Button based on status
    */
   const getPrimaryButtonConfig = () => {
 
+    // 🟡 First Time Tracking
     if (currentStatus === "approved") {
       return {
         text: "Start Tracking",
         icon: "navigate",
         bgColor: "bg-indigo-600",
+        action: "startTracking"
       };
     }
 
+    // 🟢 Technician travelling
     if (currentStatus === "dispatch") {
       return {
         text: "Upload Work Start Photo",
         icon: "camera",
         bgColor: "bg-blue-600",
+        action: "StartingUploadPhoto"
       };
     }
 
+    // 🔵 Work Started
     if (currentStatus === "inprogress") {
       return {
-        text: "Upload Work Completion Photo",
+        text: "Upload Completion Photo",
         icon: "checkmark-circle",
         bgColor: "bg-green-600",
+        action: "completeWork"
       };
     }
 
@@ -59,7 +72,9 @@ const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
   const primaryButton = getPrimaryButtonConfig();
 
 
-  //  Open Goole map seciton 
+  /**
+   * 📍 Open Google Maps Navigation
+   */
   const openGoogleMapsNavigation = async (lat, lng) => {
 
     const googleUrl = `google.navigation:q=${lat},${lng}&mode=d`;
@@ -74,145 +89,165 @@ const TechnicianBottomActions = ({ currentStatus, setCurrentStatus }) => {
     }
   };
 
+
+  /**
+   * 🚀 Start Tracking
+   */
   const startTracking = async () => {
+
     const token = await getToken();
     if (!token) return;
-     const JobData = {
-        orderId: Technisan_BookingData?._id,
-        customerName: `${Technisan_BookingData?.client?.firstName}-${Technisan_BookingData?.client?.lastName}`,
-        serviceName: Technisan_BookingData?.serviceType,
-        address: Technisan_BookingData?.location,
-        clientLocation: {
-          lat: customerLatitude,
-          lng: customerLongitude
-        }
+
+    const JobData = {
+      orderId: Technisan_BookingData?._id,
+      customerName: `${Technisan_BookingData?.client?.firstName}-${Technisan_BookingData?.client?.lastName}`,
+      serviceName: Technisan_BookingData?.serviceType,
+      address: Technisan_BookingData?.location,
+      clientLocation: {
+        lat: customerLatitude,
+        lng: customerLongitude
       }
+    };
+
+    // 📡 Start Native Foreground Tracking
     ForegroundLocation.start({
       token: token,
       baseUrl: `https://nurrd-backend.onrender.com/update-location`,
-
-
-      // orderId: customerLatitude?.token,
-      // customerName: `${customerLatitude?.firstName}-${customerLatitude?.lastName}`,
-      // serviceName: customerLatitude?.serviceType,
-      // address: customerLatitude?.location,
-
-      // clientLocation: {
-      //   lat: customerLatitude,
-      //   lng: customerLongitude
-      // }
-
-   
       jobData: JobData
     });
 
+    // 🧠 Save Job in Redux
+    dispatch(setRunningJob({
+      ...JobData,
+      status: "dispatch",
+    }));
 
-  console.log(Technisan_BookingData ,"Technisan_BookingDatab")
-    
+    // 🔁 Navigate again to refresh tracking screen
+    safeReset("technician-tracking", {
+      Technisan_BookingData
+    });
 
- dispatch(
-  setRunningJob({
-   ...JobData ,
-    status: "inprogress",
- 
-  })
-);
 
+    // 📍 Open Navigation
     openGoogleMapsNavigation(customerLatitude, customerLongitude);
   };
+
+
+  /**
+   * ⛔ STOP TRACKING FUNCTION
+   */
+  const stopTracking = () => {
+    Alert.alert(
+      "Stop Tracking?",
+      "Are you sure you want to stop this job tracking?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Stop",
+          style: "destructive",
+          onPress: () => {
+            // 🧹 Clear Redux Running Job
+            dispatch(clearRunningJob());
+            // ❌ Stop Foreground Service
+            // ForegroundLocation.stop();
+
+
+
+            // 🔁 Reset UI Status
+            // setCurrentStatus("approved");
+
+            // 🏠 Navigate back to home (change if needed)
+            // safeReset("home");
+          }
+        }
+      ]
+    );
+  };
+
+
+  // 🔐 Ask permission before starting tracking
   const { requestTrackingPermission } = useTechnicianTrackingPermission(startTracking);
+
 
   return (
     <>
       <View className="bg-white rounded-t-[30px] px-5 pt-4 pb-8 shadow-xl">
 
-        {/* Handle Bar */}
+        {/* HANDLE BAR */}
         <View className="items-center mb-4">
           <View className="w-14 h-[5px] bg-gray-200 rounded-full" />
         </View>
 
-        {/* 🔥 PRIMARY STATUS BUTTON (Dynamic) */}
+        {/* 🔥 PRIMARY BUTTON */}
         {primaryButton && (
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={async () => {
 
-              if (currentStatus === "approved") {
+              const config = primaryButton;
+
+              // 🚀 Start Tracking
+              if (config.action === "startTracking") {
                 const granted = await requestTrackingPermission();
                 if (!granted) return;
-                startTracking()
-                // const token = await getToken();
+                startTracking();
+              }
 
-                // if (token) {  
-                //   ForegroundLocation.start({
-                //     token: token,
-                //     // baseUrl: `https://react-native-pz5p.onrender.com/api/work/update-location`,
-                //       baseUrl: `https://nurrd-backend.onrender.com/update-location`,
-                //   });
-
-                //   console.log("🚀 Technician Tracking Started");
-                // }
-
-
-                // openGoogleMapsNavigation(customerLatitude, customerLongitude);
-
-              } else {
-                // Open photo modal for dispatch / inprogress
+              // 📷 Upload Work Start OR Completion Photo
+              if (config.action === "completeWork" || config.action === "StartingUploadPhoto") {
                 setPhotoModalVisible(true);
               }
 
             }}
             className={`${primaryButton.bgColor} py-4 rounded-2xl flex-row justify-center items-center mb-3 shadow-lg`}
           >
-            <Ionicons
-              name={primaryButton.icon}
-              size={20}
-              color="#fff"
-            />
+            <Ionicons name={primaryButton.icon} size={20} color="#fff" />
             <Text className="text-white ml-2 text-base font-semibold">
               {primaryButton.text}
             </Text>
           </TouchableOpacity>
         )}
 
+        {/* ⛔ STOP TRACKING (ONLY WHEN ACTIVE) */}
+        {/* ⚠️ GOT ISSUE BUTTON */}
+        { 
+          currentStatus == "inprogress" && <TouchableOpacity
+            onPress={() => setIssueVisible(true)}
+            activeOpacity={0.8}
+            className="bg-orange-500 py-4 rounded-2xl flex-row justify-center items-center"
+          >
+            <Ionicons
+              name="alert-circle-outline"
+              size={20}
+              color="#fff"
+            />
+            <Text className="text-white ml-2 text-base font-semibold">
+              Got Issue?
+            </Text>
+          </TouchableOpacity>
+        }
 
-        {/* 🔥 GOT ISSUE BUTTON (Always Visible) */}
-        <TouchableOpacity
-          onPress={() => setIssueVisible(true)}
-          activeOpacity={0.8}
-          className="bg-orange-500 py-4 rounded-2xl flex-row justify-center items-center"
-        >
-          <Ionicons
-            name="alert-circle-outline"
-            size={20}
-            color="#fff"
-          />
-          <Text className="text-white ml-2 text-base font-semibold">
-            Got Issue?
-          </Text>
-        </TouchableOpacity>
 
       </View>
-
+      {console.log(Technisan_BookingData, "Technisan_BookingData?._id")}
       {/* 🔥 ISSUE MODAL */}
-      <TechnicianIssueModal
-        visible={issueVisible}
-        onClose={() => setIssueVisible(false)}
-      />
 
-      {/* 🔥 PHOTO MODAL UI */}
+
+      {/* 🔥 PHOTO MODAL */}
       <TechnicianWorkPhotoModal
         visible={photoModalVisible}
         onClose={() => setPhotoModalVisible(false)}
         type={currentStatus}
-        // testing purpose:
-        onFakeStatusChange={() => {
-          if (currentStatus === "dispatch") {
-            setCurrentStatus("inprogress");
-          } else if (currentStatus === "inprogress") {
-            setCurrentStatus("complete");
-          }
-        }}
+        workId={runningJob?.workId}
+        setCurrentStatus={setCurrentStatus}
+      //  setCurrentStatus("inprogress") 
+      // onFakeStatusChange={() => {
+      //   if (currentStatus === "dispatch") {
+
+      //   } else if (currentStatus === "inprogress") {
+      //     setCurrentStatus("complete");
+      //   }
+      // }}
       />
     </>
   );

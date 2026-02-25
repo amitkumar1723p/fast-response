@@ -9,7 +9,7 @@ export default function OrderCard({ item }) {
   const [approveJob] = useApproveJobMutation();
   const { handleMutation, Loading } = useHandleMutation();
 
-
+   
 
   const handleStartWork = async () => {
 
@@ -20,11 +20,12 @@ export default function OrderCard({ item }) {
       params: { workId: item?._id },
 
 
-    });b
+    });
 
-    if (!res) return;
-
-    navigate("technician-tracking", { orderId: item?._id });
+   
+    if (!res || !res?.success) return;
+ /// navigate("technician-tracking", { Technisan_BookingData: 'work' });
+        
 
   };
 
@@ -66,9 +67,8 @@ export default function OrderCard({ item }) {
 
         <TouchableOpacity
           disabled={Loading}
-          className={`px-4 py-2 rounded-lg ${
-            // true
-               item?.status === "open"  
+
+          className={`px-4 py-2 rounded-lg ${item?.status === "open"
               ? Loading
                 ? "bg-green-300"
                 : "bg-green-600"
@@ -77,12 +77,13 @@ export default function OrderCard({ item }) {
           onPress={() => {
 
             if (
-              // true
-               item?.status === "open"
+
+              item?.status === "open"
 
             ) {
               handleStartWork();
             } else {
+         
               navigate("technician-tracking", { Technisan_BookingData: item });
 
             }
@@ -93,7 +94,7 @@ export default function OrderCard({ item }) {
             {
 
               // true
-                  item?.status === "open"
+              item?.status === "open"
                 ? Loading
                   ? "Starting..."
                   : "Start Work →"

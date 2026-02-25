@@ -37,6 +37,7 @@ export async function createNotificationChannels() {
         name: "Technician Notifications",
         importance: AndroidImportance.HIGH,
     });
+    
     await notifee.createChannel({
         id: "tracking",
         name: "Tracking",

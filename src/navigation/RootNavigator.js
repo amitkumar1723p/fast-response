@@ -93,7 +93,8 @@ export default function RootNavigator() {
 
           <RootStack.Screen name="Main">
             {() =>
-              loggedIn ? (
+              loggedIn
+               ? (
                 <DrawerNavigator
                   role={userRole}
                 />
