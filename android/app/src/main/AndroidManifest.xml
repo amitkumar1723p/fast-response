@@ -84,10 +84,12 @@
         android:allowBackup="false"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
-
+  android:networkSecurityConfig="@xml/network_security_config"
+        
         android:supportsRtl="true">
 
             <!--
+            android:usesCleartextTraffic="${usesCleartextTraffic}"
       Required for background live technician tracking.
       Keeps GPS + server sync running even when app is
       minimized, screen locked, or killed.

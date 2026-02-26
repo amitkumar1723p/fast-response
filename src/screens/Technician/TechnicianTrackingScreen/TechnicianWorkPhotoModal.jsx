@@ -35,7 +35,7 @@ const TechnicianWorkPhotoModal = ({
 }) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [images, setImages] = useState([]);
-    console.log(images, "images")
+  
     const translateY = useRef(new Animated.Value(400)).current;
     const [workStartUploadPhoto] = useWorkStartUploadPhotoMutation();
     const { handleMutation, Loading } = useHandleMutation();
@@ -97,8 +97,11 @@ const TechnicianWorkPhotoModal = ({
         launchCamera(
             {
                 mediaType: "photo",
-                quality: 0.8,
+                quality: 0.5,
                 cameraType: "back",
+                saveToPhotos:false,
+                 includeBase64: false,
+                
             },
             (response) => {
                 if (response.assets?.length > 0) {
@@ -318,46 +321,49 @@ const TechnicianWorkPhotoModal = ({
 
 
 
- const uploadWorkStartMedia = async () => {
-    const formData = new FormData();
-    formData.append("name", "amit");
-    formData.append("phone", "amit");
-    formData.append("role", "child");
-    formData.append("gender", "male" || "");
-    formData.append("email", "amitkumar123@gmail.com");
+const uploadWorkStartMedia = async () => {
+
+  if (images.length === 0) return;
+
+  const formData = new FormData();
+
  
-  let userProfilePhoto = images[0]?.uri
-    // only if user selected image
-    if (userProfilePhoto) {
-      formData.append("profilePhoto", {
-        uri: userProfilePhoto,
-        type: "image/jpeg",
-        name: "profile.jpg"
-      });
-    }
+  console.log(images[0] ,"images[]0")
+  formData.append("beforephoto", {
+      uri: images[0].uri,
+      type: images[0].type || "image/jpeg",
+      name: images[0].fileName || `photo_${Date.now()}.jpg`,
+    });
 
- let res = await handleMutation({
-                 apiFunc: workStartUploadPhoto,
-                 params: formData
-              });
-               console.log(res ,"res")
+  console.log("📤 Sending FormData:", formData);
 
-    // let res = await handleMutation({
-    //   apiFunc: completeProfile,
-    //   params: formData,
-    // });
+  try {
 
+    const res = await fetch(
+        
+         "https://react-native-pz5p.onrender.com/api/work/start" ,
+     
+      {
+        method: "POST",
+        // headers: {
+        //   Accept: "application/json",
+        // //  "Content-Type": "multipart/form-data",
+        // },
+        body: formData,
+      }
+    );
 
+    const data = await res.text();
+    Alert.alert("data" ,data)
 
-    // if (res.status) {
-    //   if (res.AuthenticationToken) {
-    //     await saveAuth({ accessToken: res.AuthenticationToken, refreshToken: res.refreshToken, user: res.user });
-    //   }
-    // }
+    console.log("✅ Upload Response:", data);
 
+  } catch (err) {
+    Alert.alert(err?.message ,"Error")
+    console.log("❌ Upload Error:", err);
+  }
 
-
-  };
+};
 
 
 
