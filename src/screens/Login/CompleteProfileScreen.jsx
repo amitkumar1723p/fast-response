@@ -33,7 +33,7 @@ const CompleteProfileScreen = () => {
   const isKeyboardVisible = useKeyboardVisible()
   const insets = useSafeAreaInsets();
 
-  { console.log(emailError, 'emailError') }
+
   const handleEmailChange = (text) => {
     const email = text.trim().toLowerCase();
 
@@ -149,30 +149,29 @@ const CompleteProfileScreen = () => {
           <View className="pb-4">
 
             {/* SKIP */}
-        
-<Pressable
-  onPress={() => {
-    console.log("SKIP CLICKED 🔥");
-    saveAuth({ user: { isProfileCompleted: false } })
-  }}
-  className="items-center mb-3 py-2"
->
-  {({ pressed }) => (
-    <>
-      <Text
-        className={`text-[15px] font-medium ${
-          pressed ? "text-blue-700" : "text-blue-500"
-        }`}
-      >
-        Skip for now
-      </Text>
 
-      <Text className="text-[11px] text-gray-400 mt-0.5">
-        You can complete this later
-      </Text>
-    </>
-  )}
-</Pressable>
+            <Pressable
+              onPress={() => {
+                console.log("SKIP CLICKED 🔥");
+                saveAuth({ user: { isProfileCompleted: false } })
+              }}
+              className="items-center mb-3 py-2"
+            >
+              {({ pressed }) => (
+                <>
+                  <Text
+                    className={`text-[15px] font-medium ${pressed ? "text-blue-700" : "text-blue-500"
+                      }`}
+                  >
+                    Skip for now
+                  </Text>
+
+                  <Text className="text-[11px] text-gray-400 mt-0.5">
+                    You can complete this later
+                  </Text>
+                </>
+              )}
+            </Pressable>
 
 
 

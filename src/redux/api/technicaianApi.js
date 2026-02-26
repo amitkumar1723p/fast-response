@@ -51,10 +51,10 @@ export const serviceApi = baseApi.injectEndpoints({
         workStartUploadPhoto: builder.mutation({
             query: (formData) => ({
                 // url: 'api/work/start',
-                url:'/api/auth/v1/complete-profile',
+                url: '/api/auth/v1/complete-profile',
                 method: 'POST',
                 body: formData,
-                formData: true,
+                extraOptions: { isFormData: true }  // 👈 ADD THIS
             }),
         }),
     }),

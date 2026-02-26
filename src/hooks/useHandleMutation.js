@@ -47,8 +47,7 @@ const useHandleMutation = () => {
 
       return res;
     } catch (err) {
-    
-      console.log(err, "error")
+      console.log(err, "error=================================================")
       let message = 'Something went wrong';
 
       if (err?.name === 'AbortError') {

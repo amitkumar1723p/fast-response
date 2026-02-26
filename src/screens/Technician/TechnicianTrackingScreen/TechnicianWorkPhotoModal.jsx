@@ -25,6 +25,7 @@ import Video from "react-native-video";
 import { ScrollView } from "react-native";
 import { useWorkStartUploadPhotoMutation } from "../../../redux/api/technicaianApi";
 import useHandleMutation from "../../../hooks/useHandleMutation";
+import { createThumbnail } from "react-native-create-thumbnail";
 const TechnicianWorkPhotoModal = ({
     visible,
     onClose,
@@ -35,7 +36,7 @@ const TechnicianWorkPhotoModal = ({
 }) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [images, setImages] = useState([]);
-    console.log(images, "images")
+
     const translateY = useRef(new Animated.Value(400)).current;
     const [workStartUploadPhoto] = useWorkStartUploadPhotoMutation();
     const { handleMutation, Loading } = useHandleMutation();
@@ -221,7 +222,7 @@ const TechnicianWorkPhotoModal = ({
      */
 
 
-    //  Video Section  ============= end 
+    //  Video Section  ============= end
 
     /**
      * 🔥 Add Media With Thumbnail (Max 5 items total)
@@ -269,95 +270,100 @@ const TechnicianWorkPhotoModal = ({
     };
 
 
-//     const uploadWorkStartMedia = async () => {
+    //     const uploadWorkStartMedia = async () => {
 
-//         if (images.length === 0) return;
+    //         if (images.length === 0) return;
 
-//         const formData = new FormData();
+    //         const formData = new FormData();
 
-//         formData.append("workId", workId);
+    //         formData.append("workId", workId);
 
-//         // 🔥 Loop all media (future ready)
-//         images.forEach((file, index) => {
+    //         // 🔥 Loop all media (future ready)
+    //         images.forEach((file, index) => {
 
-//             // 📦 SIZE SHOW
-//             const sizeMB = file.fileSize / (1024 * 1024);
-//             console.log(`📦 File ${index + 1}`);
-//             console.log("Type:", file.type);
+    //             // 📦 SIZE SHOW
+    //             const sizeMB = file.fileSize / (1024 * 1024);
+    //             console.log(`📦 File ${index + 1}`);
+    //             console.log("Type:", file.type);
 
-//               console.log("Size MB:", sizeMB.toFixed(2));
-//    console.log(file ,"file")
-//             formData.append("beforephoto", {
-//                 uri: file.uri,
-//                 type: file.type,
-//                 name: file.fileName || `upload_${index}.${file.type.split("/")[1]}`
-//             });
+    //               console.log("Size MB:", sizeMB.toFixed(2));
+    //    console.log(file ,"file")
+    //             formData.append("beforephoto", {
+    //                 uri: file.uri,
+    //                 type: file.type,
+    //                 name: file.fileName || `upload_${index}.${file.type.split("/")[1]}`
+    //             });
 
-//         });
+    //         });
 
-//         try {
+    //         try {
 
-//             await handleMutation({
-//                 apiFunc: workStartUploadPhoto,
-//                 params: formData
-//             });
+    //             await handleMutation({
+    //                 apiFunc: workStartUploadPhoto,
+    //                 params: formData
+    //             });
 
-//             console.log("✅ All Media Uploaded");
+    //             console.log("✅ All Media Uploaded");
 
-//             setCurrentStatus('inprogress')
-
-
-//         } catch (e) {
-//             console.log("❌ Upload Failed", e);
-//         }
-
-//     };
+    //             setCurrentStatus('inprogress')
 
 
+    //         } catch (e) {
+    //             console.log("❌ Upload Failed", e);
+    //         }
+
+    //     };
 
 
 
 
- const uploadWorkStartMedia = async () => {
-    const formData = new FormData();
-    formData.append("name", "amit");
-    formData.append("phone", "amit");
-    formData.append("role", "child");
-    formData.append("gender", "male" || "");
-    formData.append("email", "amitkumar123@gmail.com");
- 
-  let userProfilePhoto = images[0]?.uri
-    // only if user selected image
-    if (userProfilePhoto) {
-      formData.append("profilePhoto", {
-        uri: userProfilePhoto,
-        type: "image/jpeg",
-        name: "profile.jpg"
-      });
-    }
 
- let res = await handleMutation({
-                 apiFunc: workStartUploadPhoto,
-                 params: formData
-              });
-               console.log(res ,"res")
 
-    // let res = await handleMutation({
-    //   apiFunc: completeProfile,
-    //   params: formData,
-    // });
+    const uploadWorkStartMedia = async () => {
+        const formData = new FormData();
+        formData.append("name", "amit");
+        formData.append("phone", "amit");
+        formData.append("role", "child");
+        formData.append("gender", "male" || "");
+        formData.append("email", "amitkumar123@gmail.com");
+
+        let userProfilePhoto = images[0]?.uri
+        // only if user selected image
+        if (userProfilePhoto) {
+            const file = images[0];
+
+            formData.append("profilePhoto", {
+                uri: file.uri,
+                type: file.type,
+                name: file.fileName || `upload.${file.type?.split("/")[1] || "jpg"}`
+            });
 
 
 
-    // if (res.status) {
-    //   if (res.AuthenticationToken) {
-    //     await saveAuth({ accessToken: res.AuthenticationToken, refreshToken: res.refreshToken, user: res.user });
-    //   }
-    // }
+        }
+
+        let res = await handleMutation({
+            apiFunc: workStartUploadPhoto,
+            params: formData
+        });
+        console.log(res, "res")
+
+        // let res = await handleMutation({
+        //   apiFunc: completeProfile,
+        //   params: formData,
+        // });
 
 
 
-  };
+        // if (res.status) {
+        //   if (res.AuthenticationToken) {
+        //     await saveAuth({ accessToken: res.AuthenticationToken, refreshToken: res.refreshToken, user: res.user });
+        //   }
+        // }
+
+
+
+    };
 
 
 
@@ -632,7 +638,7 @@ const TechnicianWorkPhotoModal = ({
                     <TouchableOpacity
                         disabled={images.length === 0 || Loading}
                         onPress={uploadWorkStartMedia}
-                        className={`py-3 rounded-xl items-center 
+                        className={`py-3 rounded-xl items-center
     ${images.length > 0 ? "bg-blue-600" : "bg-gray-400"}`}
                     >
                         <Text className="text-white font-semibold">
