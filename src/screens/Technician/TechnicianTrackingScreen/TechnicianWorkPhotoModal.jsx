@@ -98,8 +98,11 @@ const TechnicianWorkPhotoModal = ({
         launchCamera(
             {
                 mediaType: "photo",
-                quality: 0.8,
+                quality: 0.5,
                 cameraType: "back",
+                saveToPhotos: false,
+                includeBase64: false,
+
             },
             (response) => {
                 if (response.assets?.length > 0) {
@@ -320,48 +323,46 @@ const TechnicianWorkPhotoModal = ({
 
 
     const uploadWorkStartMedia = async () => {
+
+        if (images.length === 0) return;
+
         const formData = new FormData();
-        formData.append("name", "amit");
-        formData.append("phone", "amit");
-        formData.append("role", "child");
-        formData.append("gender", "male" || "");
-        formData.append("email", "amitkumar123@gmail.com");
-
-        let userProfilePhoto = images[0]?.uri
-        // only if user selected image
-        if (userProfilePhoto) {
-            const file = images[0];
-
-            formData.append("profilePhoto", {
-                uri: file.uri,
-                type: file.type,
-                name: file.fileName || `upload.${file.type?.split("/")[1] || "jpg"}`
-            });
 
 
-
-        }
-
-        let res = await handleMutation({
-            apiFunc: workStartUploadPhoto,
-            params: formData
+        console.log(images[0], "images[]0")
+        formData.append("beforephoto", {
+            uri: images[0].uri,
+            type: images[0].type || "image/jpeg",
+            name: images[0].fileName || `photo_${Date.now()}.jpg`,
         });
-        console.log(res, "res")
 
-        // let res = await handleMutation({
-        //   apiFunc: completeProfile,
-        //   params: formData,
-        // });
+        console.log("📤 Sending FormData:", formData);
 
+        try {
 
+            const res = await fetch(
 
-        // if (res.status) {
-        //   if (res.AuthenticationToken) {
-        //     await saveAuth({ accessToken: res.AuthenticationToken, refreshToken: res.refreshToken, user: res.user });
-        //   }
-        // }
+                "https://react-native-pz5p.onrender.com/api/work/start",
 
+                {
+                    method: "POST",
+                    // headers: {
+                    //   Accept: "application/json",
+                    // //  "Content-Type": "multipart/form-data",
+                    // },
+                    body: formData,
+                }
+            );
 
+            const data = await res.text();
+            Alert.alert("data", data)
+
+            console.log("✅ Upload Response:", data);
+
+        } catch (err) {
+            Alert.alert(err?.message, "Error")
+            console.log("❌ Upload Error:", err);
+        }
 
     };
 
